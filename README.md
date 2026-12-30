@@ -20,7 +20,7 @@ SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these con
 Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them (the Dreamcast's debugger is in
 progress).
 
-**[Download for Windows](https://github.com/Suikoden4Fans/MesenCE/releases/latest)** (Windows 10 or 11, 64-bit) ·
+**[Download for Windows](https://github.com/Suikoden4Fans/MesenSP/releases/latest)** (Windows 10 or 11, 64-bit) ·
 [What is new](RELEASE_NOTES.md) · [All the changes](CHANGELOG.md)
 
 ## Where it comes from
@@ -227,7 +227,7 @@ To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to
 
 ## Releases
 
-The Windows version is on the [releases page](https://github.com/Suikoden4Fans/MesenCE/releases). Help → Check for updates finds the
+The Windows version is on the [releases page](https://github.com/Suikoden4Fans/MesenSP/releases). Help → Check for updates finds the
 new ones. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 Super Mesen Plus had the name MesenCE before version 2.2.1.3. The settings and saves are still used: nothing has to be copied.

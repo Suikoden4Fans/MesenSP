@@ -1,7 +1,7 @@
 Super Mesen Plus is a modified version of MesenCE (https://github.com/nesdev-org/MesenCE). Both are available under the GNU General
 Public License, version 3 (LICENSE.txt, or LICENSE in the source code).
 Copyright (C) 2014-2026 Sour, 2026 contributors.
-The source code of this version is on https://github.com/Suikoden4Fans/MesenCE
+The source code of this version is on https://github.com/Suikoden4Fans/MesenSP
 
 It contains code of the projects below. Help -> About lists them, together with the other libraries that the program uses.
 

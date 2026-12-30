@@ -20,8 +20,8 @@ namespace Mesen.ViewModels
 	public partial class UpdatePromptViewModel : ViewModelBase
 	{
 		//Releases of this project: the ones of the original project don't have its additional consoles.
-		//If the project gets another name on GitHub, this address still works: GitHub knows the previous names, and the versions of the
-		//program that people already have only accept this one (see tools/make-release/release.py).
+		//The project has another name on GitHub now (MesenSP), but this address still works: GitHub knows the previous names, and the
+		//versions of the program that people already have only accept this one (see tools/make-release/release.py).
 		private const string ReleasesUrl = "https://github.com/Suikoden4Fans/MesenCE/releases/";
 
 		public Version LatestVersion { get; }

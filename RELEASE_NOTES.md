@@ -27,7 +27,7 @@ This program had the name MesenCE before. Your settings, saves and save states a
 - Nintendo DS: Wi-Fi, games that only work on the DSi, and the same windows of the debugger.
 - Atari 2600: cartridges with an ARM processor.
 
-The complete list, with all the details: [CHANGELOG.md](https://github.com/Suikoden4Fans/MesenCE/blob/master/CHANGELOG.md).
+The complete list, with all the details: [CHANGELOG.md](https://github.com/Suikoden4Fans/MesenSP/blob/master/CHANGELOG.md).
 
 ## Thanks
 

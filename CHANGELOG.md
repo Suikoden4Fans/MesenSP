@@ -1,6 +1,6 @@
 # Changelog
 
-Changes in Super Mesen Plus (Suikoden4Fans/MesenCE on GitHub) since upstream MesenCE 2.2.1. Version 2.2.1-fork.1 is the release of
+Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream MesenCE 2.2.1. Version 2.2.1-fork.1 is the release of
 [bgyss/MesenCE](https://github.com/bgyss/MesenCE), which this project is based on. Each entry links to the
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
@@ -17,6 +17,8 @@ the test that keeps it fixed.
   keeps the name that the user's `.exe` has.
 - New icon, for the `.exe` and all the windows (`tools/make-icon`).
 - Help → About names Shadow501, who makes this version.
+- New address of the project: `github.com/Suikoden4Fans/MesenSP`. The previous one still works, and "Check for updates" uses it: it's the
+  only one that the previous versions accept.
 - File types that are opened by the program also work when there are spaces in the path of the `.exe`.
 
 ### New: Sega Dreamcast
