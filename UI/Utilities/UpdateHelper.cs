@@ -31,7 +31,7 @@ namespace Mesen.Utilities
 			Version installedVersion = GetVersion();
 			string? hash = GetCommitHash();
 			string shortHash = hash != null ? "." + hash.Substring(0, 7) : "";
-			string backupFilePath = Path.Combine(ConfigManager.BackupFolder, "Mesen." + installedVersion.ToString() + shortHash);
+			string backupFilePath = Path.Combine(ConfigManager.BackupFolder, Program.Name + " " + installedVersion.ToString() + shortHash);
 			if(OperatingSystem.IsWindows()) {
 				backupFilePath += ".exe";
 			}

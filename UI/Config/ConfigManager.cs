@@ -20,7 +20,10 @@ namespace Mesen.Config
 		private static object _initLock = new object();
 
 		public static string DefaultPortableFolder { get { return Path.GetDirectoryName(Program.ExePath) ?? "./"; } }
-		public static string DefaultDocumentsFolder => Path.Combine(BaseDocumentsFolder, "MesenCE");
+		public static string DefaultDocumentsFolder => Path.Combine(BaseDocumentsFolder, Program.Name);
+
+		//Folders of the program's previous names: used as long as they contain the settings, so that nobody loses their settings and saves
+		private static readonly string[] _previousFolderNames = { "MesenCE", "Mesen2" };
 
 		private static string BaseDocumentsFolder
 		{
@@ -35,8 +38,7 @@ namespace Mesen.Config
 		{
 			get
 			{
-				string path = Path.Combine(BaseDocumentsFolder, "Mesen2");
-				return File.Exists(Path.Combine(path, "settings.json")) ? path : null;
+				return _previousFolderNames.Select(name => Path.Combine(BaseDocumentsFolder, name)).FirstOrDefault(path => File.Exists(Path.Combine(path, "settings.json")));
 			}
 		}
 

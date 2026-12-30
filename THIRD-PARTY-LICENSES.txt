@@ -1,14 +1,15 @@
-MesenCE is available under the GNU General Public License, version 3 (LICENSE.txt, or LICENSE in the source code).
+Super Mesen Plus is a modified version of MesenCE (https://github.com/nesdev-org/MesenCE). Both are available under the GNU General
+Public License, version 3 (LICENSE.txt, or LICENSE in the source code).
 Copyright (C) 2014-2026 Sour, 2026 contributors.
 The source code of this version is on https://github.com/Suikoden4Fans/MesenCE
 
-It contains code of the projects below. Help -> About lists them, together with the other libraries that MesenCE uses.
+It contains code of the projects below. Help -> About lists them, together with the other libraries that the program uses.
 
 ====================================================================================================
 GNU General Public License
 ====================================================================================================
 
-These projects are under the GNU General Public License too. As a part of MesenCE, version 3 applies to them.
+These projects are under the GNU General Public License too. As a part of Super Mesen Plus, version 3 applies to them.
 
 - melonDS (Nintendo DS): Copyright 2016-2026 melonDS team. Version 3 or later. https://github.com/melonDS-emu/melonDS
 - Beetle Saturn (Sega Saturn), from Mednafen: Copyright (C) 2005-2025 Mednafen Team. Its code for damaged sectors: Copyright (C)
@@ -25,7 +26,7 @@ These projects are under the GNU General Public License too. As a part of MesenC
 GNU Lesser General Public License, version 2.1 or later
 ====================================================================================================
 
-Their source code and the text of this license are in the source code of MesenCE (Utilities/Audio/NukedOpn2, MelonDS/src/blip-buf).
+Their source code and the text of this license are in the source code of Super Mesen Plus (Utilities/Audio/NukedOpn2, MelonDS/src/blip-buf).
 
 - Nuked-OPN2 (sound of the Mega Drive): Copyright (C) 2017-2021 Alexey Khokholov (Nuke.YKT). https://github.com/nukeykt/Nuked-OPN2
 - blip_buf (used by melonDS): by Shay Green

@@ -100,7 +100,7 @@ namespace Mesen.ViewModels
 			}
 
 			if(OperatingSystem.IsWindows()) {
-				string linkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Mesen.url");
+				string linkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Program.Name + ".url");
 				FileHelper.WriteAllText(linkPath,
 					"[InternetShortcut]" + Environment.NewLine +
 					"URL=file:///" + Program.ExePath + Environment.NewLine +

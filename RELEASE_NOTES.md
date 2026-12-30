@@ -1,6 +1,10 @@
-# MesenCE 2.2.1.3
+# Super Mesen Plus 2.2.1.3
 
-For Windows 10 and 11 (64-bit). Unzip the file and start `Mesen.exe`.
+For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
+
+## New name and new icon: Super Mesen Plus
+
+This program had the name MesenCE before. Your settings, saves and save states are still used: you don't need to copy anything.
 
 ## New console: Sega Dreamcast
 
@@ -27,4 +31,4 @@ The complete list, with all the details: [CHANGELOG.md](https://github.com/Suiko
 
 ## Thanks
 
-The Sega Dreamcast uses the core of [Flycast](https://github.com/flyinghead/flycast). The Sega Saturn uses the core of [Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro), which comes from [Mednafen](https://mednafen.github.io). The Genesis, Sega CD and 32X are the work of [Brian Gyss](https://github.com/bgyss/MesenCE). The Nintendo DS uses [melonDS](https://github.com/melonDS-emu/melonDS), the Atari 2600 uses parts of [Stella](https://github.com/stella-emu/stella), the Atari Lynx is based on [Gearlynx](https://github.com/drhelius/Gearlynx), and the Atari 7800 on the [k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer) core. MesenCE is made by Sour and the [MesenCE contributors](https://github.com/nesdev-org/MesenCE). Please don't report problems of this version to them.
+The Sega Dreamcast uses the core of [Flycast](https://github.com/flyinghead/flycast). The Sega Saturn uses the core of [Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro), which comes from [Mednafen](https://mednafen.github.io). The Genesis, Sega CD and 32X are the work of [Brian Gyss](https://github.com/bgyss/MesenCE). The Nintendo DS uses [melonDS](https://github.com/melonDS-emu/melonDS), the Atari 2600 uses parts of [Stella](https://github.com/stella-emu/stella), the Atari Lynx is based on [Gearlynx](https://github.com/drhelius/Gearlynx), and the Atari 7800 on the [k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer) core. Super Mesen Plus is a modified version of [MesenCE](https://github.com/nesdev-org/MesenCE), which is made by Sour and its contributors. Please don't report problems of this version to them.

@@ -11,7 +11,10 @@
     <!-- The version of MesenCE that this project is based on, followed by the number of this project's release (see release.yml) -->
     <Version>2.2.1.3</Version>
     <FileVersion>2.2.1.3</FileVersion>
-    <Copyright>(C) 2014-2026 Sour</Copyright>
+    <!-- Name in the properties of the .exe file, and in Windows' task manager -->
+    <AssemblyTitle>Super Mesen Plus</AssemblyTitle>
+    <Product>Super Mesen Plus</Product>
+    <Copyright>(C) 2014-2026 Sour, 2026 contributors</Copyright>
   </PropertyGroup>
 	<PropertyGroup>
 		<!-- This security feature is new in .NET 9 and can decrease performance by around 10% when enabled. -->

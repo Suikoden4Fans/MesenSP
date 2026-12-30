@@ -19,7 +19,9 @@ namespace Mesen.ViewModels
 {
 	public partial class UpdatePromptViewModel : ViewModelBase
 	{
-		//Releases of this project: the ones of the original project don't have its additional consoles
+		//Releases of this project: the ones of the original project don't have its additional consoles.
+		//If the project gets another name on GitHub, this address still works: GitHub knows the previous names, and the versions of the
+		//program that people already have only accept this one (see tools/make-release/release.py).
 		private const string ReleasesUrl = "https://github.com/Suikoden4Fans/MesenCE/releases/";
 
 		public Version LatestVersion { get; }
@@ -101,7 +103,7 @@ namespace Mesen.ViewModels
 				return false;
 			}
 
-			string downloadPath = Path.Combine(ConfigManager.BackupFolder, "Mesen." + LatestVersion.ToString());
+			string downloadPath = Path.Combine(ConfigManager.BackupFolder, Program.Name + " " + LatestVersion.ToString());
 
 			using(var client = new HttpClient()) {
 				HttpResponseMessage response = await client.GetAsync(_fileInfo.DownloadUrl, HttpCompletionOption.ResponseHeadersRead);

@@ -52,14 +52,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v6
 
-      - name: Get Mesen.exe
+      - name: Get the .exe
         uses: actions/download-artifact@v5
         with:
-          name: Mesen (Windows)
+          name: Super Mesen Plus (Windows)
           path: app
 
       - name: Make the files of the release
-        run: python3 tools/make-release/release.py pack "$(find app -name Mesen.exe)" "$GITHUB_REPOSITORY" out
+        run: python3 tools/make-release/release.py pack "$(find app -name "Super Mesen Plus.exe")" "$GITHUB_REPOSITORY" out
 
       - name: Make the release
         env:
@@ -67,4 +67,4 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           python3 tools/make-release/release.py notes > notes.md
-          gh release create "$VERSION" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MesenCE $VERSION" --notes-file notes.md
+          gh release create "$VERSION" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Super Mesen Plus $VERSION" --notes-file notes.md

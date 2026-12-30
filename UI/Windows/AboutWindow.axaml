@@ -11,7 +11,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d"
 	x:Class="Mesen.Windows.AboutWindow"
-	Width="350" Height="525"
+	Width="350" Height="640"
 	Title="{l:Translate wndTitle}"
 	CanResize="False"
 	Name="root"
@@ -57,6 +57,7 @@
 			/>
 			<StackPanel>
 				<TextBlock Text="{l:Translate lblName}" FontSize="20" Margin="0 4 0 0" />
+				<TextBlock Text="{l:Translate lblBasedOn}" Margin="3 0 5 3" TextWrapping="Wrap" />
 				<StackPanel Orientation="Horizontal" Margin="3">
 					<TextBlock Text="{l:Translate lblVersion}" Margin="0 0 5 0" />
 					<TextBlock Text="{Binding Version, ElementName=root}" />

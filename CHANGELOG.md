@@ -1,11 +1,22 @@
 # Changelog
 
-Changes in this project (Suikoden4Fans/MesenCE) since upstream MesenCE 2.2.1. Version 2.2.1-fork.1 is the release of
+Changes in Super Mesen Plus (Suikoden4Fans/MesenCE on GitHub) since upstream MesenCE 2.2.1. Version 2.2.1-fork.1 is the release of
 [bgyss/MesenCE](https://github.com/bgyss/MesenCE), which this project is based on. Each entry links to the
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
 ## 2.2.1.3
+
+### New name: Super Mesen Plus
+
+- The program, its windows, messages and files have the name Super Mesen Plus instead of MesenCE. Help → About tells which program it is
+  based on.
+- The settings, saves and save states of the previous versions are still used: when there are settings in the folder `MesenCE` (or
+  `Mesen2`) of the user's documents, it stays the program's folder. New installations use the folder `Super Mesen Plus`.
+- The `.exe` in the zip file is `Super Mesen Plus.exe`. "Check for updates" of the versions 2.2.1.1 and 2.2.1.2 finds this version, and
+  keeps the name that the user's `.exe` has.
+- New icon, for the `.exe` and all the windows (`tools/make-icon`).
+- File types that are opened by the program also work when there are spaces in the path of the `.exe`.
 
 ### New: Sega Dreamcast
 

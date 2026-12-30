@@ -6,6 +6,9 @@
 3) Compile as `Release`/`x64`
 4) Set the startup project to the `UI` project and run
 
+The program is `Mesen.exe` when it's built this way (the code still has the name of the original project). GitHub gives it the name
+`Super Mesen Plus.exe` (see `.github/workflows/windows.yml`).
+
 ## Linux
 
 To build under Linux you need a version of Clang or GCC that supports C++17.  

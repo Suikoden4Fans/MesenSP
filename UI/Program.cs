@@ -22,6 +22,9 @@ namespace Mesen
 		// SynchronizationContext-reliant code before AppMain is called: things aren't initialized
 		// yet and stuff might break.
 
+		//Name of the program, shown to the user. The code, its files and the settings still have the name of the original project (Mesen).
+		public const string Name = "Super Mesen Plus";
+
 		public static string OriginalFolder { get; private set; }
 		public static string[] CommandLineArgs { get; private set; } = Array.Empty<string>();
 

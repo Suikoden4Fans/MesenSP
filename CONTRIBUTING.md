@@ -1,6 +1,6 @@
 # Contributing to this fork
 
-This repository is an independent fork of [MesenCE](https://github.com/nesdev-org/MesenCE). It's
+Super Mesen Plus is an independent fork of [MesenCE](https://github.com/nesdev-org/MesenCE). It's
 run as its own project and an open experiment: what happens when an emulator is developed with LLM
 assistance, backed by automated testing and formal verification. Changes are made and merged here
 directly; this fork is not obliged to send anything upstream. Work may be offered upstream as a

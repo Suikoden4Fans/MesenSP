@@ -1,10 +1,13 @@
-# MesenCE with Genesis, Saturn, Atari and Nintendo DS
+<p align="center"><img src="docs/images/icon.png" width="128" alt="Super Mesen Plus"></p>
+<h1 align="center">Super Mesen Plus</h1>
 
-[Mesen](https://github.com/nesdev-org/MesenCE) is an emulator for the NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine,
-SMS/Game Gear and WonderSwan. This version for Windows also plays the games of these consoles:
+**Super Mesen Plus** is an emulator of many consoles, for Windows. It's a modified version of
+[MesenCE](https://github.com/nesdev-org/MesenCE), an emulator for the NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine,
+SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these consoles:
 
 | Console | Files (also in `.zip` and `.7z`) | BIOS |
 |---|---|---|
+| **Sega Dreamcast** | `.gdi`, `.cdi`, `.chd`, `.cue`, `.m3u` (not zipped) | not needed for most games |
 | **Sega Saturn** | `.cue`, `.chd`, `.ccd`, `.m3u` (not zipped) | needed |
 | **Nintendo DS** | `.nds` | not needed |
 | **Atari 2600** | `.a26`, `.bin` | not needed |
@@ -14,21 +17,24 @@ SMS/Game Gear and WonderSwan. This version for Windows also plays the games of t
 | **Sega 32X** | `.32x` | not needed |
 | **Sega CD / Mega-CD** | `.cue` (not zipped) | needed |
 
-Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them.
+Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them (the Dreamcast's debugger is in
+progress).
 
 **[Download for Windows](https://github.com/Suikoden4Fans/MesenCE/releases/latest)** (Windows 10 or 11, 64-bit) ·
 [What is new](RELEASE_NOTES.md) · [All the changes](CHANGELOG.md)
 
 ## Where it comes from
 
-- **[MesenCE](https://github.com/nesdev-org/MesenCE)**, by Sour and its contributors: the emulator, with its other consoles.
+- **[Mesen](https://github.com/SourMesen/Mesen2)**, by Sour, and **[MesenCE](https://github.com/nesdev-org/MesenCE)** (Mesen Community
+  Edition), by its contributors: the emulator, with its other consoles.
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
   example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
   verification (TLA+). This version is based on it, and was developed in the same way.
-- **[Mednafen](https://mednafen.github.io)** and **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
+- **[Flycast](https://github.com/flyinghead/flycast)** (Sega Dreamcast), **[Mednafen](https://mednafen.github.io)** and
+  **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
   **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
   **[k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer)** (Atari 7800), **[Gearlynx](https://github.com/drhelius/Gearlynx)** (Atari
-  Lynx), and the other projects in Help → About.
+  Lynx), and the other projects in Help → About. The icon comes from the one of Mesen, by FrankenGraphics.
 
 Please don't report problems of this version to these projects.
 
@@ -55,9 +61,9 @@ Cartridge games (`.md`, `.gen`, `.bin`, `.smd`, also in `.zip`/`.7z`).
 
 ### Sega CD / Mega-CD
 
-Disc images as BIN/CUE (open the `.cue`), with the Sega CD BIOS for the disc's region in Mesen's
+Disc images as BIN/CUE (open the `.cue`), with the Sega CD BIOS for the disc's region in the
 `Firmware` folder (`[BIOS] Sega CD (USA).bin`, `[BIOS] Mega-CD (Europe).bin`,
-`[BIOS] Mega-CD (Japan).bin`; Mesen asks for a missing one).
+`[BIOS] Mega-CD (Japan).bin`; the program asks for a missing one).
 
 - **Emulation:** the sub 68000 at 12.5 MHz, program and word RAM (1M and 2M modes), the gate array,
   the graphics (scaling/rotation) chip, the CD drive and controller, CD audio with the fader, the
@@ -69,7 +75,7 @@ Disc images as BIN/CUE (open the `.cue`), with the Sega CD BIOS for the disc's r
 ### 32X
 
 Cartridges as `.32x`. The 32X runs with Sega's boot ROMs when they are in the `Firmware` folder
-(`32X_M_BIOS.bin`, `32X_S_BIOS.bin`, `32X_G_BIOS.bin`), and with MesenCE's own replacement boot
+(`32X_M_BIOS.bin`, `32X_S_BIOS.bin`, `32X_G_BIOS.bin`), and with its own replacement boot
 ROMs otherwise.
 
 - **Emulation:** both SH-2s (ported from ares; cache and on-chip DMA, divider, timer and serial
@@ -90,10 +96,27 @@ ROMs otherwise.
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
 
+## Sega Dreamcast (this fork)
+
+Discs as `.gdi` (with all its files), `.cdi`, `.chd` or `.cue`, `.m3u` for the games that have several discs, and programs as `.elf`. Most
+games work without the BIOS of the console. If a game doesn't start, select the file `dc_boot.bin` in Settings → Dreamcast.
+
+- **Emulation:** the core of [Flycast](https://github.com/flyinghead/flycast) (see [Flycast](Flycast/README.md)): the SH-4 processor, the
+  graphics chip, the sound with its ARM7, the disc drive, and the console's memory and clock. A graphics card with DirectX 11 is needed.
+- **Input:** controller (with the analog stick and the triggers of your gamepad, and vibration), arcade stick, mouse and light gun, for 4
+  players.
+- **Saves:** one memory card (VMU) for each controller. For a game with several discs: Game → Change Disc.
+- **Picture:** up to 3840x2880 pixels, widescreen, and accurate transparency: Settings → Dreamcast → Video.
+- **Tools:** cheats (decoded CodeBreaker codes), save states, rewind, movies, the memory viewer (with freeze and unfreeze) and memory
+  search. The addresses are the ones of the console (`$8C000000` for the work RAM).
+- **Not yet:** the debugger, the console's keyboard and microphone, network, and arcade games (Naomi, Atomiswave).
+
+Every test, with its sources: [dreamcast-verification-findings.md](docs/research/dreamcast-verification-findings.md).
+
 ## Sega Saturn (this fork)
 
 Discs as `.cue` (with its `.bin` or `.iso` files), `.ccd` or `.chd`, and `.m3u` for the games that have several discs. The BIOS of the
-console is needed: `mpr-17933.bin` (USA and Europe) or `sega_101.bin` (Japan). Mesen asks for it the first time; it can be
+console is needed: `mpr-17933.bin` (USA and Europe) or `sega_101.bin` (Japan). The program asks for it the first time; it can be
 inside a `.zip` file.
 
 - **Emulation:** the core of [Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro), which comes from
@@ -205,6 +228,8 @@ To build and test, see [CLAUDE.md](CLAUDE.md) (Nix dev shell + `mise` tasks); to
 The Windows version is on the [releases page](https://github.com/Suikoden4Fans/MesenCE/releases). Help → Check for updates finds the
 new ones. What changed: [CHANGELOG.md](CHANGELOG.md).
 
+Super Mesen Plus had the name MesenCE before version 2.2.1.3. The settings and saves are still used: nothing has to be copied.
+
 The original MesenCE, without the additional consoles, is on [its own releases page](https://github.com/nesdev-org/MesenCE/releases), also
 for Linux and macOS. It is a community-managed fork, created to maintain and expand Mesen into the future.
 
@@ -218,7 +243,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License
 
-Mesen is available under the GPL V3 license.  Full text here: <http://www.gnu.org/licenses/gpl-3.0.en.html>
+Super Mesen Plus is a modified version of MesenCE. Both are available under the GPL V3 license.  Full text here:
+<http://www.gnu.org/licenses/gpl-3.0.en.html>
 
 Copyright (C) 2014-2026 Sour, 2026 contributors
 
