@@ -174,6 +174,13 @@ This project only publishes the Windows version, and GitHub pauses the workflows
 
 `release.yml` makes a release. The owner of the project starts it by hand (Actions → Release → Run workflow): never start it, or make it start by itself, for them. It builds the Windows version of `master` and makes the release if the version number (`<Version>` in `UI/UI.csproj`) doesn't have one yet (`tools/make-release/release.py`, checked by `mise run test:release`).
 
+With every update (the owner's request), also change what tells the user about it:
+
+- `README.md`: the table of the consoles, the section of the console, and "Where it comes from".
+- `RELEASE_NOTES.md` and `CHANGELOG.md`.
+- Help → About (`UI/Windows/AboutWindow.axaml.cs`): Shadow501, who makes this version, with the consoles that it adds; new engines and
+  libraries go in the second list.
+
 To prepare a release: change `<Version>` and `<FileVersion>` (the 4th number), write `RELEASE_NOTES.md` and the title in `CHANGELOG.md`, and push to `master`. "Check for updates" in the application reads `latestversion.json` from the latest release. The version of the core (`EmuSettings::GetVersion`) stays the one of the MesenCE version that this project is based on.
 
 `build.yml`, `tests.yml`, the format checks and `md-sanitizers.yml` run by hand or on pull requests. `build.yml` builds four configurations:

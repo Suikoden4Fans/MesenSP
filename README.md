@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="Super Mesen Plus"></p>
 <h1 align="center">Super Mesen Plus</h1>
 
-**Super Mesen Plus** is an emulator of many consoles, for Windows. It's a modified version of
+**Super Mesen Plus**, by **Shadow501**, is an emulator of many consoles, for Windows. It's a modified version of
 [MesenCE](https://github.com/nesdev-org/MesenCE), an emulator for the NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine,
 SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these consoles:
 
@@ -25,6 +25,8 @@ progress).
 
 ## Where it comes from
 
+- **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn and Sega Dreamcast, with
+  the projects below.
 - **[Mesen](https://github.com/SourMesen/Mesen2)**, by Sour, and **[MesenCE](https://github.com/nesdev-org/MesenCE)** (Mesen Community
   Edition), by its contributors: the emulator, with its other consoles.
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an

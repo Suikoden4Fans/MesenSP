@@ -1,6 +1,6 @@
 # Super Mesen Plus 2.2.1.3
 
-For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
+By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
 ## New name and new icon: Super Mesen Plus
 
