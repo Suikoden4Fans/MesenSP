@@ -99,6 +99,7 @@ namespace Mesen.Windows
 				new("FrankenGraphics", "", "Mesen icon", "https://www.patreon.com/frankengraphics"),
 				new("Mighty Mo", "", "Cheat DB", ""),
 				new("Brian Gyss (Mega Drive, Sega CD, 32X)", "Brian Gyss", "GPL3", "https://github.com/bgyss/MesenCE"),
+				new("Shadow501 (Atari 2600, 7800, Lynx, NDS, Saturn, Dreamcast)", "Shadow501", "GPL3", "https://github.com/Suikoden4Fans/MesenCE"),
 				new("Mesen (Sour)", "Sour", "GPL3", "https://github.com/SourMesen/Mesen2"),
 				new("Mesen Community Edition", "", "GPL3", "https://github.com/nesdev-org/MesenCE"),
 			};

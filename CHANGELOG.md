@@ -16,6 +16,7 @@ the test that keeps it fixed.
 - The `.exe` in the zip file is `Super Mesen Plus.exe`. "Check for updates" of the versions 2.2.1.1 and 2.2.1.2 finds this version, and
   keeps the name that the user's `.exe` has.
 - New icon, for the `.exe` and all the windows (`tools/make-icon`).
+- Help → About names Shadow501, who makes this version.
 - File types that are opened by the program also work when there are spaces in the path of the `.exe`.
 
 ### New: Sega Dreamcast
