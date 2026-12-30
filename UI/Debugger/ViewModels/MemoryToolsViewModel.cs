@@ -181,6 +181,10 @@ namespace Mesen.Debugger.ViewModels
 
 		private void SearchNextAccessMatch(NavType nav)
 		{
+			if(!Config.MemoryType.SupportsAccessCounters()) {
+				return;
+			}
+
 			int memSize = DebugApi.GetMemorySize(Config.MemoryType);
 			VirtualArray<AddressCounters> counters = new VirtualArray<AddressCounters>(memSize, (start, end) => {
 				return DebugApi.GetMemoryAccessCounts((uint)start, (uint)(end - start + 1), Config.MemoryType);

@@ -303,31 +303,37 @@ namespace Mesen.Debugger.Windows
 					SubActions = new List<object> {
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToPrevRead,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToPrevRead),
 							OnClick = () => _model.NavigateTo(NavType.PrevRead)
 						},
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToNextRead,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToNextRead),
 							OnClick = () => _model.NavigateTo(NavType.NextRead)
 						},
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToPrevWrite,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToPrevWrite),
 							OnClick = () => _model.NavigateTo(NavType.PrevWrite)
 						},
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToNextWrite,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToNextWrite),
 							OnClick = () => _model.NavigateTo(NavType.NextWrite)
 						},
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToPrevExec,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToPrevExec),
 							OnClick = () => _model.NavigateTo(NavType.PrevExec)
 						},
 						new ContextMenuAction() {
 							ActionType = ActionType.GoToNextExec,
+							IsEnabled = () => _model.Config.MemoryType.SupportsAccessCounters(),
 							Shortcut = () => ConfigManager.Config.Debug.Shortcuts.Get(DebuggerShortcut.MemoryViewer_GoToNextExec),
 							OnClick = () => _model.NavigateTo(NavType.NextExec)
 						},

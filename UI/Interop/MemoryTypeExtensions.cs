@@ -630,6 +630,12 @@ namespace Mesen.Interop
 			return false;
 		}
 
+		/// <summary>False when the core doesn't count the reads and writes of this memory (same as DebugUtilities::SupportsAccessInfo)</summary>
+		public static bool SupportsAccessCounters(this MemoryType memType)
+		{
+			return memType.ToCpuType().GetConsoleType() != ConsoleType.Dreamcast && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam);
+		}
+
 		/// <summary>Order of the bytes of the 16 and 32-bit values (same as DebugUtilities::IsBigEndian in the core)</summary>
 		public static bool IsBigEndian(this MemoryType memType)
 		{
