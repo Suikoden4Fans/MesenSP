@@ -98,6 +98,15 @@ struct DreamcastVideoSettings
 	}
 };
 
+//For games that are slow on the real console
+struct DreamcastSpeedSettings
+{
+	int Processor = 100; //Speed of the SH-4: % of the real one's
+	bool FastDisc = false; //The drive doesn't need any time to read the data
+
+	bool operator==(const DreamcastSpeedSettings& o) const { return Processor == o.Processor && FastDisc == o.FastDisc; }
+};
+
 struct DreamcastDiscInfo
 {
 	std::string ProductId;
@@ -322,6 +331,7 @@ public:
 	bool RunFrame(const DreamcastInput& input, DreamcastFrame& frame);
 
 	void SetVideoSettings(const DreamcastVideoSettings& settings);
+	void SetSpeedSettings(const DreamcastSpeedSettings& settings);
 
 	//Path of the disc in the drive, empty when it's open
 	std::string GetDisc();
@@ -391,6 +401,7 @@ public:
 	};
 	void SetCheats(const std::vector<Cheat>& cheats);
 
+	//Adds the state at the end of "out"
 	bool SaveState(std::vector<uint8_t>& out);
 	bool LoadState(const uint8_t* data, uint32_t size);
 };

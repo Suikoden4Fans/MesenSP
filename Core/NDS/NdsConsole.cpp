@@ -652,19 +652,11 @@ void NdsConsole::Serialize(Serializer& s)
 
 	uint32_t stateSize = 0;
 	if(s.IsSaving()) {
-		_core->SaveState(_stateData);
-		stateSize = (uint32_t)_stateData.size();
-	}
-	SV(stateSize);
-
-	if(!s.IsSaving()) {
-		_stateData.clear();
-		_stateData.resize(std::min<uint32_t>(stateSize, 0x8000000));
-	}
-	SVArray(_stateData.data(), (uint32_t)_stateData.size());
-
-	if(!s.IsSaving()) {
-		if(!_core->LoadState(_stateData.data(), (uint32_t)_stateData.size())) {
+		stateSize = s.WriteArray("stateData.data()", [&](vector<uint8_t>& out) { _core->SaveState(out); });
+		SV(stateSize); //Needed by the versions before 2.2.1.4
+	} else {
+		uint8_t* stateData = s.ReadArray("stateData.data()", stateSize);
+		if(!stateData || !_core->LoadState(stateData, stateSize)) {
 			s.SetErrorFlag();
 		}
 

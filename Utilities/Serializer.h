@@ -90,6 +90,8 @@ private:
 	bool _hasError = false;
 
 private:
+	bool ParseData(uint32_t position);
+	static void WriteData(ostream& file, const uint8_t* data, size_t size, int compressionLevel);
 	bool LoadFromTextFormat(istream& file);
 	string NormalizeName(const char* name, int index);
 	void UpdatePrefix();
@@ -493,6 +495,38 @@ public:
 		}
 	}
 
+	//Big states of other emulation engines, in their own format: "write" adds the data at the end of the vector (this doesn't copy it again)
+	template<typename F> uint32_t WriteArray(const char* name, F&& write)
+	{
+		uint32_t size = 0;
+		if(_format == SerializeFormat::Binary) {
+			string key = GetKey(name, -1);
+
+			CheckDuplicateKey(key);
+
+			_data.insert(_data.end(), key.begin(), key.end());
+			_data.push_back(0);
+
+			size_t sizePosition = _data.size();
+			WriteValue((uint32_t)0);
+			write(_data);
+
+			size = (uint32_t)(_data.size() - sizePosition - sizeof(uint32_t));
+			for(int i = 0; i < (int)sizeof(uint32_t); i++) {
+				_data[sizePosition + i] = (uint8_t)(size >> (i * 8));
+			}
+		}
+		return size;
+	}
+
+	//The data of an array, in the memory of the state that is loaded (nullptr: the state doesn't have it)
+	uint8_t* ReadArray(const char* name, uint32_t& size)
+	{
+		auto result = _values.find(GetKey(name, -1));
+		size = result != _values.end() ? result->second.Size : 0;
+		return result != _values.end() ? result->second.DataPtr : nullptr;
+	}
+
 	bool ContainsKey(const char* name)
 	{
 		string key = GetKey(name, -1);
@@ -513,6 +547,17 @@ public:
 	void PopNamePrefix();
 	void SaveTo(ostream& file, int compressionLevel = 1);
 	bool LoadFrom(istream& file);
+
+	//States that stay in the memory: the same contents as SaveTo() without compression. StartBuffer() is called before the first value,
+	//and uses the buffer's memory again: getting new memory for a big state (Dreamcast: 26 MB) takes longer than everything else.
+	void StartBuffer(vector<uint8_t>& buffer);
+	void EndBuffer(vector<uint8_t>& buffer);
+
+	//The buffer can't be used until EndBuffer() is called: the values aren't copied
+	bool LoadFrom(vector<uint8_t>& buffer);
+
+	//Writes the state of a buffer in a file, like SaveTo()
+	static void SaveBuffer(ostream& file, const vector<uint8_t>& buffer, int compressionLevel);
 	void LoadFromMap(unordered_map<string, SerializeMapValue>& map);
 };
 

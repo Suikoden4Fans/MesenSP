@@ -39,5 +39,8 @@ public:
 
 	static void CreateFolder(string folder);
 
+	//Replaces "newName" when it exists
+	static bool RenameFile(string name, string newName);
+
 	static string CombinePath(string folder, string filename);
 };

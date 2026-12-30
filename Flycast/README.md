@@ -7,12 +7,14 @@ in their files.
 - `src/`: copies of Flycast's files (commit `b515623c6a88a10b76417891119cbe5c02faee23`, December 2026). Only the files that a Dreamcast
   needs are here: no arcade machines, no network, no menus.
 - `patches/mesen.patch`: this project's changes to them, which are already in `src/`: the date of the console comes from this project
-  (movies), two small things for the save states and for a new game in the same process, the pages of the virtual memory (for the states
-  and the debugger), and the places where the engine calls the debugger.
+  (movies), two small things for the save states and for a new game in the same process, the place of the memories in the save states, the
+  pages of the virtual memory (for the states and the debugger), the faster processor and disc, and the places where the engine calls
+  the debugger.
 - `Interface/`: this project's code around it.
   - `DreamcastCore`: the only class that the rest of the emulator uses (`Core/Dreamcast` calls it).
   - `DreamcastDebug`: the debugger's side of the engine. The recompiler doesn't translate the instructions that the debugger must see, and
     calls `RunBlock` for them: they run one by one in the engine's interpreter. All the others still run at full speed.
+  - `DreamcastSpeed`: the faster processor (Settings → Dreamcast → Speed).
   - `DreamcastHost`: what the engine asks its system for: files, saved data, messages, sound, date, and the memory protection.
   - `DreamcastVideo`: the graphics card. The engine draws in a picture that isn't on the screen, and this picture is copied back to the
     memory, so that it is used like the ones of the other consoles. Windows: DirectX 11. Linux (for the tests): OpenGL without a window.

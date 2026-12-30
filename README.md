@@ -108,6 +108,8 @@ games work without the BIOS of the console. If a game doesn't start, select the 
   players.
 - **Saves:** one memory card (VMU) for each controller. For a game with several discs: Game → Change Disc.
 - **Picture:** up to 3840x2880 pixels, widescreen, and accurate transparency: Settings → Dreamcast → Video.
+- **Speed:** a faster processor (up to 300%) and a faster disc, for games that are also slow on the console (e.g. ports made by fans):
+  Settings → Dreamcast → Speed.
 - **Tools:** cheats (decoded CodeBreaker codes), save states, rewind, movies, Lua, and the debugger for both processors (the SH-4 with its
   floating point registers, and the ARM7 of the sound): breakpoints, steps, disassembly with the names of the registers, call stack,
   trace logger, profiler, watch, memory viewer (with freeze and unfreeze) and memory search. The addresses are the ones of the

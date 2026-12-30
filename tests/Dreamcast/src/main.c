@@ -12,6 +12,7 @@
 #define TEST_MEMORY 5
 #define TEST_DEBUG 6
 #define TEST_MMU 7
+#define TEST_SPEED 8
 
 #if TEST == TEST_POLYGONS
 
@@ -847,6 +848,90 @@ int main(void)
 		RESULTS[0] = loops;
 		while(FRAMES == frame) {
 		}
+	}
+}
+
+#elif TEST == TEST_SPEED
+
+//In each frame: work for 8 ms (100,000 clocks of the timer), then wait for the next frame, then a loop that only counts.
+//RESULTS: [0] frames, [1] how much work was done, [2] clocks of the timer between the last 2 frames, [3] number of times that the timer
+//went back, [4] number of times that the waiting loop has run, [5] clocks that the loop that counts to 10000 has needed
+#define TIMER_START REG8(0xFFD80004)
+#define TIMER_RELOAD REG32(0xFFD80008)
+#define TIMER REG32(0xFFD8000C)
+#define TIMER_CONTROL REG16(0xFFD80010)
+
+#define WORK_CLOCKS 100000
+
+static u32 previous_time, errors;
+
+static u32 get_time(void)
+{
+	//The timer counts down
+	u32 time = 0xFFFFFFFF - TIMER;
+	if(time < previous_time) {
+		errors++;
+	}
+	previous_time = time;
+	return time;
+}
+
+static u32 wait_frame(void)
+{
+	u32 count = 0, value;
+	__asm__ volatile(
+		"1:	mov.l	@%2, %1\n"
+		"	add	#1, %0\n"
+		"	tst	%3, %1\n"
+		"	bt	1b\n"
+		: "+r"(count), "=&r"(value) : "r"(&INTERRUPTS), "r"(INT_VBLANK_IN) : "t");
+	INTERRUPTS = INT_VBLANK_IN;
+	return count;
+}
+
+static void count_down(u32 count)
+{
+	__asm__ volatile(
+		"1:	nop\n"
+		"	dt	%0\n"
+		"	bf	1b\n"
+		: "+r"(count) : : "t");
+}
+
+int main(void)
+{
+	static volatile u32 values[16];
+	u32 frame = 0, start, last;
+	init_picture();
+	TIMER_START = 0;
+	TIMER_CONTROL = 0;
+	TIMER_RELOAD = 0xFFFFFFFF;
+	TIMER = 0xFFFFFFFF;
+	TIMER_START = 1;
+	last = get_time();
+	for(;;) {
+		u32 i, work = 0, waits, now;
+		start = get_time();
+		do {
+			for(i = 0; i < 16; i++) {
+				values[i] = values[(i + 5) & 15] * 3 + i;
+			}
+			work++;
+		} while(get_time() - start < WORK_CLOCKS);
+		waits = wait_frame();
+		now = get_time();
+
+		RESULTS[1] = work;
+		RESULTS[2] = now - last;
+		RESULTS[3] = errors;
+		RESULTS[4] = waits;
+		last = now;
+
+		start = get_time();
+		count_down(10000);
+		RESULTS[5] = get_time() - start;
+		draw_results(1, errors == 0);
+		RESULTS[0] = ++frame;
 	}
 }
 

@@ -168,8 +168,11 @@ void Emulator::Run()
 	_frameLimiter.reset(new FrameLimiter(_frameDelay));
 	_lastFrameTimer.Reset();
 
+	//The Dreamcast's engine has to translate the game's program again after each state: games would run at 10 to 25 FPS with run ahead
+	bool allowRunAhead = GetConsoleType() != ConsoleType::Dreamcast;
+
 	while(!_stopFlag) {
-		bool useRunAhead = _settings->GetEmulationConfig().RunAheadFrames > 0 && !_debugger && !_audioPlayerHud && !_rewindManager->IsRewinding() && _settings->GetEmulationSpeed() > 0 && _settings->GetEmulationSpeed() <= 100;
+		bool useRunAhead = allowRunAhead && _settings->GetEmulationConfig().RunAheadFrames > 0 && !_debugger && !_audioPlayerHud && !_rewindManager->IsRewinding() && _settings->GetEmulationSpeed() > 0 && _settings->GetEmulationSpeed() <= 100;
 		if(useRunAhead) {
 			RunFrameWithRunAhead();
 		} else {
@@ -213,7 +216,7 @@ void Emulator::ProcessAutoSaveState()
 	if(_autoSaveStateFrameCounter > 0) {
 		_autoSaveStateFrameCounter--;
 		if(_autoSaveStateFrameCounter == 0) {
-			_saveStateManager->SaveState(SaveStateManager::AutoSaveStateIndex, false);
+			_saveStateManager->AutoSaveState();
 		}
 	} else {
 		uint32_t saveStateDelay = _settings->GetPreferences().AutoSaveStateDelay;
@@ -243,7 +246,6 @@ bool Emulator::ProcessSystemActions()
 
 void Emulator::RunFrameWithRunAhead()
 {
-	stringstream runAheadState;
 	uint32_t frameCount = _settings->GetEmulationConfig().RunAheadFrames;
 
 	//Run a single frame and save the state (no audio/video)
@@ -256,7 +258,7 @@ void Emulator::RunFrameWithRunAhead()
 	_console->GetControlManager()->UpdateInputState();
 
 	_console->RunFrame();
-	Serialize(runAheadState, false, 0);
+	Serialize(_runAheadState, false);
 
 	while(frameCount > 1) {
 		//Run extra frames if the requested run ahead frame count is higher than 1
@@ -274,7 +276,7 @@ void Emulator::RunFrameWithRunAhead()
 	if(!wasReset) {
 		//Load the state we saved earlier
 		_isRunAheadFrame = true;
-		Deserialize(runAheadState, SaveStateManager::FileFormatVersion, false);
+		Deserialize(_runAheadState, false);
 		_isRunAheadFrame = false;
 	}
 }
@@ -996,6 +998,26 @@ void Emulator::Serialize(ostream& out, bool includeSettings, int compressionLeve
 	s.SaveTo(out, compressionLevel);
 }
 
+void Emulator::Serialize(vector<uint8_t>& out, bool includeSettings)
+{
+	Serializer s(SaveStateManager::FileFormatVersion, true);
+	s.StartBuffer(out);
+	if(includeSettings) {
+		SV(_settings);
+	}
+	s.Stream(_console, "");
+	s.EndBuffer(out);
+}
+
+DeserializeResult Emulator::Deserialize(vector<uint8_t>& in, bool includeSettings, bool sendNotification)
+{
+	Serializer s(SaveStateManager::FileFormatVersion, false);
+	bool isValid = s.LoadFrom(in);
+	DeserializeResult result = isValid ? DeserializeConsole(s, includeSettings, sendNotification) : DeserializeResult::InvalidFile;
+	s.EndBuffer(in);
+	return result;
+}
+
 DeserializeResult Emulator::Deserialize(istream& in, uint32_t fileFormatVersion, bool includeSettings, optional<ConsoleType> srcConsoleType, bool sendNotification)
 {
 	Serializer s(fileFormatVersion, false);
@@ -1035,6 +1057,11 @@ DeserializeResult Emulator::Deserialize(istream& in, uint32_t fileFormatVersion,
 		}
 	}
 
+	return DeserializeConsole(s, includeSettings, sendNotification);
+}
+
+DeserializeResult Emulator::DeserializeConsole(Serializer& s, bool includeSettings, bool sendNotification)
+{
 	if(includeSettings) {
 		SV(_settings);
 	}

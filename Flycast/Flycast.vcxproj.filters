@@ -225,6 +225,9 @@
     <ClCompile Include="Interface\DreamcastHost.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="Interface\DreamcastSpeed.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="Interface\DreamcastStubs.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
@@ -603,6 +606,9 @@
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="Interface\DreamcastHost.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\DreamcastSpeed.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="Interface\DreamcastVideo.h">

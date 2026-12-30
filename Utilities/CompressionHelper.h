@@ -5,27 +5,30 @@
 class CompressionHelper
 {
 public:
-	static void Compress(const string& data, int compressionLevel, vector<uint8_t>& output)
+	static void Compress(const uint8_t* data, size_t dataSize, int compressionLevel, vector<uint8_t>& output)
 	{
-		unsigned long compressedSize = compressBound((unsigned long)data.size());
+		unsigned long compressedSize = compressBound((unsigned long)dataSize);
 		uint8_t* compressedData = new uint8_t[compressedSize];
-		compress2(compressedData, &compressedSize, (unsigned char*)data.c_str(), (unsigned long)data.size(), compressionLevel);
+		compress2(compressedData, &compressedSize, data, (unsigned long)dataSize, compressionLevel);
 
 		uint32_t size = (uint32_t)compressedSize;
-		uint32_t originalSize = (uint32_t)data.size();
+		uint32_t originalSize = (uint32_t)dataSize;
 		output.insert(output.end(), (char*)&originalSize, (char*)&originalSize + sizeof(uint32_t));
 		output.insert(output.end(), (char*)&size, (char*)&size + sizeof(uint32_t));
 		output.insert(output.end(), (char*)compressedData, (char*)compressedData + compressedSize);
 		delete[] compressedData;
 	}
 
-	static bool Decompress(const vector<uint8_t>& input, vector<uint8_t>& output)
+	static bool Decompress(const uint8_t* input, size_t inputSize, vector<uint8_t>& output)
 	{
 		uint32_t decompressedSize;
 		uint32_t compressedSize;
+		if(inputSize < sizeof(uint32_t) * 2) {
+			return false;
+		}
 
-		memcpy(&decompressedSize, input.data(), sizeof(uint32_t));
-		memcpy(&compressedSize, input.data() + sizeof(uint32_t), sizeof(uint32_t));
+		memcpy(&decompressedSize, input, sizeof(uint32_t));
+		memcpy(&compressedSize, input + sizeof(uint32_t), sizeof(uint32_t));
 
 		if(decompressedSize >= 1024 * 1024 * 100 || compressedSize >= 1024 * 1024 * 100) {
 			//Limit to 100mb the data's size
@@ -35,7 +38,7 @@ public:
 		output.resize(decompressedSize, 0);
 
 		unsigned long decompSize = decompressedSize;
-		if(uncompress(output.data(), &decompSize, input.data() + sizeof(uint32_t) * 2, (unsigned long)input.size() - sizeof(uint32_t) * 2) != MZ_OK) {
+		if(uncompress(output.data(), &decompSize, input + sizeof(uint32_t) * 2, (unsigned long)inputSize - sizeof(uint32_t) * 2) != MZ_OK) {
 			return false;
 		}
 

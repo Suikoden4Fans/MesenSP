@@ -256,6 +256,15 @@
  	u32 addr = ctx->pc;
  	if (!mmu_enabled() && (addr & 1))
  		// address error
+@@ -53,7 +56,7 @@
+ 
+ 					ExecuteOpcode(op);
+ 				} while (ctx->cycle_counter > 0);
+-				ctx->cycle_counter += SH4_TIMESLICE;
++				ctx->cycle_counter += DreamcastSpeed::GetTimeslice();	// MesenSP
+ 				UpdateSystem_INTC();
+ 			} catch (const SH4ThrownException& ex) {
+ 				Do_Exception(ex.epc, ex.expEvn);
 --- a/core/hw/sh4/modules/fastmmu.cpp
 +++ b/core/hw/sh4/modules/fastmmu.cpp
 @@ -334,4 +334,39 @@
@@ -317,6 +326,44 @@
 +std::vector<TLB_Entry> mmu_get_table();
 +void mmu_set_table(const std::vector<TLB_Entry>& entries);
 +bool mmu_find_address(u32 va, u32& rv);
+--- a/core/hw/sh4/modules/tmu.cpp
++++ b/core/hw/sh4/modules/tmu.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "types.h"
+ #include "hw/sh4/sh4_sched.h"
++#include "DreamcastSpeed.h"	// MesenSP
+ #include "hw/sh4/sh4_interrupts.h"
+ #include "hw/sh4/sh4_mmr.h"
+ #include "serialize.h"
+@@ -21,7 +22,7 @@
+ static s64 tmu_ch_base[3];
+ 
+ inline static u64 now() {
+-	return sh4_sched_now64() + SH4_TIMESLICE - p_sh4rcb->cntx.cycle_counter;
++	return sh4_sched_now64() + DreamcastSpeed::GetTime(p_sh4rcb->cntx.cycle_counter);	// MesenSP
+ }
+ 
+ static s64 read_TMU_TCNTch(u32 ch) {
+--- a/core/hw/sh4/sh4_cycles.h
++++ b/core/hw/sh4/sh4_cycles.h
+@@ -21,6 +21,7 @@
+ #include "sh4_opcode_list.h"
+ #include "sh4_if.h"
+ #include "sh4_sched.h"
++#include "DreamcastSpeed.h"	// MesenSP
+ 
+ class Sh4Cycles
+ {
+@@ -60,7 +61,7 @@
+ 	}
+ 
+ 	u64 now() {
+-		return sh4_sched_now64() + SH4_TIMESLICE - ctx->cycle_counter;
++		return sh4_sched_now64() + DreamcastSpeed::GetTime(ctx->cycle_counter);	// MesenSP
+ 	}
+ 
+ 	int readAccessCycles(u32 addr, u32 size) const {
 --- a/core/hw/sh4/sh4_interpreter.h
 +++ b/core/hw/sh4/sh4_interpreter.h
 @@ -17,6 +17,7 @@
@@ -365,15 +412,16 @@
  */
 --- a/core/rec-x64/rec_x64.cpp
 +++ b/core/rec-x64/rec_x64.cpp
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,8 @@
  #include "oslib/unwind_info.h"
  #include "oslib/virtmem.h"
  #include "cfg/option.h"
 +#include "DreamcastDebug.h"	// MesenSP
++#include "DreamcastSpeed.h"	// MesenSP
  
  static void (*mainloop)();
  static void (*handleException)();
-@@ -48,6 +49,7 @@
+@@ -48,6 +50,7 @@
  		Fast,
  		StoreQueue,
  		Slow,
@@ -381,7 +429,23 @@
  		Count
  	};
  }
-@@ -233,6 +235,9 @@
+@@ -146,6 +149,15 @@
+ 			L(fpu_enabled);
+ 		}
+ 		mov(rax, (uintptr_t)&sh4ctx.cycle_counter);
++		if (DreamcastSpeed::IsWaitingLoop(*block))	// MesenSP
++		{
++			mov(rdx, (uintptr_t)&DreamcastSpeed::GetWaitScale());
++			imul(ecx, dword[rdx], block->guest_cycles);
++			add(ecx, (1 << DreamcastSpeed::WaitScaleShift) - 1);
++			shr(ecx, DreamcastSpeed::WaitScaleShift);
++			sub(dword[rax], ecx);
++		}
++		else
+ 		sub(dword[rax], block->guest_cycles);
+ 
+ 		regalloc.DoAlloc(block);
+@@ -233,6 +245,9 @@
  					genMmuLookup(block, op, 0);
  
  					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
@@ -391,7 +455,7 @@
  					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::R], mmu_enabled());
  
  #if ALLOC_F64 == false
-@@ -280,6 +285,9 @@
+@@ -280,6 +295,9 @@
  						shil_param_to_host_reg(op.rs2, call_regs64[1]);
  
  					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
@@ -401,7 +465,17 @@
  					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::W], mmu_enabled());
  				}
  			}
-@@ -847,7 +855,7 @@
+@@ -707,7 +725,8 @@
+ 		test(ecx, ecx);
+ 		jg(slice_loop);
+ 
+-		add(ecx, SH4_TIMESLICE);
++		mov(rdx, (uintptr_t)&DreamcastSpeed::GetTimeslice());	// MesenSP
++		add(ecx, dword[rdx]);
+ 		mov(dword[rax], ecx);
+ 		call(UpdateSystem_INTC);
+ 		jmp(run_loop);
+@@ -847,7 +866,7 @@
  	}
  	bool GenReadMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
  	{
@@ -410,7 +484,7 @@
  			return false;
  		void *ptr;
  		bool isram;
-@@ -970,7 +978,7 @@
+@@ -970,7 +989,7 @@
  
  	bool GenWriteMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
  	{
@@ -419,7 +493,7 @@
  			return false;
  		void *ptr;
  		bool isram;
-@@ -1181,6 +1189,21 @@
+@@ -1181,6 +1200,21 @@
  							jmp((const void *)addrspace::write64);	// tail call
  						continue;
  					}
@@ -441,3 +515,154 @@
  					else
  					{
  						// Slow path
+--- a/core/reios/gdrom_hle.cpp
++++ b/core/reios/gdrom_hle.cpp
+@@ -8,6 +8,7 @@
+ #include "types.h"
+ #include "hw/sh4/sh4_mem.h"
+ #include "hw/sh4/sh4_sched.h"
++#include "cfg/option.h"	// MesenSP
+ #include "hw/sh4/sh4_core.h"
+ 
+ #include "gdrom_hle.h"
+@@ -89,6 +90,8 @@
+ static int getGdromTicks()
+ {
+ 	u32 len = gd_hle_state.multi_read_count * 2048;
++	if (config::FastGDRomLoad && len > 0)	// MesenSP: like in gdromv3.cpp
++		return 512;
+ 	if (len > 10240)
+ 		return 1000000;			// Large transfers: GD-ROM transfer rate 1.8 MB/s
+ 	else
+--- a/core/serialize.cpp
++++ b/core/serialize.cpp
+@@ -153,6 +153,23 @@
+ 	}
+ }
+ 
++// MesenSP
++Deserializer::Deserializer(const void *data, size_t limit, const void *memories, size_t memoriesSize)
++	: Deserializer(data, limit)
++{
++	this->memories = (const u8 *)memories;
++	this->memoriesSize = memoriesSize;
++}
++
++// MesenSP
++Serializer::Serializer(std::vector<u8>& memories, std::vector<u8>& others)
++	: SerializeBase(std::numeric_limits<size_t>::max(), false), data(nullptr), memories(&memories), others(&others)
++{
++	Version v = Current;
++	serialize(v);
++	serialize(settings.platform.ram_size);
++}
++
+ Serializer::Serializer(void *data, size_t limit, bool rollback)
+ 	: SerializeBase(limit, rollback), data((u8 *)data)
+ {
+--- a/core/serialize.h
++++ b/core/serialize.h
+@@ -21,6 +21,7 @@
+ 
+ #include <cstring>
+ #include <limits>
++#include <vector>	// MesenSP
+ 
+ class SerializeBase
+ {
+@@ -97,6 +98,21 @@
+ {
+ public:
+ 	Deserializer(const void *data, size_t limit, bool rollback = false);
++	Deserializer(const void *data, size_t limit, const void *memories, size_t memoriesSize);	// MesenSP: see Serializer
++
++	// MesenSP
++	void deserializeMemory(void *dest, size_t size)
++	{
++		if (memories == nullptr) {
++			doDeserialize(dest, size);
++			return;
++		}
++		if (size > memoriesSize)
++			throw Exception("Invalid savestate");
++		memcpy(dest, memories, size);
++		memories += size;
++		memoriesSize -= size;
++	}
+ 
+ 	template<typename T>
+ 	void deserialize(T& obj)
+@@ -144,6 +160,8 @@
+ 
+ 	Version _version;
+ 	const u8 *data;
++	const u8 *memories = nullptr;	// MesenSP
++	size_t memoriesSize = 0;	// MesenSP
+ };
+ 
+ class Serializer : public SerializeBase
+@@ -154,6 +172,20 @@
+ 
+ 	Serializer(void *data, size_t limit, bool rollback = false);
+ 
++	// MesenSP: adds the console's memories (26 MB) at the end of the first vector, and everything else at the end of the second one.
++	// The size of the 3D chip's lists isn't always the same: the memories don't have the same place in each state otherwise, and
++	// 2 states can't be compared.
++	Serializer(std::vector<u8>& memories, std::vector<u8>& others);
++
++	// MesenSP
++	void serializeMemory(const void *src, size_t size)
++	{
++		if (memories != nullptr)
++			memories->insert(memories->end(), (const u8 *)src, (const u8 *)src + size);
++		else
++			doSerialize(src, size);
++	}
++
+ 	template<typename T>
+ 	void serialize(const T& obj)
+ 	{
+@@ -174,9 +206,11 @@
+ 	{
+ 		if (data != nullptr)
+ 			data += size;
++		if (others != nullptr)	// MesenSP
++			others->resize(others->size() + size);
+ 		this->_size += size;
+ 	}
+-	bool dryrun() const { return data == nullptr; }
++	bool dryrun() const { return data == nullptr && others == nullptr; }	// MesenSP: others
+ 
+ private:
+ 	void doSerialize(const void *src, size_t size)
+@@ -191,10 +225,14 @@
+ 			memcpy(data, src, size);
+ 			data += size;
+ 		}
++		if (others != nullptr)	// MesenSP
++			others->insert(others->end(), (const u8 *)src, (const u8 *)src + size);
+ 		this->_size += size;
+ 	}
+ 
+ 	u8 *data;
++	std::vector<u8> *memories = nullptr;	// MesenSP
++	std::vector<u8> *others = nullptr;	// MesenSP
+ };
+ 
+ template<typename T>
+--- a/core/stdclass.cpp
++++ b/core/stdclass.cpp
+@@ -213,11 +213,11 @@
+ #endif
+ 
+ void RamRegion::serialize(Serializer &ser) const {
+-	ser.serialize(data, size);
++	ser.serializeMemory(data, size);	// MesenSP
+ }
+ 
+ void RamRegion::deserialize(Deserializer &deser) {
+-	deser.deserialize(data, size);
++	deser.deserializeMemory(data, size);	// MesenSP
+ }
+ 
+ 

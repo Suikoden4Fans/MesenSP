@@ -706,7 +706,7 @@ bin/saturn-check features bin/saturn
 '''
 
 [tasks."test:dreamcast"]
-description = "Sega Dreamcast (Flycast's core, with the changes of Flycast/patches): 7 programs (tests/Dreamcast: polygons, picture, controllers, sound, disc, memory, virtual memory), one of them on discs in 5 formats, vs the recorded RAM, sound and pictures, also with the memory viewer, with the debugger and one instruction at a time; then controllers, memory cards, clock, cheats, frozen memory, memory viewer, disc formats, change of disc, save states, rewind, video settings, 2 consoles at the same time, and the debugger of both processors. No BIOS needed. Linux only: needs EGL (Mesa's software driver is enough)."
+description = "Sega Dreamcast (Flycast's core, with the changes of Flycast/patches): 8 programs (tests/Dreamcast: polygons, picture, controllers, sound, disc, memory, virtual memory, speed), one of them on discs in 5 formats, vs the recorded RAM, sound and pictures, also with the memory viewer, with the debugger and one instruction at a time; then controllers, memory cards, clock, cheats, frozen memory, memory viewer, disc formats, change of disc, save states, rewind, faster processor and disc, video settings, 2 consoles at the same time, and the debugger of both processors. No BIOS needed. Linux only: needs EGL (Mesa's software driver is enough)."
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash

@@ -353,6 +353,7 @@ public:
 
 	//While a frame is running (stopped by the debugger), these only work when the debugger was called for an instruction of the main
 	//processor, or of the second one without the "Accurate" mode of the cache.
+	//Adds the state at the end of "out"
 	bool SaveState(std::vector<uint8_t>& out);
 	bool LoadState(const uint8_t* data, uint32_t size);
 };

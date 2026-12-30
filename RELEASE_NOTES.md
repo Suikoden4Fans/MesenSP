@@ -1,25 +1,22 @@
-# Super Mesen Plus 2.2.1.3
+# Super Mesen Plus 2.2.1.4
 
 By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
-## New name and new icon: Super Mesen Plus
+## Dreamcast games are smooth now
 
-This program had the name MesenCE before. Your settings, saves and save states are still used: you don't need to copy anything.
+- With rewind on, every Dreamcast game stopped for a very short time, 2 times each second: the picture was jerky, and the music could stop. This is corrected. Saturn and Nintendo DS games are smoother too.
+- The automatic save state (every 5 minutes) doesn't stop the game anymore.
+- Rewind needs less memory, for all consoles.
+- Tools → History Viewer has its normal speed with Dreamcast and Saturn games.
 
-## New console: Sega Dreamcast
+## New: faster processor and faster disc for the Dreamcast
 
-- Discs as `.gdi`, `.cdi`, `.chd`, `.cue` and `.m3u`. Most games don't need the BIOS of the console. If a game doesn't start, select your `dc_boot.bin` in Settings → Dreamcast.
-- Controller (with the analog stick and triggers of your gamepad, and vibration), arcade stick, mouse and light gun for 4 players, a memory card for each controller, and games with several discs (Game → Change Disc).
-- Save states, rewind, movies and cheats (CodeBreaker codes, decoded).
-- Higher resolutions (up to 3840x2880) and widescreen: Settings → Dreamcast → Video.
-- Memory viewer with Freeze and Unfreeze, and memory search. The addresses are the ones of the console (8C000000...).
-- Debugger for both processors (SH-4 and ARM7): breakpoints, steps, the code with the names of the registers, floating point numbers, call stack, trace logger, watch and Lua scripts. Games stay fast while it is open (not with the trace logger).
-- A graphics card with DirectX 11 is needed.
+Some games are also slow on a real Dreamcast, or they stop the music while they load (for example ports made by fans). Settings → Dreamcast → **Speed** has two options for them:
 
-## Corrected
+- **Processor (SH-4):** 125% to 300% of the real speed.
+- **Fast disc:** shorter loading times.
 
-- An empty `.cue` file doesn't stop the application anymore.
-- The memory search uses less memory.
+You can change them while the game is running. If a game has a problem, go back to the normal values.
 
 ## Not yet
 

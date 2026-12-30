@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 spec.loader.exec_module(saturn)
 
 #Values of TEST in main.c
-PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory", "debug", "mmu"]
+PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory", "debug", "mmu", "speed"]
 
 FILE_SECTORS = 400 #DATA.BIN
 MUSIC_SECTORS = 225 #3 seconds

@@ -299,6 +299,7 @@ bool SaturnCore::Impl::HasSameConsole(const Impl& other)
 //Keeps everything that is in the engine, so that another console can use it
 void SaturnCore::Impl::Suspend()
 {
+	StoredState.clear();
 	WriteState(StoredState);
 	StoredBackupRam = ReadBackup(false);
 	StoredCartBackupRam = ReadBackup(true);
@@ -800,13 +801,11 @@ bool SaturnCore::Impl::WriteState(std::vector<uint8_t>& out)
 	uint8_t* data = nullptr;
 	SaturnGluePosition position = {};
 	uint32_t size = SaturnGlue_SaveState(&data, &position);
-
-	out.clear();
 	if(size == 0) {
 		return false;
 	}
 
-	out.reserve(size + 512);
+	out.reserve(out.size() + size + 512);
 	write(StateVersion, 4);
 	write(Clock + position.FrameClocks, 8);
 	write(position.Type, 1);
@@ -913,7 +912,7 @@ bool SaturnCore::SaveState(std::vector<uint8_t>& out)
 	if(activeCore == _impl.get()) {
 		return lock.HasAccess() && _impl->WriteState(out);
 	}
-	out = _impl->StoredState;
+	out.insert(out.end(), _impl->StoredState.begin(), _impl->StoredState.end());
 	return true;
 }
 

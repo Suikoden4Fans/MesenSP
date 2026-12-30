@@ -47,6 +47,7 @@ private:
 
 	bool _hasHistory = false;
 
+	shared_ptr<RewindBuffers> _buffers;
 	deque<RewindData> _history;
 	deque<RewindData> _historyBackup;
 	RewindData _currentHistory = {};

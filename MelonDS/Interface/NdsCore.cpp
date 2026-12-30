@@ -339,7 +339,6 @@ void NdsCore::SaveState(std::vector<uint8_t>& out)
 			length = state.Length();
 			break;
 		} else if(buffer.size() > 0x10000000) {
-			out.clear();
 			return;
 		}
 		//The size of the save memory depends on the game
@@ -348,11 +347,11 @@ void NdsCore::SaveState(std::vector<uint8_t>& out)
 
 	uint32_t details = (uint32_t)_impl->Engine->GetStatePosition() | ((_impl->Engine->KeyInput & NdsStateHeader::KeyMask) << 4) | NdsStateHeader::HasKeys;
 	NdsStateHeader header = { NdsStateHeader::Magic, length, _impl->Context.MicrophoneNoise, details };
-	uint32_t remaining = length - StateUnusedStart - StateUnusedSize;
-	out.resize(sizeof(header) + StateUnusedStart + remaining);
-	memcpy(out.data(), &header, sizeof(header));
-	memcpy(out.data() + sizeof(header), buffer.data(), StateUnusedStart);
-	memcpy(out.data() + sizeof(header) + StateUnusedStart, buffer.data() + StateUnusedStart + StateUnusedSize, remaining);
+	uint32_t remainingStart = StateUnusedStart + StateUnusedSize;
+	out.reserve(out.size() + sizeof(header) + length);
+	out.insert(out.end(), (uint8_t*)&header, (uint8_t*)(&header + 1));
+	out.insert(out.end(), buffer.data(), buffer.data() + StateUnusedStart);
+	out.insert(out.end(), buffer.data() + remainingStart, buffer.data() + length);
 }
 
 bool NdsCore::LoadState(const uint8_t* data, uint32_t size)

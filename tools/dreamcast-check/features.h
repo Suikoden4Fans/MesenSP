@@ -919,6 +919,87 @@ private:
 		Check("damaged save states", ok);
 	}
 
+	//The states of the rewind function: only the differences are kept, and another thread compresses them
+	void CheckRewindStates()
+	{
+		double maxTime = 0;
+		for(string name : { "polygons.elf", "debug.elf", "mmu.elf" }) {
+			TestConsole test;
+			if(!Load(test, name)) {
+				return;
+			}
+			RewindCheck rewind;
+			for(int i = 0; i < 65; i++) {
+				test.Run(2);
+				rewind.AddState(test.Emu);
+			}
+			Check("states of the rewind function: " + name, rewind.Check(test.Emu) < 0);
+			maxTime = std::max(maxTime, rewind.MaxTime);
+		}
+		std::cout << "  the emulation stops for " << maxTime << " ms at most\n";
+	}
+
+	void CheckSpeed()
+	{
+		//Faster processor: more work in the same time, but the timer, the frames and the waiting loops don't become faster
+		TestConsole test;
+		if(!Load(test, "speed.elf")) {
+			return;
+		}
+		test.Run(5);
+		uint32_t normal[6] = {};
+		bool ok = true;
+		for(uint32_t speed : { 100, 125, 150, 200, 300, 100 }) {
+			test.GetConfig().CpuSpeed = speed;
+			test.Run(3);
+			uint32_t frame = test.GetResult(0);
+			test.Run(10);
+			bool isRight = test.GetResult(0) == frame + 10;
+			double expected[6] = { 0, speed / 100.0, 1, 1, 1, 1 };
+			string text;
+			for(int i = 1; i < 6; i++) {
+				uint32_t value = test.GetResult(i);
+				text += " " + std::to_string(value);
+				if(i == 3) {
+					isRight &= value == 0; //The timer never goes back
+				} else {
+					normal[i] = normal[i] ? normal[i] : value;
+					double ratio = (double)value / normal[i] / expected[i];
+					//(The loop that counts has 2 cycles: 2.5 for 125%, which becomes 3)
+					isRight &= ratio > (i == 2 ? 0.995 : 0.97) && ratio < (i == 2 ? 1.005 : (i == 5 && speed == 125 ? 1.21 : 1.03));
+				}
+			}
+			if(!isRight) {
+				std::cout << "  processor at " << speed << "%: " << test.GetResult(0) - frame << " frames, results:" << text << "\n";
+			}
+			ok &= isRight;
+		}
+		ok &= normal[1] > 500 && normal[2] > 208000 && normal[2] < 209000 && normal[4] > 1000;
+		Check("faster processor", ok);
+
+		//Fast disc: the same data, sooner
+		uint32_t frames[2] = {};
+		ok = true;
+		for(int i = 0; i < 2; i++) {
+			TestConsole disc;
+			disc.GetConfig().FastDisc = i == 1;
+			if(!Load(disc, "redump.cue")) {
+				return;
+			}
+			while(disc.GetResult(6) == 0 && frames[i] < 200) {
+				disc.Run(1);
+				frames[i]++;
+			}
+			ok &= disc.GetResult(1) > 10 && disc.GetResult(2) == (1u << disc.GetResult(1)) - 1;
+		}
+		//(The program reads 228 KB with DMA: 8 frames at the speed of the real drive)
+		ok &= frames[1] + 5 <= frames[0];
+		if(!ok) {
+			std::cout << "  frames until the disc was read: " << frames[0] << ", fast disc: " << frames[1] << "\n";
+		}
+		Check("fast disc", ok);
+	}
+
 	void CheckReset()
 	{
 		TestConsole test;
@@ -1163,7 +1244,9 @@ public:
 		run("files", &FeatureChecks::CheckSound);
 		run("discs", &FeatureChecks::CheckDiscs);
 		run("states", &FeatureChecks::CheckSaveStates);
+		run("states", &FeatureChecks::CheckRewindStates);
 		run("states", &FeatureChecks::CheckReset);
+		run("speed", &FeatureChecks::CheckSpeed);
 		run("video", &FeatureChecks::CheckVideoSettings);
 		run("thread", &FeatureChecks::CheckRunningGame);
 		run("debugger", &FeatureChecks::CheckDebugger);

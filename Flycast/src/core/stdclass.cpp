@@ -213,11 +213,11 @@ const unsigned long PAGE_SIZE = (unsigned long)sysconf(_SC_PAGESIZE);
 #endif
 
 void RamRegion::serialize(Serializer &ser) const {
-	ser.serialize(data, size);
+	ser.serializeMemory(data, size);	// MesenSP
 }
 
 void RamRegion::deserialize(Deserializer &deser) {
-	deser.deserialize(data, size);
+	deser.deserializeMemory(data, size);	// MesenSP
 }
 
 

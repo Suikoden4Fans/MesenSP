@@ -1205,11 +1205,14 @@ struct DreamcastConfig
 	DreamcastConfigTextureFilter TextureFiltering = DreamcastConfigTextureFilter::Default;
 	DreamcastConfigAnisotropicFilter AnisotropicFiltering = DreamcastConfigAnisotropicFilter::Disabled;
 
+	uint32_t CpuSpeed = 100;
+
 	bool AccurateTransparency = false;
 	bool AccuratePicture = false;
 	bool Widescreen = false;
 	bool ShowMemoryCardScreen = false;
 	bool Vibration = true;
+	bool FastDisc = false;
 };
 
 struct AudioPlayerConfig

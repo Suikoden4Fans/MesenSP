@@ -43,6 +43,7 @@ struct TimingInfo;
 
 class IAudioDevice;
 class IRenderingDevice;
+class Serializer;
 
 enum class MemoryOperationType;
 enum class MemoryType;
@@ -114,6 +115,7 @@ private:
 	atomic<int> _blockDebuggerRequestCount;
 
 	atomic<bool> _isRunAheadFrame;
+	vector<uint8_t> _runAheadState;
 	bool _frameRunning = false;
 
 	RomInfo _rom;
@@ -157,6 +159,8 @@ private:
 	void ResetDebugger(bool startDebugger = false);
 
 	double GetFrameDelay();
+
+	DeserializeResult DeserializeConsole(Serializer& s, bool includeSettings, bool sendNotification);
 
 	void TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_ptr<IConsole>& console, bool useFileSignature);
 	template<typename T> void TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_ptr<IConsole>& console, bool useFileSignature);
@@ -224,6 +228,10 @@ public:
 
 	void Serialize(ostream& out, bool includeSettings, int compressionLevel = 1);
 	DeserializeResult Deserialize(istream& in, uint32_t fileFormatVersion, bool includeSettings, optional<ConsoleType> consoleType = std::nullopt, bool sendNotification = true);
+
+	//The same, for states that stay in the memory (not compressed). Much faster for big states when the buffer is used again.
+	void Serialize(vector<uint8_t>& out, bool includeSettings);
+	DeserializeResult Deserialize(vector<uint8_t>& in, bool includeSettings, bool sendNotification = true);
 
 	SoundMixer* GetSoundMixer() { return _soundMixer.get(); }
 	VideoRenderer* GetVideoRenderer() { return _videoRenderer.get(); }

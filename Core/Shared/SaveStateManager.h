@@ -1,22 +1,42 @@
 #pragma once
 #include "pch.h"
+#include <future>
 
 class Emulator;
 struct RenderedFrame;
+enum class ConsoleType;
 
 class SaveStateManager
 {
 private:
 	static constexpr uint32_t MaxIndex = 10;
 
+	//Automatic save states of this size or more are compressed and written by another thread
+	static constexpr size_t BigStateSize = 0x200000;
+
+	struct StateHeader
+	{
+		uint32_t EmuVersion = 0;
+		ConsoleType Console = {};
+		string RomName;
+
+		vector<uint8_t> Picture;
+		uint32_t Width = 0;
+		uint32_t Height = 0;
+		uint32_t Scale = 0;
+	};
+
 	atomic<uint32_t> _lastIndex;
 	Emulator* _emu;
+	std::future<void> _autoSave;
 
 	string GetStateFilepath(int stateIndex);
-	void SaveVideoData(ostream& stream);
+	StateHeader GetHeader();
+	static void WriteHeader(ostream& stream, const StateHeader& header);
+	static void WriteAutoSaveState(string filepath, StateHeader header, vector<uint8_t> state);
 	bool GetVideoData(vector<uint8_t>& out, RenderedFrame& frame, istream& stream);
 
-	void WriteValue(ostream& stream, uint32_t value);
+	static void WriteValue(ostream& stream, uint32_t value);
 	uint32_t ReadValue(istream& stream);
 
 public:
@@ -34,6 +54,7 @@ public:
 	void SaveState(ostream& stream, bool compress = true);
 	bool SaveState(string filepath, bool showSuccessMessage = true, bool compress = true);
 	void SaveState(int stateIndex, bool displayMessage = true);
+	void AutoSaveState();
 	bool LoadState(istream& stream);
 	bool LoadState(string filepath, bool showSuccessMessage = true);
 	bool LoadState(int stateIndex);

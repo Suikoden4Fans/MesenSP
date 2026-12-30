@@ -838,6 +838,11 @@
 			<Control ID="chkDreamcastWidescreen">Widescreen: shows more of the 3D scenes (16:9, doesn't work with every game)</Control>
 			<Control ID="chkDreamcastAccurateTransparency">Accurate transparency (slower, needs a good graphics card)</Control>
 			<Control ID="chkDreamcastAccuratePicture">Complete emulation of the picture memory (slower, for the few games with a missing picture)</Control>
+
+			<Control ID="tpgSpeed">Speed</Control>
+			<Control ID="lblDreamcastSpeedNote">For games that are also slow on the real Dreamcast, or that stop the music while they load (e.g. ports made by fans). You can change these options while the game is running. If a game has a problem with them, go back to the normal values.</Control>
+			<Control ID="lblDreamcastCpuSpeed">Processor (SH-4):</Control>
+			<Control ID="chkDreamcastFastDisc">Fast disc (shorter loading times)</Control>
 		</Form>
 
 		<Form ID="NdsConfigView">
@@ -3088,6 +3093,13 @@ E
 			<Value ID="X3">1920x1440 (x3)</Value>
 			<Value ID="X4">2560x1920 (x4)</Value>
 			<Value ID="X6">3840x2880 (x6)</Value>
+		</Enum>
+		<Enum ID="DreamcastCpuSpeed">
+			<Value ID="Normal">100% (Dreamcast)</Value>
+			<Value ID="X125">125%</Value>
+			<Value ID="X150">150%</Value>
+			<Value ID="X200">200%</Value>
+			<Value ID="X300">300% (needs a fast PC)</Value>
 		</Enum>
 		<Enum ID="DreamcastTextureFilter">
 			<Value ID="Default">Like the game</Value>

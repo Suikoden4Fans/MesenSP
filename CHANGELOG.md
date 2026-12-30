@@ -5,6 +5,24 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.4
+
+### Faster
+
+- Sega Dreamcast: every game stopped for 65 ms (4 pictures) twice per second while rewind was on, which is the default. Now
+  it's 6 to 10 ms, which is shorter than a picture. Saturn and Nintendo DS games had a shorter stop, which is shorter too
+  ([D14](docs/research/dreamcast-verification-findings.md)).
+- Rewind needs less memory for all consoles: its states only contain what has changed.
+- The automatic save states of the Dreamcast, Saturn and Nintendo DS (every 5 minutes) don't stop the game anymore.
+- Sega Dreamcast: run ahead (Settings → Emulation) isn't used, games ran at 10 to 25 FPS with it.
+- History viewer: the game stops while the viewer is open with the Dreamcast and the Saturn. Both ran at 7 FPS before.
+
+### New
+
+- Sega Dreamcast: Settings → Dreamcast → Speed, for games that are also slow on the console, or that stop the music while they load (e.g.
+  ports made by fans): a faster processor (up to 300%), and a disc that is read without waiting. The timers, the sound and the
+  frames keep their speed ([D15](docs/research/dreamcast-verification-findings.md)).
+
 ## 2.2.1.3
 
 ### New name: Super Mesen Plus

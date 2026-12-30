@@ -2,6 +2,7 @@
 #include <atomic>
 #include <vector>
 #include "DreamcastDebug.h"
+#include "DreamcastSpeed.h"
 #include "debug/gdb_server.h"
 #include "hw/arm7/arm7.h"
 #include "hw/arm7/arm7_rec.h"
@@ -560,7 +561,7 @@ uint64_t DreamcastDebug::GetCycleCount(DreamcastCpuId cpu)
 		uint64_t lastSample = sh4_sched_now64() - sh4_sched_since_request(aica::aica_schid);
 		return (lastSample + SampleClocks / 2) / SampleClocks * ARM_CYCLES_PER_SAMPLE - (int)aica::arm::arm_Reg[aica::arm::CYCL_CNT].I;
 	}
-	return sh4_sched_now64() + SH4_TIMESLICE - Sh4cntx.cycle_counter;
+	return sh4_sched_now64() + DreamcastSpeed::GetTime(Sh4cntx.cycle_counter);
 }
 
 void DreamcastDebug::RunSoundProcessor()

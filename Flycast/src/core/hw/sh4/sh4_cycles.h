@@ -21,6 +21,7 @@
 #include "sh4_opcode_list.h"
 #include "sh4_if.h"
 #include "sh4_sched.h"
+#include "DreamcastSpeed.h"	// MesenSP
 
 class Sh4Cycles
 {
@@ -60,7 +61,7 @@ public:
 	}
 
 	u64 now() {
-		return sh4_sched_now64() + SH4_TIMESLICE - ctx->cycle_counter;
+		return sh4_sched_now64() + DreamcastSpeed::GetTime(ctx->cycle_counter);	// MesenSP
 	}
 
 	int readAccessCycles(u32 addr, u32 size) const {

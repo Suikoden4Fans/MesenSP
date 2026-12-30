@@ -152,6 +152,13 @@ void FolderUtilities::CreateFolder(string folder)
 	fs::create_directory(fs::u8path(folder), errorCode);
 }
 
+bool FolderUtilities::RenameFile(string name, string newName)
+{
+	std::error_code errorCode;
+	fs::rename(fs::u8path(name), fs::u8path(newName), errorCode);
+	return !errorCode;
+}
+
 vector<string> FolderUtilities::GetFolders(string rootFolder)
 {
 	vector<string> folders;

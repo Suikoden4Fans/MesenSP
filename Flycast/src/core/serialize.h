@@ -21,6 +21,7 @@
 
 #include <cstring>
 #include <limits>
+#include <vector>	// MesenSP
 
 class SerializeBase
 {
@@ -97,6 +98,21 @@ class Deserializer : public SerializeBase
 {
 public:
 	Deserializer(const void *data, size_t limit, bool rollback = false);
+	Deserializer(const void *data, size_t limit, const void *memories, size_t memoriesSize);	// MesenSP: see Serializer
+
+	// MesenSP
+	void deserializeMemory(void *dest, size_t size)
+	{
+		if (memories == nullptr) {
+			doDeserialize(dest, size);
+			return;
+		}
+		if (size > memoriesSize)
+			throw Exception("Invalid savestate");
+		memcpy(dest, memories, size);
+		memories += size;
+		memoriesSize -= size;
+	}
 
 	template<typename T>
 	void deserialize(T& obj)
@@ -144,6 +160,8 @@ private:
 
 	Version _version;
 	const u8 *data;
+	const u8 *memories = nullptr;	// MesenSP
+	size_t memoriesSize = 0;	// MesenSP
 };
 
 class Serializer : public SerializeBase
@@ -153,6 +171,20 @@ public:
 		: Serializer(nullptr, std::numeric_limits<size_t>::max(), false) {}
 
 	Serializer(void *data, size_t limit, bool rollback = false);
+
+	// MesenSP: adds the console's memories (26 MB) at the end of the first vector, and everything else at the end of the second one.
+	// The size of the 3D chip's lists isn't always the same: the memories don't have the same place in each state otherwise, and
+	// 2 states can't be compared.
+	Serializer(std::vector<u8>& memories, std::vector<u8>& others);
+
+	// MesenSP
+	void serializeMemory(const void *src, size_t size)
+	{
+		if (memories != nullptr)
+			memories->insert(memories->end(), (const u8 *)src, (const u8 *)src + size);
+		else
+			doSerialize(src, size);
+	}
 
 	template<typename T>
 	void serialize(const T& obj)
@@ -174,9 +206,11 @@ public:
 	{
 		if (data != nullptr)
 			data += size;
+		if (others != nullptr)	// MesenSP
+			others->resize(others->size() + size);
 		this->_size += size;
 	}
-	bool dryrun() const { return data == nullptr; }
+	bool dryrun() const { return data == nullptr && others == nullptr; }	// MesenSP: others
 
 private:
 	void doSerialize(const void *src, size_t size)
@@ -191,10 +225,14 @@ private:
 			memcpy(data, src, size);
 			data += size;
 		}
+		if (others != nullptr)	// MesenSP
+			others->insert(others->end(), (const u8 *)src, (const u8 *)src + size);
 		this->_size += size;
 	}
 
 	u8 *data;
+	std::vector<u8> *memories = nullptr;	// MesenSP
+	std::vector<u8> *others = nullptr;	// MesenSP
 };
 
 template<typename T>

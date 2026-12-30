@@ -193,6 +193,15 @@ DreamcastVideoSettings DreamcastConsole::GetVideoSettings()
 	return settings;
 }
 
+DreamcastSpeedSettings DreamcastConsole::GetSpeedSettings()
+{
+	DreamcastConfig& cfg = _emu->GetSettings()->GetDreamcastConfig();
+	DreamcastSpeedSettings settings;
+	settings.Processor = (int)cfg.CpuSpeed;
+	settings.FastDisc = cfg.FastDisc;
+	return settings;
+}
+
 MemoryType DreamcastConsole::GetMemoryType(DreamcastMemoryId id)
 {
 	switch(id) {
@@ -283,6 +292,7 @@ void DreamcastConsole::UpdateVibration()
 void DreamcastConsole::RunFrame()
 {
 	_core->SetVideoSettings(GetVideoSettings());
+	_core->SetSpeedSettings(GetSpeedSettings());
 	ProcessDiscChange();
 	_emu->ProcessEvent(EventType::StartFrame, CpuType::DreamcastSh4);
 	UpdateHooks();
@@ -854,21 +864,13 @@ void DreamcastConsole::Serialize(Serializer& s)
 	SVVector(nextDisc);
 	SV(_openDriveCounter);
 
-	vector<uint8_t> stateData;
 	uint32_t stateSize = 0;
 	if(s.IsSaving()) {
-		_core->SaveState(stateData);
-		stateSize = (uint32_t)stateData.size();
-	}
-	SV(stateSize);
-
-	if(!s.IsSaving()) {
-		stateData.resize(std::min<uint32_t>(stateSize, 0x8000000));
-	}
-	SVArray(stateData.data(), (uint32_t)stateData.size());
-
-	if(!s.IsSaving()) {
-		if(!_core->LoadState(stateData.data(), (uint32_t)stateData.size())) {
+		stateSize = s.WriteArray("stateData.data()", [&](vector<uint8_t>& out) { _core->SaveState(out); });
+		SV(stateSize); //Needed by the versions before 2.2.1.4
+	} else {
+		uint8_t* stateData = s.ReadArray("stateData.data()", stateSize);
+		if(!stateData || !_core->LoadState(stateData, stateSize)) {
 			s.SetErrorFlag();
 		}
 

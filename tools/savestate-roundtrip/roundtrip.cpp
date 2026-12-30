@@ -12,6 +12,8 @@
 // from A.  Such a bug also breaks rewind, netplay, movies and the history viewer.
 // The first divergent frame and the first differing state fields are reported.
 //
+// The states of the rewind function (rewind.h) are checked too: one for each of the K frames.
+//
 // No input is applied, so the ROMs must run on their own (test ROMs do).
 //
 // The console type is chosen by extension: .nes -> NesConsole, .gb/.gbc -> Gameboy,
@@ -50,6 +52,7 @@
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
 #include "Utilities/FolderUtilities.h"
+#include "rewind.h"
 
 namespace fs = std::filesystem;
 
@@ -255,7 +258,7 @@ int main(int argc, char* argv[])
 	// for a decode thread that is not running.
 	emu._isRunAheadFrame = true;
 
-	int ok = 0, diverged = 0, skipped = 0;
+	int ok = 0, diverged = 0, skipped = 0, wrongRewind = 0;
 	for(const fs::path& rom : roms) {
 		string name = rom.parent_path().filename().string() + "/" + rom.filename().string();
 		vector<uint8_t> romData = ReadFile(rom);
@@ -277,9 +280,16 @@ int main(int argc, char* argv[])
 		string snapshot = SaveState(a, SerializeFormat::Binary);
 		vector<string> expected;
 		expected.reserve(frames);
+		RewindCheck rewind;
 		for(int i = 0; i < frames; i++) {
 			a.RunFrame();
 			expected.push_back(SaveState(a, SerializeFormat::Binary));
+			rewind.AddState(emu);
+		}
+		int badState = rewind.Check(emu);
+		if(badState >= 0) {
+			std::cout << "REWIND  " << name << ": state " << badState << " of the rewind function is wrong\n";
+			wrongRewind++;
 		}
 
 		VirtualFile fileB(romData.data(), romData.size(), rom.filename().string());
@@ -333,6 +343,6 @@ int main(int argc, char* argv[])
 	// the same through Emulator::Release() before destroying the Emulator.
 	emu._console.reset();
 	std::cout << "TOTAL: " << ok << " consistent, " << diverged << " diverged, " << skipped << " skipped (of " << roms.size()
-				 << ")\n";
-	return diverged ? 1 : 0;
+				 << "), " << wrongRewind << " with wrong rewind states\n";
+	return diverged || wrongRewind ? 1 : 0;
 }

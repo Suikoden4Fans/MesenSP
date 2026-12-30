@@ -242,6 +242,7 @@ public:
 
 	//These can be called between two frames, or before an instruction (INdsCoreHost::ProcessInstruction). SetThreaded3D()
 	//must be off for the second case. A state can always be loaded between two frames.
+	//Adds the state at the end of "out"
 	void SaveState(std::vector<uint8_t>& out);
 	bool LoadState(const uint8_t* data, uint32_t size);
 };

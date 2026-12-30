@@ -109,8 +109,32 @@ bool Serializer::LoadFrom(istream& file)
 		file.read((char*)_data.data(), stateSize);
 	}
 
+	return ParseData(0);
+}
+
+bool Serializer::LoadFrom(vector<uint8_t>& buffer)
+{
+	_data.swap(buffer);
+	return !_saving && _format == SerializeFormat::Binary && !_data.empty() && _data[0] == 0 && ParseData(1);
+}
+
+void Serializer::StartBuffer(vector<uint8_t>& buffer)
+{
+	_data.swap(buffer);
+	_data.clear();
+	//Not compressed (see SaveTo)
+	_data.push_back(0);
+}
+
+void Serializer::EndBuffer(vector<uint8_t>& buffer)
+{
+	_data.swap(buffer);
+}
+
+bool Serializer::ParseData(uint32_t position)
+{
 	uint32_t size = (uint32_t)_data.size();
-	uint32_t i = 0;
+	uint32_t i = position;
 	string key;
 	while(i < size) {
 		key.clear();
@@ -212,23 +236,36 @@ void Serializer::SaveTo(ostream& file, int compressionLevel)
 	if(_format == SerializeFormat::Text) {
 		file.write((char*)_data.data(), _data.size());
 	} else {
-		bool isCompressed = compressionLevel > 0;
-		file.put((char)isCompressed);
+		WriteData(file, _data.data(), _data.size(), compressionLevel);
+	}
+}
 
-		if(isCompressed) {
-			unsigned long compressedSize = compressBound((unsigned long)_data.size());
-			uint8_t* compressedData = new uint8_t[compressedSize];
-			compress2(compressedData, &compressedSize, (unsigned char*)_data.data(), (unsigned long)_data.size(), compressionLevel);
+void Serializer::SaveBuffer(ostream& file, const vector<uint8_t>& buffer, int compressionLevel)
+{
+	//(The first byte says that the buffer isn't compressed)
+	if(!buffer.empty()) {
+		WriteData(file, buffer.data() + 1, buffer.size() - 1, compressionLevel);
+	}
+}
 
-			uint32_t size = (uint32_t)compressedSize;
-			uint32_t originalSize = (uint32_t)_data.size();
-			file.write((char*)&originalSize, sizeof(uint32_t));
-			file.write((char*)&size, sizeof(uint32_t));
-			file.write((char*)compressedData, compressedSize);
-			delete[] compressedData;
-		} else {
-			file.write((char*)_data.data(), _data.size());
-		}
+void Serializer::WriteData(ostream& file, const uint8_t* data, size_t dataSize, int compressionLevel)
+{
+	bool isCompressed = compressionLevel > 0;
+	file.put((char)isCompressed);
+
+	if(isCompressed) {
+		unsigned long compressedSize = compressBound((unsigned long)dataSize);
+		uint8_t* compressedData = new uint8_t[compressedSize];
+		compress2(compressedData, &compressedSize, data, (unsigned long)dataSize, compressionLevel);
+
+		uint32_t size = (uint32_t)compressedSize;
+		uint32_t originalSize = (uint32_t)dataSize;
+		file.write((char*)&originalSize, sizeof(uint32_t));
+		file.write((char*)&size, sizeof(uint32_t));
+		file.write((char*)compressedData, compressedSize);
+		delete[] compressedData;
+	} else {
+		file.write((char*)data, dataSize);
 	}
 }
 

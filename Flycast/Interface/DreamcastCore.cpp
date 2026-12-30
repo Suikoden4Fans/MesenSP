@@ -8,6 +8,7 @@
 #include "DreamcastCore.h"
 #include "DreamcastDebug.h"
 #include "DreamcastHost.h"
+#include "DreamcastSpeed.h"
 #include "DreamcastVideo.h"
 #include "types.h"
 #include "cfg/option.h"
@@ -41,6 +42,7 @@ struct DreamcastCore::Impl
 	IDreamcastCoreHost* Host = nullptr;
 	DreamcastSettings Settings;
 	DreamcastVideoSettings VideoSettings;
+	DreamcastSpeedSettings SpeedSettings;
 	DreamcastDiscInfo DiscInfo;
 	std::string Disc; //In the drive, empty when it's open
 	DreamcastDeviceInput Devices[DreamcastInput::PortCount];
@@ -60,12 +62,15 @@ struct DreamcastCore::Impl
 	std::vector<uint8_t> StoredMemoryCards[DreamcastInput::PortCount];
 	std::vector<uint8_t> StoredFlash;
 
+	std::vector<uint8_t> StateBuffer;
+
 	bool Load();
 	void Unload();
 	bool Activate();
 	void Suspend();
 	bool HasSameConsole(const Impl& other);
 	void ApplyVideoSettings();
+	void ApplySpeedSettings();
 	bool SelectDevices(const DreamcastInput& input);
 	void WriteInput(const DreamcastInput& input);
 	void ApplyCheats();
@@ -315,6 +320,7 @@ bool DreamcastCore::Impl::Load()
 		config::MapleExpansionDevices[i][1].setBase(MDT_None);
 	}
 	ApplyVideoSettings();
+	ApplySpeedSettings();
 
 	activeCore = this;
 	Error.clear();
@@ -355,6 +361,7 @@ void DreamcastCore::Impl::Suspend()
 		StoredMemoryCards[i] = ReadMemoryCard(i);
 	}
 	StoredFlash = ReadFlash();
+	StoredState.clear();
 	WriteState(StoredState);
 }
 
@@ -565,6 +572,23 @@ void DreamcastCore::SetVideoSettings(const DreamcastVideoSettings& settings)
 		DreamcastLock lock(_impl.get());
 		if(lock.HasAccess() && activeCore == _impl.get()) {
 			_impl->ApplyVideoSettings();
+		}
+	}
+}
+
+void DreamcastCore::Impl::ApplySpeedSettings()
+{
+	DreamcastSpeed::SetProcessorSpeed(std::clamp(SpeedSettings.Processor, 100, 400));
+	config::FastGDRomLoad.setBase(SpeedSettings.FastDisc);
+}
+
+void DreamcastCore::SetSpeedSettings(const DreamcastSpeedSettings& settings)
+{
+	if(!(_impl->SpeedSettings == settings)) {
+		_impl->SpeedSettings = settings;
+		DreamcastLock lock(_impl.get());
+		if(lock.HasAccess() && activeCore == _impl.get()) {
+			_impl->ApplySpeedSettings();
 		}
 	}
 }
@@ -948,13 +972,13 @@ void DreamcastCore::Impl::ApplyCheats()
 //---- States: a header with what isn't in the engine's state, then the engine's state ----
 
 //2: with the virtual memory
-static constexpr uint32_t StateVersion = 2;
+//3: the memories (26 MB) are at the start
+static constexpr uint32_t StateVersion = 3;
 
 bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 {
 	if(runningCore == this && DreamcastDebug::CurrentPosition > DreamcastDebug::Position::DelaySlot) {
 		//Stopped by the debugger in the middle of an instruction: the state doesn't contain what is needed to finish it
-		out.clear();
 		return false;
 	}
 
@@ -971,7 +995,7 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 	DreamcastDebug::ProcessStateSaved();
 
 	std::string discName = GetFileName(Disc);
-	out.clear();
+	size_t start = out.size();
 	auto write = [&](uint64_t value, int size) {
 		for(int i = 0; i < size; i++) {
 			out.push_back((uint8_t)(value >> (i * 8)));
@@ -979,11 +1003,7 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 	};
 
 	try {
-		Serializer counter;
-		dc_serialize(counter);
-		uint32_t size = (uint32_t)counter.size();
-
-		out.reserve(size + 512);
+		out.reserve(start + RAM_SIZE + VRAM_SIZE + ARAM_SIZE + 0x200000);
 		write(StateVersion, 4);
 		for(DreamcastDeviceInput& device : Devices) {
 			write((uint64_t)device.Type, 1);
@@ -993,12 +1013,17 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 		write((isDirectPicture ? 1 : 0) | (isInstructionKnown ? 2 : 0) | (mmu_enabled() ? 4 : 0), 1);
 		write(discName.size(), 2);
 		out.insert(out.end(), discName.begin(), discName.end());
-		write(size, 4);
 
 		size_t position = out.size();
-		out.resize(position + size);
-		Serializer serializer(out.data() + position, size);
+		write(0, 4);
+		StateBuffer.clear();
+		Serializer serializer(out, StateBuffer);
 		dc_serialize(serializer);
+		uint32_t memoriesSize = (uint32_t)(out.size() - position - sizeof(memoriesSize));
+		memcpy(out.data() + position, &memoriesSize, sizeof(memoriesSize));
+
+		write(StateBuffer.size(), 4);
+		out.insert(out.end(), StateBuffer.begin(), StateBuffer.end());
 
 		if(mmu_enabled()) {
 			//Games made with Windows CE use virtual addresses. The engine's state doesn't have all the pages that it knows.
@@ -1013,7 +1038,7 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 	} catch(const std::exception& ex) {
 		std::string message = std::string("The state can't be saved: ") + ex.what();
 		Host->ProcessLogMessage(true, message.c_str());
-		out.clear();
+		out.resize(start);
 		return false;
 	}
 	return true;
@@ -1071,6 +1096,14 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	}
 	std::string discName((const char*)data, nameSize);
 	data += nameSize;
+
+	uint32_t memoriesSize = version >= 3 ? (uint32_t)read(4) : 0;
+	if(!isValid || (uint32_t)(end - data) < memoriesSize) {
+		return false;
+	}
+	const uint8_t* memories = version >= 3 ? data : nullptr;
+	data += memoriesSize;
+
 	uint32_t stateSize = (uint32_t)read(4);
 	if(!isValid || (uint32_t)(end - data) < stateSize) {
 		return false;
@@ -1099,7 +1132,7 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	try {
 		//The engine only loads the state of a device when it's connected
 		SelectDevices(input);
-		Deserializer deserializer(state, stateSize);
+		Deserializer deserializer(state, stateSize, memories, memoriesSize);
 		emu.loadstate(deserializer);
 		if(version >= 2) {
 			mmuOn = hasVirtualMemory;
@@ -1140,7 +1173,7 @@ bool DreamcastCore::SaveState(std::vector<uint8_t>& out)
 	if(activeCore == _impl.get()) {
 		return lock.HasAccess() && _impl->WriteState(out);
 	}
-	out = _impl->StoredState;
+	out.insert(out.end(), _impl->StoredState.begin(), _impl->StoredState.end());
 	return true;
 }
 

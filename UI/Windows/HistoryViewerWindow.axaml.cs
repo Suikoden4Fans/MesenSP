@@ -31,6 +31,7 @@ namespace Mesen.Windows
 		private Menu _mainMenu;
 		private bool _prevLeftPressed;
 		private NotificationListener? _listener;
+		private bool _resumeGame;
 
 		static HistoryViewerWindow()
 		{
@@ -109,6 +110,12 @@ namespace Mesen.Windows
 				return;
 			}
 
+			if(EmuApi.GetRomInfo().ConsoleType is ConsoleType.Dreamcast or ConsoleType.Saturn && !EmuApi.IsPaused()) {
+				//The engines of these consoles only have one console: with 2 games at the same time, both would run at 7 FPS
+				EmuApi.Pause();
+				_resumeGame = true;
+			}
+
 			HistoryApi.HistoryViewerInitialize(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, _renderer.Handle);
 			_model.SetCoreOptions();
 			_model.Update();
@@ -130,7 +137,20 @@ namespace Mesen.Windows
 			_mouseTimer.Stop();
 			_listener?.Dispose();
 			HistoryApi.HistoryViewerRelease();
+			if(_resumeGame) {
+				EmuApi.Resume();
+			}
 			ConfigManager.Config.HistoryViewer.SaveWindowSettings(this);
+		}
+
+		//The game goes on from the position of the viewer
+		public void ResumeGame()
+		{
+			if(_resumeGame) {
+				_resumeGame = false;
+				_model.IsPaused = true;
+				EmuApi.Resume();
+			}
 		}
 
 		public void SetScale(double scale)

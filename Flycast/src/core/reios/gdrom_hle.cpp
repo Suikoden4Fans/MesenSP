@@ -8,6 +8,7 @@
 #include "types.h"
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_sched.h"
+#include "cfg/option.h"	// MesenSP
 #include "hw/sh4/sh4_core.h"
 
 #include "gdrom_hle.h"
@@ -89,6 +90,8 @@ static int schedId = -1;
 static int getGdromTicks()
 {
 	u32 len = gd_hle_state.multi_read_count * 2048;
+	if (config::FastGDRomLoad && len > 0)	// MesenSP: like in gdromv3.cpp
+		return 512;
 	if (len > 10240)
 		return 1000000;			// Large transfers: GD-ROM transfer rate 1.8 MB/s
 	else

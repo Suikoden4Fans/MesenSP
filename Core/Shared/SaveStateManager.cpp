@@ -15,6 +15,7 @@
 #include "Shared/Video/VideoDecoder.h"
 #include "Shared/Video/VideoRenderer.h"
 #include "Shared/Video/BaseVideoFilter.h"
+#include "Utilities/Serializer.h"
 
 SaveStateManager::SaveStateManager(Emulator* emu)
 {
@@ -58,22 +59,48 @@ bool SaveStateManager::LoadState()
 	return LoadState(_lastIndex);
 }
 
-void SaveStateManager::GetSaveStateHeader(ostream& stream)
+SaveStateManager::StateHeader SaveStateManager::GetHeader()
 {
-	uint32_t emuVersion = _emu->GetSettings()->GetVersion();
-	uint32_t formatVersion = SaveStateManager::FileFormatVersion;
-	stream.write("MSS", 3);
-	WriteValue(stream, emuVersion);
-	WriteValue(stream, formatVersion);
-
-	WriteValue(stream, (uint32_t)_emu->GetConsoleType());
-
-	SaveVideoData(stream);
+	StateHeader header;
+	header.EmuVersion = _emu->GetSettings()->GetVersion();
+	header.Console = _emu->GetConsoleType();
 
 	RomInfo romInfo = _emu->GetRomInfo();
-	string romName = FolderUtilities::GetFilename(romInfo.RomFile.GetFileName(), true);
-	WriteValue(stream, (uint32_t)romName.size());
-	stream.write(romName.c_str(), romName.size());
+	header.RomName = FolderUtilities::GetFilename(romInfo.RomFile.GetFileName(), true);
+
+	PpuFrameInfo frame = _emu->GetPpuFrame();
+	header.Picture.assign(frame.FrameBuffer, frame.FrameBuffer + frame.FrameBufferSize);
+	header.Width = frame.Width;
+	header.Height = frame.Height;
+	header.Scale = (uint32_t)(_emu->GetVideoDecoder()->GetLastFrameScale() * 100);
+	return header;
+}
+
+void SaveStateManager::WriteHeader(ostream& stream, const StateHeader& header)
+{
+	stream.write("MSS", 3);
+	WriteValue(stream, header.EmuVersion);
+	WriteValue(stream, SaveStateManager::FileFormatVersion);
+	WriteValue(stream, (uint32_t)header.Console);
+
+	WriteValue(stream, (uint32_t)header.Picture.size());
+	WriteValue(stream, header.Width);
+	WriteValue(stream, header.Height);
+	WriteValue(stream, header.Scale);
+
+	unsigned long compressedSize = compressBound((unsigned long)header.Picture.size());
+	vector<uint8_t> compressedData(compressedSize, 0);
+	compress2(compressedData.data(), &compressedSize, header.Picture.data(), (unsigned long)header.Picture.size(), MZ_DEFAULT_LEVEL);
+	WriteValue(stream, (uint32_t)compressedSize);
+	stream.write((char*)compressedData.data(), (uint32_t)compressedSize);
+
+	WriteValue(stream, (uint32_t)header.RomName.size());
+	stream.write(header.RomName.c_str(), header.RomName.size());
+}
+
+void SaveStateManager::GetSaveStateHeader(ostream& stream)
+{
+	WriteHeader(stream, GetHeader());
 }
 
 void SaveStateManager::SaveState(ostream& stream, bool compress)
@@ -112,20 +139,42 @@ void SaveStateManager::SaveState(int stateIndex, bool displayMessage)
 	}
 }
 
-void SaveStateManager::SaveVideoData(ostream& stream)
+//Saves the game while it is running: nobody has asked for this state, so the game must not stop for it. Compressing the biggest states
+//(Sega Dreamcast: 26 MB) takes up to half a second.
+void SaveStateManager::AutoSaveState()
 {
-	PpuFrameInfo frame = _emu->GetPpuFrame();
-	WriteValue(stream, frame.FrameBufferSize);
-	WriteValue(stream, frame.Width);
-	WriteValue(stream, frame.Height);
-	WriteValue(stream, (uint32_t)(_emu->GetVideoDecoder()->GetLastFrameScale() * 100));
+	vector<uint8_t> state;
+	auto lock = _emu->AcquireLock();
+	_emu->Serialize(state, false);
+	string filepath = GetStateFilepath(AutoSaveStateIndex);
+	if(state.size() >= BigStateSize) {
+		if(_autoSave.valid()) {
+			_autoSave.wait();
+		}
+		_autoSave = std::async(std::launch::async, WriteAutoSaveState, filepath, GetHeader(), std::move(state));
+	} else {
+		WriteAutoSaveState(filepath, GetHeader(), std::move(state));
+	}
+	_emu->ProcessEvent(EventType::StateSaved);
+}
 
-	unsigned long compressedSize = compressBound(frame.FrameBufferSize);
-	vector<uint8_t> compressedData(compressedSize, 0);
-	compress2(compressedData.data(), &compressedSize, (const unsigned char*)frame.FrameBuffer, frame.FrameBufferSize, MZ_DEFAULT_LEVEL);
+void SaveStateManager::WriteAutoSaveState(string filepath, StateHeader header, vector<uint8_t> state)
+{
+	//The previous state stays there until the new one is complete
+	string newFile = filepath + ".new";
+	{
+		ofstream file(newFile, ios::out | ios::binary);
+		if(!file) {
+			return;
+		}
+		WriteHeader(file, header);
+		Serializer::SaveBuffer(file, state, 1);
+		if(!file) {
+			return;
+		}
+	}
 
-	WriteValue(stream, (uint32_t)compressedSize);
-	stream.write((char*)compressedData.data(), (uint32_t)compressedSize);
+	FolderUtilities::RenameFile(newFile, filepath);
 }
 
 bool SaveStateManager::GetVideoData(vector<uint8_t>& out, RenderedFrame& frame, istream& stream)

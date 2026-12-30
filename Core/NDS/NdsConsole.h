@@ -23,7 +23,6 @@ private:
 	FrameInfo _frameSize = {};
 
 	vector<int16_t> _audioBuffer;
-	vector<uint8_t> _stateData;
 
 	//The instructions that the ARM9 and the ARM7 are going to run (only up to date when the debugger needs them)
 	NdsInstruction _instructions[2] = {};

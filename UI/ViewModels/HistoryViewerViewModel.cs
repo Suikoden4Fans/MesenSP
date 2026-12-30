@@ -103,6 +103,7 @@ namespace Mesen.ViewModels
 					ActionType = ActionType.ResumeGameplay,
 					OnClick = () => {
 						HistoryApi.HistoryViewerResumeGameplay(CurrentPosition);
+						wnd.ResumeGame();
 					}
 				},
 				new ContextMenuSeparator(),

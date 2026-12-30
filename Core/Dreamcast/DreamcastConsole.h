@@ -62,6 +62,7 @@ private:
 	void LogDiscInfo(VirtualFile& romFile, const DreamcastDiscInfo& info);
 	bool InitSettings(DreamcastSettings& settings);
 	DreamcastVideoSettings GetVideoSettings();
+	DreamcastSpeedSettings GetSpeedSettings();
 	void RegisterMemory();
 
 	void UpdateCheats();

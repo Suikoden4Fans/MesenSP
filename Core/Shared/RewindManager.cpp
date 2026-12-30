@@ -52,6 +52,7 @@ void RewindManager::ClearBuffer()
 	_audioHistoryBuilder.clear();
 	_rewindState = RewindState::Stopped;
 	_currentHistory = {};
+	_buffers.reset();
 }
 
 void RewindManager::ProcessNotification(ConsoleNotificationType type, void* parameter)
@@ -142,8 +143,11 @@ void RewindManager::AddHistoryBlock()
 		if(_currentHistory.FrameCount > 0) {
 			_history.push_back(_currentHistory);
 		}
+		if(!_buffers) {
+			_buffers = std::make_shared<RewindBuffers>();
+		}
 		_currentHistory = RewindData();
-		_currentHistory.SaveState(_emu, _history);
+		_currentHistory.SaveState(_emu, _history, _buffers);
 	}
 }
 

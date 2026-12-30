@@ -23,6 +23,7 @@
     <ClCompile Include="Interface\DreamcastCore.cpp" />
     <ClCompile Include="Interface\DreamcastDebug.cpp" />
     <ClCompile Include="Interface\DreamcastHost.cpp" />
+    <ClCompile Include="Interface\DreamcastSpeed.cpp" />
     <ClCompile Include="Interface\DreamcastStubs.cpp" />
     <ClCompile Include="Interface\DreamcastVideo.cpp" />
     <ClCompile Include="src\core\cheats.cpp" />
@@ -151,6 +152,7 @@
     <ClInclude Include="Interface\DreamcastCore.h" />
     <ClInclude Include="Interface\DreamcastDebug.h" />
     <ClInclude Include="Interface\DreamcastHost.h" />
+    <ClInclude Include="Interface\DreamcastSpeed.h" />
     <ClInclude Include="Interface\DreamcastVideo.h" />
     <ClInclude Include="src\core\achievements\achievements.h" />
     <ClInclude Include="src\core\audio\audiostream.h" />

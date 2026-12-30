@@ -153,6 +153,23 @@ Deserializer::Deserializer(const void *data, size_t limit, bool rollback)
 	}
 }
 
+// MesenSP
+Deserializer::Deserializer(const void *data, size_t limit, const void *memories, size_t memoriesSize)
+	: Deserializer(data, limit)
+{
+	this->memories = (const u8 *)memories;
+	this->memoriesSize = memoriesSize;
+}
+
+// MesenSP
+Serializer::Serializer(std::vector<u8>& memories, std::vector<u8>& others)
+	: SerializeBase(std::numeric_limits<size_t>::max(), false), data(nullptr), memories(&memories), others(&others)
+{
+	Version v = Current;
+	serialize(v);
+	serialize(settings.platform.ram_size);
+}
+
 Serializer::Serializer(void *data, size_t limit, bool rollback)
 	: SerializeBase(limit, rollback), data((u8 *)data)
 {

@@ -22,6 +22,7 @@ using namespace Xbyak::util;
 #include "oslib/virtmem.h"
 #include "cfg/option.h"
 #include "DreamcastDebug.h"	// MesenSP
+#include "DreamcastSpeed.h"	// MesenSP
 
 static void (*mainloop)();
 static void (*handleException)();
@@ -148,6 +149,15 @@ public:
 			L(fpu_enabled);
 		}
 		mov(rax, (uintptr_t)&sh4ctx.cycle_counter);
+		if (DreamcastSpeed::IsWaitingLoop(*block))	// MesenSP
+		{
+			mov(rdx, (uintptr_t)&DreamcastSpeed::GetWaitScale());
+			imul(ecx, dword[rdx], block->guest_cycles);
+			add(ecx, (1 << DreamcastSpeed::WaitScaleShift) - 1);
+			shr(ecx, DreamcastSpeed::WaitScaleShift);
+			sub(dword[rax], ecx);
+		}
+		else
 		sub(dword[rax], block->guest_cycles);
 
 		regalloc.DoAlloc(block);
@@ -715,7 +725,8 @@ public:
 		test(ecx, ecx);
 		jg(slice_loop);
 
-		add(ecx, SH4_TIMESLICE);
+		mov(rdx, (uintptr_t)&DreamcastSpeed::GetTimeslice());	// MesenSP
+		add(ecx, dword[rdx]);
 		mov(dword[rax], ecx);
 		call(UpdateSystem_INTC);
 		jmp(run_loop);

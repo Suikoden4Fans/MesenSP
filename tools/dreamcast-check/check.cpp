@@ -7,9 +7,9 @@
 //   --record writes a new list from the files in DIR.
 //
 // dreamcast-check features DIR [PART...]
-//   Controllers, memory cards, clock, cheats, frozen memory, memory viewer, files, discs, save states, several consoles, a game that
-//   runs in its own thread, and the debugger of both processors.
-//   Only runs the given parts: input, cards, cheats, freeze, memory, files, discs, states, thread, video, debugger, addresses.
+//   Controllers, memory cards, clock, cheats, frozen memory, memory viewer, files, discs, save states, several consoles, faster processor
+//   and disc, a game that runs in its own thread, and the debugger of both processors.
+//   Only runs the given parts: input, cards, cheats, freeze, memory, files, discs, states, speed, thread, video, debugger, addresses.
 //
 // The programs and the discs are those of tests/Dreamcast (programs.zip). They don't need a BIOS.
 
@@ -59,6 +59,7 @@
 #include "Utilities/HexUtilities.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
+#include "tools/savestate-roundtrip/rewind.h"
 
 namespace fs = std::filesystem;
 
@@ -325,14 +326,18 @@ enum class ProgramMode
 	EveryInstruction //Interpreter: like with the trace logger
 };
 
-static uint32_t GetProgramChecksum(TestConsole& test, MemoryType type, bool hasCounter)
+static uint32_t GetProgramChecksum(TestConsole& test, MemoryType type, string program)
 {
 	ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
 	vector<uint8_t> data((uint8_t*)memory.Memory, (uint8_t*)memory.Memory + memory.Size);
-	if(hasCounter) {
-		//sound.elf: the sound processor's program counts all the time, and the main program copies this value. It's a little different when
+	if(program == "sound.elf") {
+		//The sound processor's program counts all the time, and the main program copies this value. It's a little different when
 		//the debugger's interpreter runs a part of the instructions.
 		memset(data.data() + (type == MemoryType::DreamcastWorkRam ? 0x200004 : 0x3000), 0, 4);
+	} else if(program == "speed.elf" && type == MemoryType::DreamcastWorkRam) {
+		//The same for what this program measures: all its variables
+		memset(data.data() + 0x10000, 0, 0x4000);
+		memset(data.data() + 0x200004, 0, 20);
 	}
 	return CRC32::GetCRC(data.data(), data.size());
 }
@@ -390,7 +395,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, ProgramMode mode, u
 
 		if(i % 10 == 9) {
 			for(MemoryType type : { MemoryType::DreamcastWorkRam, MemoryType::DreamcastSoundRam }) {
-				ram.push_back(GetProgramChecksum(test, type, path.filename() == "sound.elf"));
+				ram.push_back(GetProgramChecksum(test, type, path.filename().string()));
 			}
 		}
 	}

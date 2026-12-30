@@ -219,6 +219,8 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_dreamcast.Cable);
 			SV(_dreamcast.Bios);
 			SV(_dreamcast.Vibration);
+			SV(_dreamcast.CpuSpeed);
+			SV(_dreamcast.FastDisc);
 			break;
 
 		default:

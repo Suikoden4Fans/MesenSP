@@ -23,6 +23,9 @@ public partial class DreamcastConfig : BaseConfig<DreamcastConfig>
 	[ObservableProperty] public partial DreamcastTextureFilter TextureFiltering { get; set; } = DreamcastTextureFilter.Default;
 	[ObservableProperty] public partial DreamcastAnisotropicFilter AnisotropicFiltering { get; set; } = DreamcastAnisotropicFilter.Disabled;
 
+	[ObservableProperty] public partial DreamcastCpuSpeed CpuSpeed { get; set; } = DreamcastCpuSpeed.Normal;
+	[ObservableProperty] public partial bool FastDisc { get; set; } = false;
+
 	[ObservableProperty] public partial bool AccurateTransparency { get; set; } = false;
 	[ObservableProperty] public partial bool AccuratePicture { get; set; } = false;
 	[ObservableProperty] public partial bool Widescreen { get; set; } = false;
@@ -47,11 +50,14 @@ public partial class DreamcastConfig : BaseConfig<DreamcastConfig>
 			TextureFiltering = TextureFiltering,
 			AnisotropicFiltering = AnisotropicFiltering,
 
+			CpuSpeed = CpuSpeed,
+
 			AccurateTransparency = AccurateTransparency,
 			AccuratePicture = AccuratePicture,
 			Widescreen = Widescreen,
 			ShowMemoryCardScreen = ShowMemoryCardScreen,
 			Vibration = Vibration,
+			FastDisc = FastDisc,
 		});
 	}
 
@@ -80,11 +86,14 @@ public struct InteropDreamcastConfig
 	public DreamcastTextureFilter TextureFiltering;
 	public DreamcastAnisotropicFilter AnisotropicFiltering;
 
+	public DreamcastCpuSpeed CpuSpeed;
+
 	[MarshalAs(UnmanagedType.I1)] public bool AccurateTransparency;
 	[MarshalAs(UnmanagedType.I1)] public bool AccuratePicture;
 	[MarshalAs(UnmanagedType.I1)] public bool Widescreen;
 	[MarshalAs(UnmanagedType.I1)] public bool ShowMemoryCardScreen;
 	[MarshalAs(UnmanagedType.I1)] public bool Vibration;
+	[MarshalAs(UnmanagedType.I1)] public bool FastDisc;
 }
 
 public enum DreamcastRegion
@@ -135,6 +144,16 @@ public enum DreamcastResolution
 	X3 = 3,
 	X4 = 4,
 	X6 = 6
+}
+
+//% of the real processor's speed
+public enum DreamcastCpuSpeed
+{
+	Normal = 100,
+	X125 = 125,
+	X150 = 150,
+	X200 = 200,
+	X300 = 300
 }
 
 public enum DreamcastTextureFilter

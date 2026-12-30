@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "hw/sh4/sh4_sched.h"
+#include "DreamcastSpeed.h"	// MesenSP
 #include "hw/sh4/sh4_interrupts.h"
 #include "hw/sh4/sh4_mmr.h"
 #include "serialize.h"
@@ -21,7 +22,7 @@ int tmu_sched[3];
 static s64 tmu_ch_base[3];
 
 inline static u64 now() {
-	return sh4_sched_now64() + SH4_TIMESLICE - p_sh4rcb->cntx.cycle_counter;
+	return sh4_sched_now64() + DreamcastSpeed::GetTime(p_sh4rcb->cntx.cycle_counter);	// MesenSP
 }
 
 static s64 read_TMU_TCNTch(u32 ch) {

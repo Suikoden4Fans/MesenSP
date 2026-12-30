@@ -40,6 +40,7 @@ namespace Mesen.ViewModels
 	{
 		General,
 		Input,
-		Video
+		Video,
+		Speed
 	}
 }
