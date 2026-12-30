@@ -69,7 +69,7 @@ There are no commercial games in the tests.
 Not a bug: like the real Action Replay, melonDS applies the codes when the game's ARM7 receives this interrupt. The first
 test program didn't use interrupts, and its cheats did nothing. `idle7.c` uses the interrupt, like the games.
 
-### N6. MesenCE crashed at the start on a PC without a sound device (Windows)
+### N6. MesenSP crashed at the start on a PC without a sound device (Windows)
 
 - **Reproduction:** start any version (also the ones before the DS) on a GitHub Windows machine, which has no sound device: access
   violation in `MesenCore.dll`. With `--noaudio` it starts.

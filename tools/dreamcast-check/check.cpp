@@ -2,13 +2,14 @@
 //
 // dreamcast-check programs DIR EXPECTED [--record]
 //   Runs every program and disc listed in EXPECTED and compares what it stored (RAM), played (sound) and showed (picture) with the
-//   values in the list: normally, and with the memory viewer. The graphics card draws the pictures: small differences are allowed.
+//   values in the list: normally, with the memory viewer, with the debugger, and one instruction at a time (only the first frames). The
+//   graphics card draws the pictures: small differences are allowed.
 //   --record writes a new list from the files in DIR.
 //
 // dreamcast-check features DIR [PART...]
-//   Controllers, memory cards, clock, cheats, frozen memory, memory viewer, files, discs, save states, several consoles, and a game that
-//   runs in its own thread.
-//   Only runs the given parts: input, cards, cheats, freeze, memory, files, discs, states, thread, video.
+//   Controllers, memory cards, clock, cheats, frozen memory, memory viewer, files, discs, save states, several consoles, a game that
+//   runs in its own thread, and the debugger of both processors.
+//   Only runs the given parts: input, cards, cheats, freeze, memory, files, discs, states, thread, video, debugger, addresses.
 //
 // The programs and the discs are those of tests/Dreamcast (programs.zip). They don't need a BIOS.
 
@@ -25,6 +26,9 @@
 #include <unistd.h>
 #define private public
 #define protected public
+#include "Debugger/Breakpoint.h"
+#include "Debugger/Disassembler.h"
+#include "Debugger/ITraceLogger.h"
 #include "Shared/Emulator.h"
 #include "Shared/BaseControlDevice.h"
 #include "Shared/Video/VideoDecoder.h"
@@ -146,6 +150,16 @@ public:
 		Emu.InitDebugger();
 		return Emu.InternalGetDebugger();
 	}
+
+	//The debugger is only called for the processors' instructions while a window needs it
+	void OpenDebuggerWindows(bool isOpen)
+	{
+		for(DebuggerFlags flag : { DebuggerFlags::DreamcastSh4DebuggerEnabled, DebuggerFlags::DreamcastArm7DebuggerEnabled }) {
+			Emu.GetSettings()->SetDebuggerFlag(flag, isOpen);
+		}
+	}
+
+	void WriteRaw(MemoryType type, uint32_t offset, uint8_t value) { ((uint8_t*)Emu.GetMemory(type).Memory)[offset] = value; }
 
 	vector<uint32_t> GetPicture()
 	{
@@ -303,7 +317,27 @@ static vector<uint8_t> GetSmallPicture(TestConsole& test)
 	return result;
 }
 
-static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewer)
+enum class ProgramMode
+{
+	Normal,
+	MemoryViewer,
+	DebuggerWindows, //Only calls, returns and interrupts are given to the debugger
+	EveryInstruction //Interpreter: like with the trace logger
+};
+
+static uint32_t GetProgramChecksum(TestConsole& test, MemoryType type, bool hasCounter)
+{
+	ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
+	vector<uint8_t> data((uint8_t*)memory.Memory, (uint8_t*)memory.Memory + memory.Size);
+	if(hasCounter) {
+		//sound.elf: the sound processor's program counts all the time, and the main program copies this value. It's a little different when
+		//the debugger's interpreter runs a part of the instructions.
+		memset(data.data() + (type == MemoryType::DreamcastWorkRam ? 0x200004 : 0x3000), 0, 4);
+	}
+	return CRC32::GetCRC(data.data(), data.size());
+}
+
+static bool RunProgram(fs::path path, ProgramResult& result, ProgramMode mode, uint32_t frameCount = 90)
 {
 	//The programs start without saved data
 	fs::remove_all(FolderUtilities::GetSaveFolder());
@@ -315,8 +349,17 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 	if(!test.Load(path)) {
 		return false;
 	}
-	if(useMemoryViewer) {
+	if(mode != ProgramMode::Normal) {
 		test.InitDebugger();
+	}
+	if(mode == ProgramMode::DebuggerWindows || mode == ProgramMode::EveryInstruction) {
+		test.OpenDebuggerWindows(true);
+	}
+	if(mode == ProgramMode::EveryInstruction) {
+		unique_ptr<TraceLoggerOptions> options(new TraceLoggerOptions());
+		memset((void*)options.get(), 0, sizeof(*options));
+		options->Enabled = true;
+		test.Emu.InternalGetDebugger()->GetTraceLogger(CpuType::DreamcastSh4)->SetOptions(*options);
 	}
 
 	TestInput input;
@@ -325,7 +368,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 	test.Emu.GetSoundMixer()->RegisterAudioProvider(&sound);
 
 	vector<uint32_t> ram;
-	for(uint32_t i = 0; i < 90; i++) {
+	for(uint32_t i = 0; i < frameCount; i++) {
 		for(int port = 0; port < 3; port++) {
 			input.Buttons[port] = 1 << (i / (4 + port) % 9);
 			input.Analog[port][DreamcastController::AnalogInput::StickX] = (int)(i * 5 % 255) - 127;
@@ -333,7 +376,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 		}
 		test.Console->RunFrame();
 
-		if(useMemoryViewer) {
+		if(mode == ProgramMode::MemoryViewer) {
 			//Looking at the memory of both processors must not change anything for the program
 			MemoryDumper* memory = test.Emu.InternalGetDebugger()->GetMemoryDumper();
 			vector<uint8_t> values(0x1000);
@@ -347,8 +390,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 
 		if(i % 10 == 9) {
 			for(MemoryType type : { MemoryType::DreamcastWorkRam, MemoryType::DreamcastSoundRam }) {
-				ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
-				ram.push_back(CRC32::GetCRC((uint8_t*)memory.Memory, memory.Size));
+				ram.push_back(GetProgramChecksum(test, type, path.filename() == "sound.elf"));
 			}
 		}
 	}
@@ -359,7 +401,8 @@ static bool RunProgram(fs::path path, ProgramResult& result, bool useMemoryViewe
 
 	test.Emu.GetSoundMixer()->UnregisterAudioProvider(&sound);
 	test.Emu.UnregisterInputProvider(&input);
-	if(useMemoryViewer) {
+	if(mode != ProgramMode::Normal) {
+		test.OpenDebuggerWindows(false);
 		test.Emu.StopDebugger();
 	}
 	return true;
@@ -371,6 +414,10 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		vector<fs::path> files;
 		for(const fs::directory_entry& entry : fs::directory_iterator(folder)) {
 			string extension = entry.path().extension().string();
+			if(entry.path().filename() == "debug.elf") {
+				//Only for the debugger's tests: its counters depend on the time that each instruction takes
+				continue;
+			}
 			if(extension == ".elf" || extension == ".gdi" || extension == ".cdi" || extension == ".cue" || extension == ".chd") {
 				files.push_back(entry.path());
 			}
@@ -381,7 +428,7 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		out << "# Program or disc (tests/Dreamcast), then the checksums (CRC32) of the RAM and of the sound of 90 frames, and the colors of the last picture (20x15 parts)\n";
 		for(const fs::path& path : files) {
 			ProgramResult result;
-			if(!RunProgram(path, result, false)) {
+			if(!RunProgram(path, result, ProgramMode::Normal)) {
 				std::cerr << "could not load " << path << "\n";
 				return 1;
 			}
@@ -402,14 +449,25 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		size_t separator = line.find('|');
 		string name = line.substr(0, separator);
 		ProgramResult expected = ProgramResult::FromString(line.substr(separator + 1));
-		for(bool useMemoryViewer : { false, true }) {
-			ProgramResult result;
+		fs::path path = fs::path(folder) / name;
+		auto check = [&](const char* mode, bool isLoaded, const ProgramResult& result) {
 			count++;
-			string differences = RunProgram(fs::path(folder) / name, result, useMemoryViewer) ? result.GetDifferences(expected) : " not loaded";
+			string differences = isLoaded ? result.GetDifferences(expected) : " not loaded";
 			if(!differences.empty()) {
-				std::cout << "FAIL " << name << (useMemoryViewer ? " (with the memory viewer)" : "") << ":" << differences << "\n";
+				std::cout << "FAIL " << name << mode << ":" << differences << "\n";
 				failures++;
 			}
+		};
+
+		ProgramResult result;
+		check("", RunProgram(path, result, ProgramMode::Normal), result);
+		check(" (with the memory viewer)", RunProgram(path, result, ProgramMode::MemoryViewer), result);
+		check(" (with the debugger)", RunProgram(path, result, ProgramMode::DebuggerWindows), result);
+		if(path.extension() == ".elf") {
+			//Slow: only the first frames (the sound can start a few samples sooner or later)
+			bool isLoaded = RunProgram(path, expected, ProgramMode::Normal, 10) && RunProgram(path, result, ProgramMode::EveryInstruction, 10);
+			expected.Sound = result.Sound;
+			check(" (one instruction at a time)", isLoaded, result);
 		}
 	}
 	std::cout << (count - failures) << "/" << count << " runs: picture, RAM and sound as expected\n";
@@ -447,6 +505,17 @@ public:
 	void SetForceFeedback(uint16_t magnitudeRight, uint16_t magnitudeLeft) override { Forces.push_back(std::max(magnitudeRight, magnitudeLeft)); }
 };
 
+static uint32_t GetRamChecksum(TestConsole& test)
+{
+	vector<uint32_t> checksums;
+	for(MemoryType type : { MemoryType::DreamcastWorkRam, MemoryType::DreamcastVideoRam, MemoryType::DreamcastSoundRam }) {
+		ConsoleMemoryInfo memory = test.Emu.GetMemory(type);
+		checksums.push_back(CRC32::GetCRC((uint8_t*)memory.Memory, memory.Size));
+	}
+	return GetChecksum(checksums);
+}
+
+#include "debugger.h"
 #include "features.h"
 
 int main(int argc, char** argv)

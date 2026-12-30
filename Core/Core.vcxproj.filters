@@ -3276,6 +3276,12 @@
     <ClInclude Include="Dreamcast\Debugger\DreamcastDebugger.h">
       <Filter>Dreamcast\Debugger</Filter>
     </ClInclude>
+    <ClInclude Include="Dreamcast\Debugger\DreamcastTraceLogger.h">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Dreamcast\Debugger\Sh4DisUtils.h">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClInclude>
     <ClInclude Include="Dreamcast\DreamcastConsole.h">
       <Filter>Dreamcast</Filter>
     </ClInclude>
@@ -3851,6 +3857,12 @@
     <ClCompile Include="Dreamcast\Debugger\DreamcastDebugger.cpp">
       <Filter>Dreamcast\Debugger</Filter>
     </ClCompile>
+    <ClCompile Include="Dreamcast\Debugger\DreamcastTraceLogger.cpp">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Dreamcast\Debugger\Sh4DisUtils.cpp">
+      <Filter>Dreamcast\Debugger</Filter>
+    </ClCompile>
     <ClCompile Include="Dreamcast\DreamcastConsole.cpp">
       <Filter>Dreamcast</Filter>
     </ClCompile>
@@ -3859,6 +3871,9 @@
     </ClCompile>
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp">
       <Filter>Dreamcast\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Dreamcast.cpp">
+      <Filter>Debugger</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

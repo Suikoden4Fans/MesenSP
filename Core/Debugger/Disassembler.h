@@ -14,9 +14,37 @@ class EmuSettings;
 struct SnesCpuState;
 enum class CpuType : uint8_t;
 
+//Allocates memory that is only used by the operating system when something is written to it: most of the bytes of the big memories
+//never contain any instruction. The elements are filled with zeros, their constructor isn't called.
+template<typename T>
+struct ZeroPageAllocator
+{
+	using value_type = T;
+
+	ZeroPageAllocator() = default;
+	template<typename U> ZeroPageAllocator(const ZeroPageAllocator<U>&) {}
+
+	T* allocate(size_t count)
+	{
+		void* memory = std::calloc(count, sizeof(T));
+		if(!memory) {
+			throw std::bad_alloc();
+		}
+		return (T*)memory;
+	}
+
+	void deallocate(T* memory, size_t) { std::free(memory); }
+
+	template<typename U> void construct(U*) {}
+	template<typename U, typename... Args> void construct(U* target, Args&&... args) { ::new((void*)target) U(std::forward<Args>(args)...); }
+
+	bool operator==(const ZeroPageAllocator&) const { return true; }
+	bool operator!=(const ZeroPageAllocator&) const { return false; }
+};
+
 struct DisassemblerSource
 {
-	vector<DisassemblyInfo> Cache;
+	vector<DisassemblyInfo, ZeroPageAllocator<DisassemblyInfo>> Cache;
 	uint32_t Size = 0;
 
 	//Set when most of the code is in RAM: it can change without InvalidateCache() (e.g. save states), compare it with the memory

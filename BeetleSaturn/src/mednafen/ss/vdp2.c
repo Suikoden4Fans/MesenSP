@@ -1096,14 +1096,14 @@ void VDP2_Reset(bool powering_up)
 //
 //
 
-/* MesenCE: for the memory viewer (Interface/SaturnDebug.inc) */
+/* MesenSP: for the memory viewer (Interface/SaturnDebug.inc) */
 uint16_t* VDP2_GetColorRamPointer(void);
 uint16_t* VDP2_GetColorRamPointer(void)
 {
  return CRAM;
 }
 
-/* MesenCE: the debugger can continue a frame from a state (Interface/SaturnDebug.inc) */
+/* MesenSP: the debugger can continue a frame from a state (Interface/SaturnDebug.inc) */
 uint32_t VDP2_GetLineCounter(void);
 uint32_t VDP2_GetLineCounter(void)
 {
@@ -1116,7 +1116,7 @@ void VDP2_SetLineCounter(uint32_t line)
  CRTLineCounter = line;
 }
 
-/* MesenCE: line (0: the first one of the picture) and pixel that are being drawn */
+/* MesenSP: line (0: the first one of the picture) and pixel that are being drawn */
 void VDP2_GetPosition(int* line, int* dot);
 void VDP2_GetPosition(int* line, int* dot)
 {

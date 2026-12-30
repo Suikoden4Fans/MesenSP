@@ -33,7 +33,7 @@ static bool render_called = false;
 u32 fb_watch_addr_start;
 u32 fb_watch_addr_end;
 bool fb_dirty;
-bool isDirectPicture; // MesenCE: the program has drawn the last picture itself, without the 3D chip (see DreamcastCore.cpp)
+bool isDirectPicture; // MesenSP: the program has drawn the last picture itself, without the 3D chip (see DreamcastCore.cpp)
 
 static bool pend_rend;
 static bool rendererEnabled = true;
@@ -524,7 +524,7 @@ void rend_reset()
 void rend_start_render()
 {
 	render_called = true;
-	isDirectPicture = false; // MesenCE
+	isDirectPicture = false; // MesenSP
 	pend_rend = false;
 
 	TA_context *ctx = nullptr;
@@ -636,7 +636,7 @@ void rend_vblank()
 			pvrQueue.enqueue(PvrMessageQueue::Present);
 			if (!config::EmulateFramebuffer)
 				DEBUG_LOG(PVR, "Direct framebuffer write detected");
-			isDirectPicture = true; // MesenCE
+			isDirectPicture = true; // MesenSP
 		}
 		fb_dirty = false;
 	}

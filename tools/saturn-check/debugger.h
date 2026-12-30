@@ -6,6 +6,7 @@
 #include "Debugger/CallstackManager.h"
 #include "Debugger/Disassembler.h"
 #include "Debugger/DisassemblySearch.h"
+#include "Debugger/ExpressionEvaluator.h"
 #include "Debugger/ITraceLogger.h"
 #include "Debugger/LabelManager.h"
 #include "Debugger/ScriptManager.h"
@@ -358,6 +359,16 @@ private:
 		value += 3;
 		RunTo(CreateBreakpoint(Main, BreakpointTypeFlags::Execute, MemoryType::SaturnMasterMemory, Get(SubFunction), Get(SubFunction), "[$06030003] == " + std::to_string(value & 0xFF) + " && pr == $" + HexUtilities::ToHex32(Get(AfterCallSub))));
 		Expect((GetState(Main).R[4] & 0xFF) == (value & 0xFF), "value in the memory");
+
+		//$26000000: the same memory as $06000000, without the cache (games often have these addresses in the registers)
+		EvalResultType type;
+		int64_t counter = ReadRam(Counter);
+		Expect(_debugger->EvaluateExpression("[$26030003]", Main, type, false) == (counter & 0xFF) && type == EvalResultType::Numeric, "[address without the cache]");
+		Expect(_debugger->EvaluateExpression("{$26030002}", Main, type, false) == (counter & 0xFFFF), "{address without the cache}");
+		Expect(_debugger->GetMemoryDumper()->GetMemoryValue32(MemoryType::SaturnMasterMemory, 0x26030000) == counter, "memory without the cache");
+		_debugger->GetMemoryDumper()->SetMemoryValue(MemoryType::SaturnMasterMemory, 0x26038000, 0x5A);
+		Expect(_debugger->GetMemoryDumper()->GetMemoryValue(MemoryType::SaturnMasterMemory, 0x06038000) == 0x5A, "writing the memory without the cache");
+
 		value = _test.Read32(MemoryType::SaturnSoundRam, 0x1000) >> 16;
 		value = (value + 3) & 0xFFFF;
 		RunTo(CreateBreakpoint(Sound, BreakpointTypeFlags::Execute, MemoryType::SaturnM68kMemory, AfterSoundCall, AfterSoundCall, "(d0 & $FFFF) == " + std::to_string((value + 6) & 0xFFFF)));

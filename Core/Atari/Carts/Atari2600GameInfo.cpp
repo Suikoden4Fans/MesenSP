@@ -5,7 +5,7 @@
 
 // Controller detection ported from Stella (src/emucore/ControllerDetector). Copyright (c) 1995-2026
 // by Bradford W. Mott, Stephen Anthony and the Stella Team, GPL version 2 or any later version; this
-// file, as part of MesenCE, is distributed under version 3.
+// file, as part of MesenSP, is distributed under version 3.
 
 namespace
 {

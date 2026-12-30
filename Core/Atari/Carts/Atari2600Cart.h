@@ -67,7 +67,7 @@ enum class Atari2600CartType
 // banks when some addresses are accessed, and cartridge RAM has separate addresses to read and to
 // write. The bank switching schemes follow Stella (src/emucore/Cart*). Copyright (c) 1995-2026 by
 // Bradford W. Mott, Stephen Anthony and the Stella Team, GPL version 2 or any later version; the
-// files of this folder, as part of MesenCE, are distributed under version 3.
+// files of this folder, as part of MesenSP, are distributed under version 3.
 class Atari2600Cart : public ISerializable
 {
 private:

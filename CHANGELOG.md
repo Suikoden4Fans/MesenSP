@@ -27,8 +27,12 @@ the test that keeps it fixed.
   most games (`dc_boot.bin` is used when it is there). Controllers, arcade sticks, mice and light guns for 4 players, with the analog stick
   and triggers of the gamepads and the vibration, one memory card for each controller, games with several discs, save states, rewind,
   movies, cheats (decoded CodeBreaker codes), resolutions up to 3840x2880 and widescreen.
-- Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$8C000000`...). The debugger doesn't
-  work with the Dreamcast yet.
+- Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$8C000000`...).
+- The debugger for both processors (the SH-4, and the ARM7 of the sound): breakpoints with conditions, steps, disassembly with the names of
+  the registers, floating point registers, call stack, trace logger, profiler, watch and Lua. The recompiler still runs the
+  instructions that the debugger doesn't need, so that games stay fast while it is open. It also knows the virtual addresses that games
+  made with Windows CE use. Step back isn't available, and the windows for tiles, sprites, palettes, events and registers don't know this
+  console yet.
 - Checked with programs written for it, on Linux and Windows:
   [dreamcast-verification-findings.md](docs/research/dreamcast-verification-findings.md).
 
@@ -36,6 +40,10 @@ the test that keeps it fixed.
 
 - An empty `.cue` file, or one without tracks, doesn't stop the application anymore (all consoles with discs).
 - Memory search: the window uses the same memory again at each refresh, instead of asking for new one (up to 700 MB less with a Dreamcast game).
+- Debugger, all consoles: the profiler and the call stack take less time (all the functions of the call stack were searched in a table for
+  each call).
+- Debugger of the Saturn: watch, conditions, scripts and "Go to address" also accept the addresses without the cache (`$26000000`, the same
+  memory as `$06000000`), which games often have in the registers.
 
 ## 2.2.1.2
 
@@ -120,7 +128,7 @@ The first release of this project. A short version of this list is in [RELEASE_N
 
 ### Fixed
 
-- Windows: MesenCE no longer crashes at the start on a PC without a sound device.
+- Windows: the application no longer crashes at the start on a PC without a sound device.
 - Mega Drive: the debugger windows of the Z80, of the Sega CD's 68000 and of the 32X's processors open (their pictures were
   missing), and the trace logger shows the registers of all these processors
   ([md-verification-findings.md](docs/research/md-verification-findings.md), C19).

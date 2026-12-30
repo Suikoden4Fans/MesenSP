@@ -165,7 +165,7 @@ endif
 #Dreamcast: Flycast's files (Flycast/src), with their own options. CHD files are read with Beetle Saturn's libretro-common.
 DREAMCASTSRC := $(filter-out Flycast/src/core/rend/dx11/% Flycast/src/core/windows/% Flycast/src/fonts/%,$(shell find Flycast -name '*.cpp' -o -name '*.c'))
 DREAMCASTOBJ := $(addsuffix .o,$(basename $(DREAMCASTSRC)))
-#Flycast and MesenCE have different classes with the same names: the linker must not mix their functions
+#Flycast and MesenSP have different classes with the same names: the linker must not mix their functions
 DREAMCASTNAMES := -DEmulator=FlycastEmulator -DCheatManager=FlycastCheatManager -DRenderer=FlycastRenderer -DSerializer=FlycastSerializer -DDeserializer=FlycastDeserializer
 DREAMCASTDEFINES := -DLIBRETRO -DHAVE_OPENGL -DUSE_OPENGL -DNDEBUG -DXXH_NAMESPACE=Flycast_ $(DREAMCASTNAMES)
 ifeq ($(filter %-x64,$(MESENPLATFORM)),)

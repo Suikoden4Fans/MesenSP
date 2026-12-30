@@ -10,6 +10,13 @@ class Emulator;
 class DreamcastControlManager;
 class DreamcastDebugger;
 
+//The instruction that a processor is going to run
+struct DreamcastInstruction
+{
+	uint32_t Address = 0;
+	uint32_t OpCode = 0;
+};
+
 //Sega Dreamcast. The console itself is emulated by Flycast (Flycast folder)
 class DreamcastConsole final : public IConsole, public IDreamcastCoreHost
 {
@@ -48,6 +55,10 @@ private:
 	bool _hasDiscRequest = false;
 	string _currentDisc;
 
+	//Debugger
+	DreamcastInstruction _instructions[2];
+	DreamcastHooks _hooks;
+
 	void LogDiscInfo(VirtualFile& romFile, const DreamcastDiscInfo& info);
 	bool InitSettings(DreamcastSettings& settings);
 	DreamcastVideoSettings GetVideoSettings();
@@ -57,10 +68,15 @@ private:
 	void ProcessDiscChange();
 	void UpdateCurrentDisc();
 	void UpdateVibration();
+	void UpdateHooks();
+	void CheckHooks();
 	void ProcessDebuggerEndOfFrame();
-	DreamcastDebugger* GetDebugger(CpuType type);
+	DreamcastDebugger* GetDebugger(DreamcastCpuId cpu);
 
 public:
+	//Dots of a line of the picture, with the part that isn't visible
+	static constexpr uint32_t DotsPerLine = 858;
+
 	static vector<string> GetSupportedExtensions() { return { ".gdi", ".cdi", ".cue", ".chd", ".m3u", ".elf" }; }
 	static vector<string> GetSupportedSignatures() { return {}; }
 
@@ -70,6 +86,7 @@ public:
 	Emulator* GetEmulator() { return _emu; }
 	DreamcastCore* GetCore() { return _core.get(); }
 
+	static DreamcastCpuId GetCpuId(CpuType type) { return type == CpuType::DreamcastArm7 ? DreamcastCpuId::Sound : DreamcastCpuId::Main; }
 	static MemoryType GetMemoryType(DreamcastMemoryId id);
 	static DreamcastMemoryId GetMemoryId(MemoryType type);
 
@@ -107,11 +124,25 @@ public:
 	AddressInfo GetAbsoluteAddress(AddressInfo& relAddress) override;
 	AddressInfo GetRelativeAddress(AddressInfo& absAddress, CpuType cpuType) override;
 
+	//Address of the main processor -> memory map, without the bits that select the use of the cache. -1: virtual address whose page isn't known
+	int64_t GetRealAddress(uint32_t addr) { return _core->GetRealAddress(addr); }
+
 	//Addresses that a processor uses
 	uint8_t DebugRead(uint32_t addr, CpuType cpuType);
 	void DebugWrite(uint32_t addr, CpuType cpuType, uint8_t value);
 
 	void WriteMemory(MemoryType type, uint32_t offset, uint8_t value);
+
+	DreamcastSh4State GetSh4State();
+	void SetSh4State(DreamcastSh4State& state);
+	DreamcastArm7State GetArm7State();
+	void SetArm7State(DreamcastArm7State& state);
+	DreamcastPpuState GetPpuState();
+	uint32_t GetClocksPerLine() { return _core->GetScreenPosition().ClocksPerLine; }
+
+	//The instructions where the processors are
+	const DreamcastInstruction& GetInstruction(CpuType cpuType) { return _instructions[(int)GetCpuId(cpuType)]; }
+	void UpdateInstructions();
 
 	DreamcastState GetState();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
@@ -123,4 +154,11 @@ public:
 	//Called by the engine
 	void ProcessLogMessage(bool isError, const char* message) override;
 	void ProcessVibration(int port, float power, uint32_t milliseconds) override;
+	void ProcessInstruction(DreamcastCpuId cpu, uint32_t pc, uint32_t opCode) override;
+	void ProcessJump(uint32_t source, uint16_t opCode, uint32_t destination) override;
+	bool HasBreakRequest() override;
+	void ProcessInterrupt(DreamcastCpuId cpu, uint32_t returnAddress, uint32_t address) override;
+	void ProcessRead(DreamcastCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size) override;
+	void ProcessWrite(DreamcastCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size) override;
+	void ProcessNewCode(uint32_t addr, uint32_t size, uint32_t fpscr) override;
 };

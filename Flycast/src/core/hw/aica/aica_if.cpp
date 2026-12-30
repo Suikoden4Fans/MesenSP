@@ -20,7 +20,7 @@
 #include "dsp.h"
 #include "sgc_if.h"
 #include "aica.h"
-#include "DreamcastHost.h" // MesenCE
+#include "DreamcastHost.h" // MesenSP
 
 #include <ctime>
 
@@ -43,7 +43,7 @@ u32 GetRTC_now()
 		return (20 * 365 + 5) * 24 * 60 * 60;
 
 	// 1/1/50 to 1/1/70 is 20 years and 5 leap days
-	// MesenCE: the time is selected by the rest of the emulator (local time), movies need to be reproducible
+	// MesenSP: the time is selected by the rest of the emulator (local time), movies need to be reproducible
 	return (20 * 365 + 5) * 24 * 60 * 60 + DreamcastHost::GetClockSeconds();
 }
 

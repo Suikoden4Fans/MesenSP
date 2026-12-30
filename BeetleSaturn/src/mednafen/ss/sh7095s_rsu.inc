@@ -38,7 +38,7 @@
    SH7095_FRT_WDT_Recalc_NET(z);
   }
 
-  if(MDFN_UNLIKELY(SaturnDebug_hookSlaveSteps))	/* MesenCE */
+  if(MDFN_UNLIKELY(SaturnDebug_hookSlaveSteps))	/* MesenSP */
    SaturnDebug_ProcessStep(z, 1);
 
   instr = (uint16_t)z->Pipe_ID;

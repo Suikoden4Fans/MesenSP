@@ -143,6 +143,12 @@ bool sh4_sched_is_scheduled(int id)
 	return sch_list[id].end != -1;
 }
 
+// MesenSP
+u32 sh4_sched_since_request(int id)
+{
+	return sh4_sched_now() - sch_list[id].start;
+}
+
 /* Returns how much time has passed for this callback */
 static int sh4_sched_elapsed(sched_list& sched)
 {

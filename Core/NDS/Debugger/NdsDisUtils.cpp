@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "NDS/Debugger/NdsDisUtils.h"
 #include "GBA/Debugger/GbaCodeDataLogger.h"
+#include "Debugger/DebugUtilities.h"
 #include "Debugger/DisassemblyInfo.h"
 #include "Debugger/LabelManager.h"
 #include "Shared/CpuType.h"
@@ -885,7 +886,7 @@ bool NdsDisUtils::GetMemoryAccess(uint32_t opCode, uint8_t flags, uint32_t pc, c
 
 EffectiveAddressInfo NdsDisUtils::GetEffectiveAddress(uint32_t opCode, uint8_t flags, uint32_t pc, const uint32_t* regs, uint32_t cpsr, CpuType cpuType)
 {
-	MemoryType memType = cpuType == CpuType::NdsArm9 ? MemoryType::NdsArm9Memory : MemoryType::NdsArm7Memory;
+	MemoryType memType = DebugUtilities::GetCpuMemoryType(cpuType);
 
 	NdsMemoryAccess access;
 	if(GetMemoryAccess(opCode, flags, pc, regs, cpsr, false, access)) {

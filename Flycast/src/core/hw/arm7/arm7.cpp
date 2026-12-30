@@ -1,19 +1,21 @@
 #include "arm7.h"
 #include "arm_mem.h"
 #include "arm7_rec.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 namespace aica::arm
 {
 
 #define CPUReadMemoryQuick(addr) (*(u32*)&aica_ram[(addr) & ARAM_MASK])
-#define CPUReadByte readMem<u8>
-#define CPUReadMemory readMem<u32>
-#define CPUReadHalfWord readMem<u16>
-#define CPUReadHalfWordSigned(addr) ((s16)readMem<u16>(addr))
+// MesenSP: the debugger sees these accesses
+#define CPUReadByte DreamcastDebug::ReadSound<u8>
+#define CPUReadMemory DreamcastDebug::ReadSound<u32>
+#define CPUReadHalfWord DreamcastDebug::ReadSound<u16>
+#define CPUReadHalfWordSigned(addr) ((s16)DreamcastDebug::ReadSound<u16>(addr))
 
-#define CPUWriteMemory writeMem<u32>
-#define CPUWriteHalfWord writeMem<u16>
-#define CPUWriteByte writeMem<u8>
+#define CPUWriteMemory DreamcastDebug::WriteSound<u32>
+#define CPUWriteHalfWord DreamcastDebug::WriteSound<u16>
+#define CPUWriteByte DreamcastDebug::WriteSound<u8>
 
 #define reg arm_Reg
 #define armNextPC reg[R15_ARM_NEXT].I

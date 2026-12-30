@@ -13,6 +13,7 @@
 #include "../sh4_cache.h"
 #include "debug/gdb_server.h"
 #include "../sh4_cycles.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 Sh4ICache icache;
 Sh4OCache ocache;
@@ -28,6 +29,8 @@ void Sh4Interpreter::ExecuteOpcode(u16 op)
 
 u16 Sh4Interpreter::ReadNexOp()
 {
+	if (DreamcastDebug::HasMainHooks)	// MesenSP
+		DreamcastDebug::ProcessInstruction();
 	u32 addr = ctx->pc;
 	if (!mmu_enabled() && (addr & 1))
 		// address error

@@ -10,7 +10,7 @@
 // options.
 // Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony and the Stella Team
 // (TIA emulation by Christian Speckner). Stella is distributed under the terms of the GNU General
-// Public License version 2 or any later version; this file, as part of MesenCE, under version 3.
+// Public License version 2 or any later version; this file, as part of MesenSP, under version 3.
 
 //Bits of the collision latches: 2 per register, bit 0 = D6, bit 1 = D7 (CXM0P first)
 namespace AtariTiaCollision

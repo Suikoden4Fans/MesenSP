@@ -119,7 +119,12 @@ enum class RowDataType
 	DS,
 	ES,
 	SI,
-	DI
+	DI,
+
+	PR,
+	FPUL,
+	FR0,
+	FR15 = FR0 + 15
 };
 
 struct TraceLogPpuState

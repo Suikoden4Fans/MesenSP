@@ -26,6 +26,7 @@
 #include "hw/aica/aica_if.h"
 #include "oslib/virtmem.h"
 #include "arm_mem.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 #if 0
 // for debug
@@ -739,6 +740,9 @@ void run(u32 samples)
 		if (Arm7Enabled)
 		{
 			arm_Reg[CYCL_CNT].I += ARM_CYCLES_PER_SAMPLE;
+			if (DreamcastDebug::HasSoundHooks)	// MesenSP
+				DreamcastDebug::RunSoundProcessor();
+			else
 			arm_mainloop(arm_Reg, recompiler::EntryPoints);
 		}
 		timeStep();

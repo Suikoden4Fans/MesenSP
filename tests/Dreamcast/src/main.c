@@ -10,6 +10,8 @@
 #define TEST_SOUND 3
 #define TEST_DISC 4
 #define TEST_MEMORY 5
+#define TEST_DEBUG 6
+#define TEST_MMU 7
 
 #if TEST == TEST_POLYGONS
 
@@ -605,6 +607,246 @@ int main(void)
 		}
 		cached_counter[0]++;
 		RESULTS[0] = ++frame;
+	}
+}
+
+#elif TEST == TEST_DEBUG
+
+//debug.s: what the debugger's tests use. Its memory:
+//8C230000: counter of the loops, results of its functions
+//8C230010: number of calls of the same function in each loop, 14: number of frames, 18: period of the timer (0: off), set by the tests
+#define DEBUG_DATA ((volatile u32*)0x8C230000)
+
+static const u8 sound_program[] = {
+#include "debug_sound.inc"
+};
+
+extern const u32 debug_labels[];
+extern const u8 debug_vectors[];
+void debug_addresses(void);
+void debug_loop(void);
+
+void debug_update(void)
+{
+	static u32 period = 0;
+	if(DEBUG_DATA[6] != period) {
+		period = DEBUG_DATA[6];
+		REG8(0xFFD80004) &= ~1;
+		REG16(0xFFD80010) = 0x20;
+		REG32(0xFFD80008) = period;
+		REG32(0xFFD8000C) = period;
+		if(period) {
+			REG8(0xFFD80004) |= 1;
+		}
+	}
+}
+
+int main(void)
+{
+	u32 i;
+	set_video_mode(640, 480);
+	for(i = 0; i < 0x1000; i++) {
+		DEBUG_DATA[i] = 0;
+	}
+	DEBUG_DATA[4] = 3;
+	for(i = 0; debug_labels[i]; i++) {
+		RESULTS[32 + i] = debug_labels[i] & 0x1FFFFFFF;
+	}
+
+	//Store queues: to the work RAM
+	REG32(0xFF000038) = 0x0C;
+	REG32(0xFF00003C) = 0x0C;
+	debug_addresses();
+
+	//Sound processor
+	SOUND_REG(0x2C00) = 1;
+	for(i = 0; i < 0x4000; i += 4) {
+		REG32(SOUND_RAM + i) = 0;
+	}
+	for(i = 0; i < sizeof(sound_program); i += 4) {
+		REG32(SOUND_RAM + i) = *(const u32*)(sound_program + i);
+	}
+	SOUND_REG(0x2C00) = 0;
+
+	//Interrupts: start of the vertical blank (level 6), timer 0 (level 5)
+	__asm__ volatile("ldc %0, vbr" : : "r"(debug_vectors));
+	INTERRUPTS = 0xFFFFFFFF;
+	REG32(0xA05F6930) = INT_VBLANK_IN;
+	REG16(0xFFD00004) = 0x5000;
+	__asm__ volatile("ldc %0, sr" : : "r"(0x40000000));
+	RESULTS[0] = 1;
+	debug_loop();
+	return 0;
+}
+
+#elif TEST == TEST_MMU
+
+//mmu.s: virtual memory, like in the games made with Windows CE.
+//At 00100000: 512 KB for each of 2 processes. Their pages of 4 KB are in another order in the work RAM (8C300000 and 8C380000), and the
+//program's own exception handler adds them to the processor's table when they are missing.
+//At 02000000: 64 KB, in tables like those of Windows CE. The engine reads these tables by itself.
+#define VIRTUAL 0x00100000
+#define PAGES 0xAC300000
+#define VIRTUAL_CE 0x02000000
+#define PAGES_CE 0xAC2F0000
+#define TABLES 0xAC2E0000
+#define PAGE_FLAGS 0x174 //See mmu.s
+
+#define PTEH REG32(0xFF000000)
+#define PTEL REG32(0xFF000004)
+#define TTB REG32(0xFF000008)
+#define MMUCR REG32(0xFF000010)
+
+#define DATA (VIRTUAL + 0x20000)
+#define STACK (VIRTUAL + 0x7F000)
+#define FUNCTION (VIRTUAL + 0x13100)
+#define FUNCTION_CE (VIRTUAL_CE + 0x8100)
+#define STEP 0x3004
+
+#define FRAMES RESULTS[1]
+#define ERRORS RESULTS[5]
+
+extern const u8 mmu_code[];
+extern const u8 mmu_function[];
+extern const u8 mmu_code_end[];
+extern const u8 mmu_vectors[];
+extern const u32 mmu_labels[];
+u32 mmu_run(u32 code, u32 data, u32 stack, u32 function);
+
+//Place of a virtual address in the work RAM
+static u32 get_address(u32 address, u32 process)
+{
+	if(address >= VIRTUAL_CE) {
+		return PAGES_CE | ((address & 0xF000) ^ 0x3000) | (address & 0xFFF);
+	}
+	return PAGES | process << 19 | ((address & 0x7F000) ^ 0x5000) | (address & 0xFFF);
+}
+
+static void copy_code(u32 address, const u8* start, u32 process)
+{
+	for(; start < mmu_code_end; start += 2, address += 2) {
+		REG16(get_address(address, process)) = *(const u16*)start;
+	}
+}
+
+static void expect(u32 address, u32 process, u32 value)
+{
+	if(REG32(get_address(address, process)) != value) {
+		ERRORS++;
+	}
+}
+
+//What mmu_code must do, calculated without virtual addresses
+static void run_code(u32 code, u32 data, u32 function, u32 process)
+{
+	u32 sums[12], sum = 0, address = data, result, i;
+	for(i = 0; i < 12; i++, address += STEP) {
+		sum += REG32(get_address(address, process));
+		sums[i] = sum;
+	}
+	u32 value = 0x11000011 | REG8(get_address(address + 6, process)) << 16;
+	u32 first = REG8(get_address(address + 1, process)) | 0x41;
+	sum += (s8)REG8(get_address(address + 5, process)) + (s16)REG16(get_address(address + 6, process)) + value;
+
+	result = mmu_run(code, data, STACK, function);
+	RESULTS[6] = result;
+	if(result != (((sum * 2 + 1) * 2) ^ 0x12345678) + 3) {
+		ERRORS++;
+	}
+
+	for(i = 0; i < 11; i++) {
+		expect(data + i * STEP + 8, process, sums[i]);
+	}
+	for(i = 0; i < 4; i++) {
+		expect(address - 16 + i * 4, process, i);
+	}
+	expect(address + 4, process, value);
+	if(REG8(get_address(address + 1, process)) != first) {
+		ERRORS++;
+	}
+	address += STEP - 16;
+	expect(address, process, sum);
+	address += STEP + 8;
+	expect(address, process, sum);
+	expect(address + 4, process, sum);
+	expect(address + STEP + 8, process, sum * 2 + 1);
+}
+
+int main(void)
+{
+	u32 i, loops = 0, frame, code;
+	set_video_mode(640, 480);
+	for(i = 0; i < 64; i++) {
+		RESULTS[i] = 0;
+	}
+	for(i = 0; i < 0x4000; i += 4) {
+		REG32(TABLES + i) = 0;
+	}
+	for(i = 0; i < 0x3A000; i += 4) {
+		REG32(get_address(DATA + i, 0)) = i * 0x01000193 + 0x811C9DC5;
+		REG32(get_address(DATA + i, 1)) = i * 0x01000193 + 0x12345678;
+	}
+	for(i = 0; i < 0x8000; i += 4) {
+		REG32(get_address(VIRTUAL_CE + i, 0)) = i * 0x01000193;
+	}
+
+	//The code: the end of its first page is after the jump before code_page_end
+	code = VIRTUAL + 0x11000 - mmu_labels[3];
+	for(i = 0; i < 2; i++) {
+		copy_code(code, mmu_code, i);
+		copy_code(FUNCTION, mmu_function, i);
+	}
+	copy_code(FUNCTION_CE, mmu_function, 0);
+	for(i = 0; mmu_labels[i]; i++) {
+		u32 address = i == 7 ? FUNCTION : code + mmu_labels[i];
+		RESULTS[32 + i] = address;
+		RESULTS[48 + i] = get_address(address, 0) & 0x1FFFFFFF;
+	}
+
+	//Windows CE: groups of 32 MB, blocks of 64 KB, pages
+	REG32(TABLES) = TABLES + 0x1000;
+	REG32(TABLES + 4) = TABLES + 0x2000;
+	REG32(TABLES + 0x2000) = TABLES + 0x3000;
+	REG32(TABLES + 0x3000) = 1;
+	for(i = 0; i < 16; i++) {
+		REG32(TABLES + 0x300C + i * 4) = ((get_address(VIRTUAL_CE + i * 0x1000, 0) & 0x1FFFF000) | PAGE_FLAGS) + 1;
+	}
+	TTB = TABLES;
+	__asm__ volatile("ldc %0, r4_bank" : : "r"(TABLES));
+	__asm__ volatile("ldc %0, vbr" : : "r"(mmu_vectors));
+
+	//Virtual memory on, with an empty table, then its first page
+	MMUCR = 5;
+	PTEH = VIRTUAL;
+	PTEL = (get_address(VIRTUAL, 0) & 0x1FFFF000) | PAGE_FLAGS;
+	__asm__ volatile("ldtlb\n\tnop\n\tnop");
+
+	INTERRUPTS = 0xFFFFFFFF;
+	REG32(0xA05F6930) = INT_VBLANK_IN;
+	__asm__ volatile("ldc %0, sr" : : "r"(0x40000000));
+
+	for(;;) {
+		frame = FRAMES;
+		for(i = 0; i < 16; i++, loops++) {
+			u32 process = loops & 1;
+			PTEH = process;
+			run_code(code, DATA + (loops & 15) * 0x1010, loops & 2 ? FUNCTION_CE : FUNCTION, process);
+
+			u32 address = VIRTUAL_CE + ((loops * 0x1234) & 0x7FFC);
+			u32 value = REG32(get_address(address, 0));
+			if(REG32(address) != value) {
+				ERRORS++;
+			}
+			REG32(address) = value + loops;
+			expect(address, 0, value + loops);
+		}
+		//Empty the processor's table
+		if((loops & 0x30) == 0x30) {
+			MMUCR = 5;
+		}
+		RESULTS[0] = loops;
+		while(FRAMES == frame) {
+		}
 	}
 }
 

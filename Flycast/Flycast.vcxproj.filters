@@ -7,6 +7,9 @@
     <Filter Include="Interface\compat">
       <UniqueIdentifier>{7fddb4e1-e822-5d46-bf08-b717c6051a00}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Interface\compat\debug">
+      <UniqueIdentifier>{d62dfd94-650a-5844-b2d8-6da8c85f9ba2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Interface\compat\libchdr">
       <UniqueIdentifier>{45383be9-2a0b-5e99-acef-8907d1b9be8a}</UniqueIdentifier>
     </Filter>
@@ -214,6 +217,9 @@
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="Interface\DreamcastCore.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\DreamcastDebug.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="Interface\DreamcastHost.cpp">
@@ -566,6 +572,9 @@
     <ClInclude Include="Interface\BiosFont.inc">
       <Filter>Interface</Filter>
     </ClInclude>
+    <ClInclude Include="Interface\compat\debug\gdb_server.h">
+      <Filter>Interface\compat\debug</Filter>
+    </ClInclude>
     <ClInclude Include="Interface\compat\libchdr\chd.h">
       <Filter>Interface\compat\libchdr</Filter>
     </ClInclude>
@@ -588,6 +597,9 @@
       <Filter>Interface\compat</Filter>
     </ClInclude>
     <ClInclude Include="Interface\DreamcastCore.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\DreamcastDebug.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="Interface\DreamcastHost.h">

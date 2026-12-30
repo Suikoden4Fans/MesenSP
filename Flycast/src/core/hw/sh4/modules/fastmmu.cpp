@@ -334,4 +334,39 @@ void mmu_flush_table()
 	flush_cache();
 	mmuAddressLUTFlush(true);
 }
+
+// MesenSP: these pages aren't in the engine's states, but the program must find the same ones after a state is loaded
+std::vector<TLB_Entry> mmu_get_table()
+{
+	std::vector<TLB_Entry> entries;
+	for (u32 i = 0; i < full_table_size; i++)
+		entries.push_back(full_table[i].entry);
+	return entries;
+}
+
+void mmu_set_table(const std::vector<TLB_Entry>& entries)
+{
+	for (const TLB_Entry& entry : entries)
+		cache_entry(entry);
+}
+
+// MesenSP: like mmu_full_lookup, but nothing changes in the console (for the debugger's windows)
+bool mmu_find_address(u32 va, u32& rv)
+{
+	const TLB_Entry *entry;
+	TLB_Entry resolvedEntry;
+	if (!find_entry(va, &entry))
+	{
+#ifdef USE_WINCE_HACK
+		if (!wince_resolve_address(va, resolvedEntry))
+			return false;
+		entry = &resolvedEntry;
+#else
+		return false;
+#endif
+	}
+	u32 mask = mmu_mask[entry->Data.SZ1 * 2 + entry->Data.SZ0];
+	rv = ((entry->Data.PPN << 10) & mask) | (va & ~mask);
+	return true;
+}
 #endif 	// FAST_MMU

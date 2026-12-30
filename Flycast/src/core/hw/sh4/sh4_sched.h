@@ -41,6 +41,9 @@ void sh4_sched_request(int id, int cycles);
  */
 bool sh4_sched_is_scheduled(int id);
 
+// MesenSP: number of cycles since the last request of a callback
+u32 sh4_sched_since_request(int id);
+
 /*
 	Tick for *cycles*
 */

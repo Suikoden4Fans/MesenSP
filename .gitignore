@@ -206,3 +206,4 @@ __pycache__/
 
 # Flycast's sources (this folder isn't a build folder)
 !Flycast/src/core/debug/
+!Flycast/Interface/compat/debug/

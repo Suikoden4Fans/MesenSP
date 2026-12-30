@@ -6,6 +6,7 @@
 #include <map>
 #include <mutex>
 #include "DreamcastCore.h"
+#include "DreamcastDebug.h"
 #include "DreamcastHost.h"
 #include "DreamcastVideo.h"
 #include "types.h"
@@ -13,6 +14,7 @@
 #include "cheats.h"
 #include "emulator.h"
 #include "hw/aica/aica_if.h"
+#include "hw/arm7/arm7.h"
 #include "hw/flashrom/nvmem.h"
 #include "hw/maple/maple_devs.h"
 #include "hw/maple/maple_if.h"
@@ -21,6 +23,8 @@
 #include "hw/pvr/pvr_regs.h"
 #include "hw/pvr/Renderer_if.h"
 #include "hw/pvr/spg.h"
+#include "hw/sh4/modules/mmu.h"
+#include "hw/sh4/sh4_core.h"
 #include "hw/sh4/sh4_mem.h"
 #include "hw/sh4/sh4_sched.h"
 #include "imgread/common.h"
@@ -48,6 +52,8 @@ struct DreamcastCore::Impl
 
 	//Frozen bytes of each memory: offset and value
 	std::map<uint32_t, uint8_t> Frozen[(int)DreamcastMemoryId::Count];
+
+	DreamcastHooks Hooks;
 
 	//Only while the engine is used by another console
 	std::vector<uint8_t> StoredState;
@@ -287,6 +293,8 @@ void DreamcastCore::Impl::ProcessError(const char* action, const std::exception&
 bool DreamcastCore::Impl::Load()
 {
 	EngineHost.Callbacks = Host;
+	DreamcastDebug::SetHost(Host);
+	DreamcastDebug::SetHooks(Hooks);
 	EngineHost.BiosPath = Settings.Bios == DreamcastBios::BuiltIn ? "" : Settings.BiosPath;
 	EngineHost.Time = Settings.Time;
 	for(int i = 0; i < DreamcastInput::PortCount; i++) {
@@ -334,6 +342,9 @@ void DreamcastCore::Impl::Unload()
 	} catch(const std::exception&) {
 	}
 	EngineHost.Callbacks = nullptr;
+	DreamcastDebug::SetHooks({});
+	DreamcastDebug::UpdateHooks();
+	DreamcastDebug::SetHost(nullptr);
 	activeCore = nullptr;
 }
 
@@ -389,10 +400,14 @@ uint64_t DreamcastCore::GetClock()
 	return activeCore == _impl.get() ? sh4_sched_now64() : 0;
 }
 
-void DreamcastCore::GetScreenPosition(uint32_t& line, uint32_t& lineCount)
+DreamcastScreenPosition DreamcastCore::GetScreenPosition()
 {
-	line = activeCore == _impl.get() ? SPG_STATUS.scanline : 0;
-	lineCount = activeCore == _impl.get() ? SPG_LOAD.vcount + 1 : 525;
+	DreamcastScreenPosition position;
+	if(activeCore == _impl.get()) {
+		spg_GetPosition(position.Line, position.Clock, position.ClocksPerLine);
+		position.LineCount = SPG_LOAD.vcount + 1;
+	}
+	return position;
 }
 
 std::string DreamcastCore::GetGraphicsCard()
@@ -511,6 +526,7 @@ bool DreamcastCore::RunFrame(const DreamcastInput& input, DreamcastFrame& frame)
 		_impl->SelectDevices(input);
 		_impl->WriteInput(input);
 		_impl->ApplyCheats();
+		DreamcastDebug::StartFrame();
 		emu.render();
 	} catch(const std::exception& ex) {
 		_impl->ProcessError("The game has stopped: ", ex);
@@ -725,6 +741,171 @@ std::vector<uint8_t> DreamcastCore::GetFlash()
 	return _impl->ReadFlash();
 }
 
+//---- Debugger ----
+
+void DreamcastCore::SetHooks(const DreamcastHooks& hooks)
+{
+	_impl->Hooks = hooks;
+	if(activeCore == _impl.get()) {
+		DreamcastDebug::SetHooks(hooks);
+	}
+}
+
+DreamcastSh4Registers DreamcastCore::GetSh4Registers()
+{
+	DreamcastSh4Registers regs;
+	if(activeCore == _impl.get()) {
+		Sh4Context& ctx = Sh4cntx;
+		std::copy(std::begin(ctx.r), std::end(ctx.r), regs.R);
+		std::copy(std::begin(ctx.r_bank), std::end(ctx.r_bank), regs.Bank);
+		memcpy(regs.FR, ctx.fr, sizeof(regs.FR));
+		memcpy(regs.XF, ctx.xf, sizeof(regs.XF));
+		//(In the middle of an instruction, the engine's program counter is already the one of the next instruction)
+		regs.PC = ctx.pc - (DreamcastDebug::CurrentPosition == DreamcastDebug::Position::Access ? 2 : 0);
+		regs.PR = ctx.pr;
+		regs.GBR = ctx.gbr;
+		regs.VBR = ctx.vbr;
+		regs.MACH = ctx.mac.h;
+		regs.MACL = ctx.mac.l;
+		regs.SR = ctx.sr.getFull();
+		regs.SSR = ctx.ssr;
+		regs.SPC = ctx.spc;
+		regs.SGR = ctx.sgr;
+		regs.DBR = ctx.dbr;
+		regs.FPUL = ctx.fpul;
+		regs.FPSCR = ctx.fpscr.full;
+	}
+	return regs;
+}
+
+void DreamcastCore::SetSh4Registers(const DreamcastSh4Registers& regs)
+{
+	if(activeCore == _impl.get()) {
+		Sh4Context& ctx = Sh4cntx;
+		if(regs.SR != ctx.sr.getFull()) {
+			//(The banks change places with SR.RB and SR.MD: the values are those after the change)
+			ctx.sr.setFull(regs.SR);
+			UpdateSR();
+		}
+		std::copy(std::begin(regs.R), std::end(regs.R), ctx.r);
+		std::copy(std::begin(regs.Bank), std::end(regs.Bank), ctx.r_bank);
+		if(regs.FPSCR != ctx.fpscr.full) {
+			ctx.fpscr.full = regs.FPSCR;
+			Sh4Context::UpdateFPSCR(&ctx);
+		}
+		memcpy(ctx.fr, regs.FR, sizeof(regs.FR));
+		memcpy(ctx.xf, regs.XF, sizeof(regs.XF));
+		ctx.pr = regs.PR;
+		ctx.gbr = regs.GBR;
+		ctx.vbr = regs.VBR;
+		ctx.mac.h = regs.MACH;
+		ctx.mac.l = regs.MACL;
+		ctx.ssr = regs.SSR;
+		ctx.spc = regs.SPC;
+		ctx.sgr = regs.SGR;
+		ctx.dbr = regs.DBR;
+		ctx.fpul = regs.FPUL;
+	}
+}
+
+DreamcastArm7Registers DreamcastCore::GetArm7Registers()
+{
+	using namespace aica::arm;
+	DreamcastArm7Registers regs;
+	if(activeCore == _impl.get()) {
+		for(int i = 0; i < 15; i++) {
+			regs.R[i] = arm_Reg[i].I;
+		}
+		regs.R[15] = arm_Reg[R15_ARM_NEXT].I;
+		regs.CPSR = (arm_Reg[RN_PSR_FLAGS].I & 0xF0000000) | (armIrqEnable ? 0 : 0x80) | (armFiqEnable ? 0 : 0x40) | (armMode & 0x1F);
+		regs.SPSR = arm_Reg[RN_SPSR].I;
+		regs.Enabled = Arm7Enabled;
+	}
+	return regs;
+}
+
+void DreamcastCore::SetArm7Registers(const DreamcastArm7Registers& regs)
+{
+	using namespace aica::arm;
+	if(activeCore == _impl.get()) {
+		for(int i = 0; i < 15; i++) {
+			arm_Reg[i].I = regs.R[i];
+		}
+		arm_Reg[RN_PSR_FLAGS].FLG.NZCV = regs.CPSR >> 28;
+		armIrqEnable = (regs.CPSR & 0x80) == 0;
+		armFiqEnable = (regs.CPSR & 0x40) == 0;
+		update_armintc();
+	}
+}
+
+void DreamcastCore::SetProgramCounter(DreamcastCpuId cpu, uint32_t addr)
+{
+	if(activeCore == _impl.get()) {
+		if(cpu == DreamcastCpuId::Sound) {
+			aica::arm::arm_Reg[aica::arm::R15_ARM_NEXT].I = addr & ~3;
+		} else {
+			//The address doesn't have the bits that select the use of the cache: keep the current ones
+			Sh4cntx.pc = (addr < 0x20000000 ? (Sh4cntx.pc & 0xE0000000) | addr : addr) & ~1;
+		}
+	}
+}
+
+uint32_t DreamcastCore::GetProgramCounter(DreamcastCpuId cpu)
+{
+	if(activeCore != _impl.get()) {
+		return 0;
+	}
+	if(cpu == DreamcastCpuId::Sound) {
+		return DreamcastDebug::GetSoundAddress(aica::arm::arm_Reg[aica::arm::R15_ARM_NEXT].I);
+	}
+	return DreamcastDebug::GetDebugAddress(Sh4cntx.pc - (DreamcastDebug::CurrentPosition == DreamcastDebug::Position::Access ? 2 : 0));
+}
+
+int64_t DreamcastCore::GetRealAddress(uint32_t addr)
+{
+	if(addr >= 0xE0000000) {
+		return addr;
+	}
+	if(activeCore == _impl.get() && mmu_enabled() && mmu_is_translated(addr, 1)) {
+		u32 realAddress;
+		return mmu_find_address(addr, realAddress) ? (int64_t)DreamcastDebug::GetTranslatedAddress(realAddress) : -1;
+	}
+	return addr & 0x1FFFFFFF;
+}
+
+uint32_t DreamcastCore::GetStackPointer(DreamcastCpuId cpu)
+{
+	if(activeCore != _impl.get()) {
+		return 0;
+	}
+	return cpu == DreamcastCpuId::Sound ? aica::arm::arm_Reg[13].I : Sh4cntx.r[15];
+}
+
+uint32_t DreamcastCore::GetFpscr()
+{
+	return activeCore == _impl.get() ? Sh4cntx.fpscr.full : 0;
+}
+
+uint64_t DreamcastCore::GetCycleCount(DreamcastCpuId cpu)
+{
+	return activeCore == _impl.get() ? DreamcastDebug::GetCycleCount(cpu) : 0;
+}
+
+bool DreamcastCore::IsBetweenInstructions()
+{
+	return DreamcastDebug::CurrentPosition <= DreamcastDebug::Position::DelaySlot;
+}
+
+bool DreamcastCore::IsDelaySlot()
+{
+	return DreamcastDebug::CurrentPosition == DreamcastDebug::Position::DelaySlot;
+}
+
+bool DreamcastCore::IsFrameAborted()
+{
+	return DreamcastDebug::IsFrameAborted();
+}
+
 //---- Cheats ----
 
 void DreamcastCore::SetCheats(const std::vector<Cheat>& cheats)
@@ -766,10 +947,29 @@ void DreamcastCore::Impl::ApplyCheats()
 
 //---- States: a header with what isn't in the engine's state, then the engine's state ----
 
-static constexpr uint32_t StateVersion = 1;
+//2: with the virtual memory
+static constexpr uint32_t StateVersion = 2;
 
 bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 {
+	if(runningCore == this && DreamcastDebug::CurrentPosition > DreamcastDebug::Position::DelaySlot) {
+		//Stopped by the debugger in the middle of an instruction: the state doesn't contain what is needed to finish it
+		out.clear();
+		return false;
+	}
+
+	//The engine's state doesn't have the address where a jump goes: start again at the jump, which has the same result a second time
+	struct DelaySlotState
+	{
+		bool IsUsed = runningCore == activeCore && DreamcastDebug::CurrentPosition == DreamcastDebug::Position::DelaySlot;
+		DelaySlotState() { Sh4cntx.pc -= IsUsed ? 2 : 0; }
+		~DelaySlotState() { Sh4cntx.pc += IsUsed ? 2 : 0; }
+	} delaySlotState;
+
+	//The debugger already knows the next instruction: it won't be told again when this state is loaded
+	bool isInstructionKnown = runningCore == this && DreamcastDebug::CurrentPosition != DreamcastDebug::Position::None;
+	DreamcastDebug::ProcessStateSaved();
+
 	std::string discName = GetFileName(Disc);
 	out.clear();
 	auto write = [&](uint64_t value, int size) {
@@ -790,7 +990,7 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 			write((device.HasMemoryCard ? 1 : 0) | (device.HasVibrationPack ? 2 : 0), 1);
 		}
 		write(EngineHost.Time, 4);
-		write(isDirectPicture ? 1 : 0, 1);
+		write((isDirectPicture ? 1 : 0) | (isInstructionKnown ? 2 : 0) | (mmu_enabled() ? 4 : 0), 1);
 		write(discName.size(), 2);
 		out.insert(out.end(), discName.begin(), discName.end());
 		write(size, 4);
@@ -799,6 +999,17 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 		out.resize(position + size);
 		Serializer serializer(out.data() + position, size);
 		dc_serialize(serializer);
+
+		if(mmu_enabled()) {
+			//Games made with Windows CE use virtual addresses. The engine's state doesn't have all the pages that it knows.
+			std::vector<TLB_Entry> pages = mmu_get_table();
+			write(pages.size(), 4);
+			for(TLB_Entry& page : pages) {
+				write(page.Address.reg_data, 4);
+				write(page.Data.reg_data, 4);
+				write(page.Assistance.reg_data, 4);
+			}
+		}
 	} catch(const std::exception& ex) {
 		std::string message = std::string("The state can't be saved: ") + ex.what();
 		Host->ProcessLogMessage(true, message.c_str());
@@ -850,7 +1061,10 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 		device.HasVibrationPack = (slots & 2) != 0;
 	}
 	uint32_t time = (uint32_t)read(4);
-	bool hasDirectPicture = read(1) != 0;
+	uint8_t flags = (uint8_t)read(1);
+	bool hasDirectPicture = (flags & 1) != 0;
+	bool isInstructionKnown = (flags & 2) != 0;
+	bool hasVirtualMemory = (flags & 4) != 0;
 	uint32_t nameSize = (uint32_t)read(2);
 	if(!isValid || (uint32_t)(end - data) < nameSize) {
 		return false;
@@ -858,7 +1072,22 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	std::string discName((const char*)data, nameSize);
 	data += nameSize;
 	uint32_t stateSize = (uint32_t)read(4);
-	if(!isValid || (uint32_t)(end - data) != stateSize) {
+	if(!isValid || (uint32_t)(end - data) < stateSize) {
+		return false;
+	}
+	const uint8_t* state = data;
+	data += stateSize;
+	uint32_t pageCount = hasVirtualMemory ? (uint32_t)read(4) : 0;
+	if(pageCount > (uint32_t)(end - data) / 12) {
+		return false;
+	}
+	std::vector<TLB_Entry> pages(pageCount);
+	for(TLB_Entry& page : pages) {
+		page.Address.reg_data = (uint32_t)read(4);
+		page.Data.reg_data = (uint32_t)read(4);
+		page.Assistance.reg_data = (uint32_t)read(4);
+	}
+	if(!isValid || data != end) {
 		return false;
 	}
 
@@ -870,8 +1099,13 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	try {
 		//The engine only loads the state of a device when it's connected
 		SelectDevices(input);
-		Deserializer deserializer(data, stateSize);
+		Deserializer deserializer(state, stateSize);
 		emu.loadstate(deserializer);
+		if(version >= 2) {
+			mmuOn = hasVirtualMemory;
+			mmu_set_state();
+			mmu_set_table(pages);
+		}
 		EngineHost.Time = time;
 		if(hasDirectPicture) {
 			//The program may not draw this picture again: take it from the video memory
@@ -882,6 +1116,10 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	} catch(const std::exception& ex) {
 		ProcessError("The state can't be loaded: ", ex);
 		return false;
+	}
+	DreamcastDebug::ProcessStateLoaded(isInstructionKnown);
+	if(runningCore == this) {
+		DreamcastDebug::AbortFrame();
 	}
 
 	//The frozen bytes keep the values of the state

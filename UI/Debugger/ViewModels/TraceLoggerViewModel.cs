@@ -520,9 +520,9 @@ namespace Mesen.Debugger.ViewModels
 		{
 			string format = "";
 			int alignValue = cpuType switch {
-				CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 => 42,
+				CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastArm7 => 42,
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => 42,
-				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave => 32,
+				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.DreamcastSh4 => 32,
 				CpuType.Ws => 36,
 				_ => 24
 			};
@@ -611,6 +611,7 @@ namespace Mesen.Debugger.ViewModels
 				case CpuType.Gba:
 				case CpuType.NdsArm9:
 				case CpuType.NdsArm7:
+				case CpuType.DreamcastArm7:
 					addTag(cfg.ShowRegisters, "R0:[R0,8h] R1:[R1,8h] R2:[R2,8h] R3:[R3,8h] R4:[R4,8h] R5:[R5,8h] R6:[R6,8h] R7:[R7,8h] R8:[R8,8h] R9:[R9,8h] R10:[R10,8h] R11:[R11,8h] R12:[R12,8h] R13:[R13,8h] R14:[R14,8h] R15:[R15,8h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "CPSR:[CPSR,8h] ",
@@ -635,6 +636,7 @@ namespace Mesen.Debugger.ViewModels
 				case CpuType.M32xSlave:
 				case CpuType.SaturnMaster:
 				case CpuType.SaturnSlave:
+				case CpuType.DreamcastSh4:
 					addTag(cfg.ShowRegisters, "R0:[R0,8h] R1:[R1,8h] R2:[R2,8h] R3:[R3,8h] R4:[R4,8h] R5:[R5,8h] R6:[R6,8h] R7:[R7,8h] R8:[R8,8h] R9:[R9,8h] R10:[R10,8h] R11:[R11,8h] R12:[R12,8h] R13:[R13,8h] R14:[R14,8h] R15:[R15,8h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "SR:[SR,h] ",
@@ -704,10 +706,11 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Atari => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Lynx => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Sms or CpuType.MdZ80 => new string[] { "A", "B", "C", "D", "E", "F", "H", "L", "IX", "IY", "A'", "B'", "C'", "D'", "E'", "F'", "H'", "L'", "I", "R", "PS", "SP" },
-				CpuType.Gba or CpuType.St018 or CpuType.NdsArm9 or CpuType.NdsArm7 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "CPSR" },
+				CpuType.Gba or CpuType.St018 or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastArm7 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "CPSR" },
 				CpuType.Ws => new string[] { "AX", "BX", "CX", "DX", "CS", "IP", "SS", "SP", "BP", "DS", "ES", "SI", "DI", "F" },
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => new string[] { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "PS", "SP", "SR" },
 				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PS", "SP", "SR" },
+				CpuType.DreamcastSh4 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PR", "PS", "SP", "SR", "FPUL", "FR0", "FR1", "FR2", "FR3", "FR4", "FR5", "FR6", "FR7", "FR8", "FR9", "FR10", "FR11", "FR12", "FR13", "FR14", "FR15" },
 				_ => throw new Exception("unsupported cpu type")
 			};
 
@@ -763,7 +766,7 @@ namespace Mesen.Debugger.ViewModels
 		public LineProperties GetLineStyle(CodeLineData lineData, int lineIndex)
 		{
 			LineProperties props = lineData.CpuType switch {
-				CpuType.Spc or CpuType.NdsArm7 or CpuType.SaturnM68k => GetSecondaryCpuStyle(),
+				CpuType.Spc or CpuType.NdsArm7 or CpuType.SaturnM68k or CpuType.DreamcastArm7 => GetSecondaryCpuStyle(),
 				CpuType.NecDsp or CpuType.Sa1 or CpuType.Gsu or CpuType.Cx4 or CpuType.SaturnSlave => GetCoprocessorStyle(),
 				CpuType.Gameboy => _consoleType == ConsoleType.Snes ? GetCoprocessorStyle() : GetMainCpuStyle(),
 				_ => GetMainCpuStyle(),

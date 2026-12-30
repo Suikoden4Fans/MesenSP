@@ -1,5 +1,5 @@
 //melonDS can be controlled by an external debugger (GDB), and calls this class before each instruction then.
-//MesenCE has its own debugger: this replaces the connection to GDB (../src/debug/GdbStub.h).
+//MesenSP has its own debugger: this replaces the connection to GDB (../src/debug/GdbStub.h).
 #include "NdsEngine.h"
 #include "debug/GdbStub.h"
 

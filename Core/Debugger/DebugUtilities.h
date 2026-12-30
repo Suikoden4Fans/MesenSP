@@ -84,6 +84,8 @@ public:
 			case CpuType::Gba:
 			case CpuType::NdsArm9:
 			case CpuType::NdsArm7:
+			case CpuType::DreamcastSh4:
+			case CpuType::DreamcastArm7:
 				return ByteCodeFormat::HexValue;
 		}
 
@@ -525,8 +527,34 @@ public:
 			(memType < MemoryType::DreamcastWorkRam || memType > MemoryType::DreamcastFlash));
 	}
 
+	//Memory that can contain code: the instructions that were run are stored for each byte
+	static constexpr bool HasInstructions(MemoryType memType)
+	{
+		return SupportsAccessInfo(memType) || memType == MemoryType::DreamcastWorkRam || memType == MemoryType::DreamcastSoundRam || memType == MemoryType::DreamcastBootRom;
+	}
+
+	//The addresses that the debugger uses don't have the bits that only select how the memory is used: this adds the ones that games use
+	static constexpr uint32_t GetDisplayAddress(CpuType cpuType, uint32_t address)
+	{
+		//Dreamcast: $8C010000 instead of $0C010000 (the registers that are inside the processor are above $E0000000)
+		return cpuType == CpuType::DreamcastSh4 && address < 0x20000000 ? address | 0x80000000 : address;
+	}
+
+	//The opposite, for the addresses that come from the user, a register or a script. Saturn: $26000000 is the same memory as $06000000
+	//(without the cache).
+	static constexpr uint32_t GetMemoryAddress(MemoryType memType, uint32_t address)
+	{
+		switch(memType) {
+			case MemoryType::SaturnMasterMemory:
+			case MemoryType::SaturnSlaveMemory: return address < 0x40000000 ? address & 0x07FFFFFF : address;
+			case MemoryType::DreamcastSh4Memory: return address < 0xE0000000 ? address & 0x1FFFFFFF : address;
+			default: return address;
+		}
+	}
+
 	static string AddressToHex(CpuType cpuType, int32_t address)
 	{
+		address = (int32_t)GetDisplayAddress(cpuType, address);
 		int size = GetProgramCounterSize(cpuType);
 		if(size == 4) {
 			return HexUtilities::ToHex((uint16_t)address);

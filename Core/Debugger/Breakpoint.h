@@ -19,6 +19,14 @@ public:
 
 	uint32_t GetId();
 	CpuType GetCpuType();
+	MemoryType GetMemoryType() { return _memoryType; }
+	int32_t GetStartAddress() { return _startAddr; }
+	int32_t GetEndAddress() { return _endAddr; }
+	void SetAddresses(int32_t start, int32_t end)
+	{
+		_startAddr = start;
+		_endAddr = end;
+	}
 	bool IsEnabled();
 	bool IsMarked();
 	bool IsAllowedForOpType(MemoryOperationType opType);

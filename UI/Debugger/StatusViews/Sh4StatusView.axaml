@@ -1,0 +1,128 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.Debugger.StatusViews"
+	xmlns:c="using:Mesen.Controls"
+	mc:Ignorable="d" d:DesignWidth="540" d:DesignHeight="600"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:Sh4StatusViewModel"
+	x:Class="Mesen.Debugger.StatusViews.Sh4StatusView"
+>
+	<Design.DataContext>
+		<vm:Sh4StatusViewModel />
+	</Design.DataContext>
+
+	<UserControl.Styles>
+		<StyleInclude Source="/Styles/DebugStatusStyles.xaml" />
+		<Style Selector="ItemsControl.Integer">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:Sh4Register">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="35" />
+						<c:MesenNumericTextBox Value="{Binding Value}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 3 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="ItemsControl.Float">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:Sh4Register">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="35" />
+						<c:MesenNumericTextBox Value="{Binding Value}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 1 1" />
+						<TextBox Text="{Binding Number}" Width="95" Margin="0 1 5 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="TextBlock.Title">
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="Margin" Value="4 6 0 1" />
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer>
+		<StackPanel IsEnabled="{Binding EditAllowed}">
+			<DockPanel>
+				<StackPanel DockPanel.Dock="Right">
+					<TextBlock Margin="0">Stack (R15):</TextBlock>
+					<TextBox
+						VerticalAlignment="Top"
+						TextWrapping="Wrap"
+						Width="90"
+						Height="130"
+						AcceptsReturn="True"
+						IsReadOnly="True"
+						ScrollViewer.VerticalScrollBarVisibility="Visible"
+						Text="{Binding StackPreview}"
+					/>
+				</StackPanel>
+				<WrapPanel DockPanel.Dock="Left">
+					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers1}" />
+					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers2}" />
+					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers3}" />
+					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers4}" />
+				</WrapPanel>
+			</DockPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>SR:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegSR}" Hex="True" Max="0x700083F3" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>I:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding IntMask}" Hex="True" Max="0xF" />
+				</StackPanel>
+				<CheckBox IsChecked="{Binding FlagMD}" Content="MD" />
+				<CheckBox IsChecked="{Binding FlagRB}" Content="RB" />
+				<CheckBox IsChecked="{Binding FlagBL}" Content="BL" />
+				<CheckBox IsChecked="{Binding FlagFD}" Content="FD" />
+				<CheckBox IsChecked="{Binding FlagM}" Content="M" />
+				<CheckBox IsChecked="{Binding FlagQ}" Content="Q" />
+				<CheckBox IsChecked="{Binding FlagS}" Content="S" />
+				<CheckBox IsChecked="{Binding FlagT}" Content="T" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Scanline:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Scanline}" IsEnabled="False" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Cycle:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Cycle}" IsEnabled="False" />
+				</StackPanel>
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Floating point</TextBlock>
+			<WrapPanel>
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatRegisters1}" />
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatRegisters2}" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>FPSCR:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegFPSCR}" Hex="True" Max="0x3FFFFF" />
+				</StackPanel>
+				<CheckBox IsChecked="{Binding FlagFR}" Content="FR" />
+				<CheckBox IsChecked="{Binding FlagSZ}" Content="SZ" />
+				<CheckBox IsChecked="{Binding FlagPR}" Content="PR" />
+				<CheckBox IsChecked="{Binding FlagDN}" Content="DN" />
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Other bank: floating point</TextBlock>
+			<WrapPanel>
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatBankRegisters1}" />
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatBankRegisters2}" />
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Other bank: R0 to R7</TextBlock>
+			<WrapPanel>
+				<ItemsControl Classes="Integer" ItemsSource="{Binding BankRegisters1}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding BankRegisters2}" />
+			</WrapPanel>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

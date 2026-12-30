@@ -140,6 +140,8 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.NdsArm9 or CpuType.NdsArm7 => new GbaStatusViewModel(CpuType),
 				CpuType.SaturnMaster or CpuType.SaturnSlave => new Sh2StatusViewModel(CpuType),
 				CpuType.SaturnM68k => new MdStatusViewModel(CpuType),
+				CpuType.DreamcastSh4 => new Sh4StatusViewModel(),
+				CpuType.DreamcastArm7 => new GbaStatusViewModel(CpuType),
 				_ => null
 			};
 
@@ -752,7 +754,7 @@ namespace Mesen.Debugger.ViewModels
 				_gotoSubActions.Add(new ContextMenuAction() {
 					ActionType = ActionType.Custom,
 					Shortcut = getShortcut(i),
-					HintText = () => $"${getAddress(def):X4}",
+					HintText = () => $"${CpuType.GetDisplayAddress(getAddress(def)):X4}",
 					OnClick = () => ScrollToAddress(getAddress(def)),
 					CustomText = name
 				});

@@ -10,7 +10,7 @@
 #include "hw/aica/sgc_if.h"
 #include "cfg/option.h"
 #include "input/maplelink.h"
-#include "DreamcastHost.h" // MesenCE
+#include "DreamcastHost.h" // MesenSP
 #include <zlib.h>
 #include <cerrno>
 #include <ctime>
@@ -642,7 +642,7 @@ struct maple_sega_vmu: maple_base
 					{
 						w32(MFID_3_Clock);
 
-						time_t now = DreamcastHost::GetClockSeconds(); // MesenCE: movies need to be reproducible
+						time_t now = DreamcastHost::GetClockSeconds(); // MesenSP: movies need to be reproducible
 						tm* timenow=gmtime(&now);
 
 						u8* timebuf=dma_buffer_out;

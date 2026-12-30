@@ -249,7 +249,7 @@ namespace Mesen.Debugger.Views
 				LocationInfo loc = ActionLocation;
 				if(loc.RelAddress?.Address >= 0) {
 					CodeLabel? label = LabelManager.GetLabel(loc.RelAddress.Value);
-					return label?.Label ?? ("$" + loc.RelAddress.Value.Address.ToString("X" + CpuType.GetAddressSize()));
+					return label?.Label ?? ("$" + CpuType.GetAddressText(loc.RelAddress.Value.Address));
 				}
 				return null;
 			}

@@ -3,7 +3,7 @@
 // atari-check carts DIR EXPECTED [--record]
 //   Runs every cartridge listed in EXPECTED for 60 frames and compares the checksums of what it showed
 //   (picture), stored (RAM) and played (sound) with the ones in the list. They were recorded when
-//   MesenCE matched Stella (Atari 2600) or the k7800 circuit (Atari 7800) on these cartridges, see
+//   MesenSP matched Stella (Atari 2600) or the k7800 circuit (Atari 7800) on these cartridges, see
 //   docs/research/atari-verification-findings.md. --record writes a new list from the files in DIR.
 //
 // atari-check inputs DIR

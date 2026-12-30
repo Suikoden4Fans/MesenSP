@@ -2037,7 +2037,7 @@ Mega Drive: 11 of 1,130 flagged, 8 reviewed. Sega CD 3 of 30, 32X 0 of 40.
 - **Reproduction:** memory search window, Work RAM, 16-bit: the value `$1234` of a game (`move.w #$1234,...`) is shown as `$3412`, and can't be
   found. The same in the memory viewer's search ("Integer"), in tooltips, in conditions and watches (`{$FF0000}`), and with Lua's
   `read16`, `read32`, `write16` and `write32`.
-- **Cause:** MesenCE's other consoles store the lower byte first. The 68000 and the SH-2 are big endian processors: the upper byte is
+- **Cause:** MesenSP's other consoles store the lower byte first. The 68000 and the SH-2 are big endian processors: the upper byte is
   first (Motorola's and Hitachi's programming manuals).
 - **Fix:** `DebugUtilities::IsBigEndian` (and `IsBigEndian` in `MemoryTypeExtensions.cs`) says which memories have this order: those of the
   68000 (Mega Drive, Sega CD, Saturn) and of the SH-2 (32X, Saturn). Not the Z80's memory, and not the palette and the vertical scroll

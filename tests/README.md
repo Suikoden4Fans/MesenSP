@@ -21,16 +21,16 @@ sms #2–#3 (8 failures), and the SA-1 ROM reports BRK/COP 2 cycles short.
 
 `Atari/2600/` works differently: `gen.py` writes 221 cartridges (random pictures and sounds, every type of
 bank switching, TV formats), and `expected.txt` holds the checksums of what each one shows, stores and
-plays, recorded when MesenCE matched Stella on all of them. `mise run test:atari2600` compares them; to
+plays, recorded when MesenSP matched Stella on all of them. `mise run test:atari2600` compares them; to
 record a new list, run `bin/atari-check carts bin/atari2600 tests/Atari/2600/expected.txt --record`, and
 say in `docs/research/atari-verification-findings.md` why the new results are right.
 
 `Atari/7800/` is the same thing for the Atari 7800 (`mise run test:atari7800`): 172 cartridges with random
-display lists and programs, and every type of cartridge. The pictures were recorded when MesenCE matched
+display lists and programs, and every type of cartridge. The pictures were recorded when MesenSP matched
 the k7800 circuit on them.
 
 `Atari/Lynx/` too (`mise run test:lynx`): 190 random programs (sprites, timers, sound, serial port, math) and 51
-cartridges, recorded when MesenCE matched Gearlynx on them. To record a new list, run
+cartridges, recorded when MesenSP matched Gearlynx on them. To record a new list, run
 `bin/lynx-check programs bin/lynx tests/Atari/Lynx/expected.txt --record`.
 
 `NDS/` has 6 programs for the Nintendo DS (`mise run test:nds`), written in C and assembly (`src/`) and stored in `programs.zip`, so
@@ -42,7 +42,7 @@ that the tests don't need an ARM compiler. After a change in `src/`: `python3 te
 the console's BIOS. After a change in `src/`: `python3 tests/Saturn/build.py bin/saturn` (needs `sh-elf-gcc`), then
 `bin/saturn-check programs bin/saturn tests/Saturn/expected.txt --record`.
 
-`Dreamcast/` has 6 programs for the Dreamcast (`mise run test:dreamcast`), in C and assembly, stored in `programs.zip` with the discs that contain
+`Dreamcast/` has 8 programs for the Dreamcast (`mise run test:dreamcast`), in C and assembly, stored in `programs.zip` with the discs that contain
 one of them. They need no BIOS. After a change in `src/`: `python3 tests/Dreamcast/build.py bin/dreamcast` (needs `sh-elf-gcc`,
 `arm-none-eabi-gcc` and `chdman`), then `bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt --record`.
 

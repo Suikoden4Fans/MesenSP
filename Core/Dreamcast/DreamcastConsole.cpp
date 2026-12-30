@@ -15,6 +15,7 @@
 #include "Shared/EventType.h"
 #include "Shared/FirmwareHelper.h"
 #include "Shared/KeyManager.h"
+#include "Shared/MemoryOperationType.h"
 #include "Shared/MemoryType.h"
 #include "Shared/MessageManager.h"
 #include "Shared/NotificationManager.h"
@@ -284,6 +285,7 @@ void DreamcastConsole::RunFrame()
 	_core->SetVideoSettings(GetVideoSettings());
 	ProcessDiscChange();
 	_emu->ProcessEvent(EventType::StartFrame, CpuType::DreamcastSh4);
+	UpdateHooks();
 
 	DreamcastInput input;
 	_controlManager->GetInput(input);
@@ -327,14 +329,37 @@ void DreamcastConsole::ProcessDebuggerEndOfFrame()
 {
 	//The debugger's windows can always stop the console here
 	if(_emu->InternalGetDebugger()) {
-		GetDebugger(CpuType::DreamcastSh4)->ProcessEndOfFrame();
-		GetDebugger(CpuType::DreamcastArm7)->ProcessEndOfFrame();
+		UpdateInstructions();
+		GetDebugger(DreamcastCpuId::Main)->ProcessEndOfFrame(_hooks.Main == DreamcastHookMode::All);
+		GetDebugger(DreamcastCpuId::Sound)->ProcessEndOfFrame(_hooks.Sound);
 	}
 }
 
-DreamcastDebugger* DreamcastConsole::GetDebugger(CpuType type)
+DreamcastDebugger* DreamcastConsole::GetDebugger(DreamcastCpuId cpu)
 {
-	return (DreamcastDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(type);
+	return (DreamcastDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(cpu == DreamcastCpuId::Sound ? CpuType::DreamcastArm7 : CpuType::DreamcastSh4);
+}
+
+//The engine only calls the debugger for what the windows that are open need, because it's much slower then
+void DreamcastConsole::UpdateHooks()
+{
+	DreamcastHooks hooks;
+	if(_emu->InternalGetDebugger()) {
+		GetDebugger(DreamcastCpuId::Main)->GetHooks(hooks);
+		GetDebugger(DreamcastCpuId::Sound)->GetHooks(hooks);
+	}
+	if(!(hooks == _hooks)) {
+		_hooks = hooks;
+		_core->SetHooks(hooks);
+	}
+}
+
+//The user can ask for something else while the debugger is stopped in the middle of a frame
+void DreamcastConsole::CheckHooks()
+{
+	if(_emu->InternalGetDebugger() && (GetDebugger(DreamcastCpuId::Main)->HasNewHooks() || GetDebugger(DreamcastCpuId::Sound)->HasNewHooks())) {
+		UpdateHooks();
+	}
 }
 
 //Codes have 16 digits: type and address, then the value. See CheatManager::ConvertFromDreamcastCode for the types.
@@ -445,10 +470,6 @@ BaseVideoFilter* DreamcastConsole::GetVideoFilter(bool getDefaultFilter)
 
 PpuFrameInfo DreamcastConsole::GetPpuFrame()
 {
-	uint32_t line;
-	uint32_t lineCount;
-	_core->GetScreenPosition(line, lineCount);
-
 	//Save states contain this picture: with the high resolutions, only keep one pixel for each pixel of the console
 	const uint32_t* pixels = _frame.Pixels;
 	uint32_t scale = std::max(1, _frame.Height / 480);
@@ -469,7 +490,7 @@ PpuFrameInfo DreamcastConsole::GetPpuFrame()
 	frame.FrameCount = _frameCount;
 	frame.Width = width;
 	frame.Height = height;
-	frame.ScanlineCount = lineCount;
+	frame.ScanlineCount = _core->GetScreenPosition().LineCount;
 	frame.CycleCount = 858;
 	frame.FrameBufferSize = width * height * sizeof(uint32_t);
 	frame.FrameBuffer = (uint8_t*)pixels;
@@ -588,12 +609,107 @@ void DreamcastConsole::WriteMemory(MemoryType type, uint32_t offset, uint8_t val
 	_core->WriteMemory(GetMemoryId(type), offset, value);
 }
 
+DreamcastSh4State DreamcastConsole::GetSh4State()
+{
+	DreamcastSh4Registers regs = _core->GetSh4Registers();
+	DreamcastSh4State state = {};
+	state.CycleCount = _core->GetCycleCount(DreamcastCpuId::Main);
+	memcpy(state.R, regs.R, sizeof(state.R));
+	memcpy(state.Bank, regs.Bank, sizeof(state.Bank));
+	state.PC = regs.PC;
+	state.PR = regs.PR;
+	state.GBR = regs.GBR;
+	state.VBR = regs.VBR;
+	state.MACH = regs.MACH;
+	state.MACL = regs.MACL;
+	state.SR = regs.SR;
+	state.SSR = regs.SSR;
+	state.SPC = regs.SPC;
+	state.SGR = regs.SGR;
+	state.DBR = regs.DBR;
+	memcpy(state.FR, regs.FR, sizeof(state.FR));
+	memcpy(state.XF, regs.XF, sizeof(state.XF));
+	state.FPUL = regs.FPUL;
+	state.FPSCR = regs.FPSCR;
+	return state;
+}
+
+void DreamcastConsole::SetSh4State(DreamcastSh4State& state)
+{
+	DreamcastSh4Registers regs;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	memcpy(regs.Bank, state.Bank, sizeof(regs.Bank));
+	regs.PR = state.PR;
+	regs.GBR = state.GBR;
+	regs.VBR = state.VBR;
+	regs.MACH = state.MACH;
+	regs.MACL = state.MACL;
+	regs.SR = state.SR;
+	regs.SSR = state.SSR;
+	regs.SPC = state.SPC;
+	regs.SGR = state.SGR;
+	regs.DBR = state.DBR;
+	memcpy(regs.FR, state.FR, sizeof(regs.FR));
+	memcpy(regs.XF, state.XF, sizeof(regs.XF));
+	regs.FPUL = state.FPUL;
+	regs.FPSCR = state.FPSCR;
+	_core->SetSh4Registers(regs);
+	if(state.PC != _core->GetSh4Registers().PC) {
+		_core->SetProgramCounter(DreamcastCpuId::Main, state.PC);
+	}
+	UpdateInstructions();
+}
+
+DreamcastArm7State DreamcastConsole::GetArm7State()
+{
+	DreamcastArm7Registers regs = _core->GetArm7Registers();
+	DreamcastArm7State state = {};
+	state.CycleCount = _core->GetCycleCount(DreamcastCpuId::Sound);
+	memcpy(state.R, regs.R, sizeof(state.R));
+	state.CPSR = regs.CPSR;
+	state.SPSR = regs.SPSR;
+	state.Stopped = !regs.Enabled;
+	return state;
+}
+
+void DreamcastConsole::SetArm7State(DreamcastArm7State& state)
+{
+	DreamcastArm7Registers regs;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	regs.CPSR = state.CPSR;
+	_core->SetArm7Registers(regs);
+	_core->SetProgramCounter(DreamcastCpuId::Sound, state.R[15]);
+	UpdateInstructions();
+}
+
+DreamcastPpuState DreamcastConsole::GetPpuState()
+{
+	DreamcastScreenPosition position = _core->GetScreenPosition();
+	DreamcastPpuState state = {};
+	state.FrameCount = _frameCount;
+	state.Scanline = position.Line;
+	state.Cycle = position.Clock * DotsPerLine / position.ClocksPerLine;
+	return state;
+}
+
+void DreamcastConsole::UpdateInstructions()
+{
+	for(CpuType type : { CpuType::DreamcastSh4, CpuType::DreamcastArm7 }) {
+		uint32_t pc = _core->GetProgramCounter(GetCpuId(type));
+		uint32_t opCode = 0;
+		for(int i = 0; i < (type == CpuType::DreamcastSh4 ? 2 : 4); i++) {
+			opCode |= DebugRead(pc + i, type) << (i * 8);
+		}
+		_instructions[(int)GetCpuId(type)] = { pc, opCode };
+	}
+}
+
 DreamcastState DreamcastConsole::GetState()
 {
 	DreamcastState state = {};
-	uint32_t lineCount;
-	state.Ppu.FrameCount = _frameCount;
-	_core->GetScreenPosition(state.Ppu.Scanline, lineCount);
+	state.Cpu = GetSh4State();
+	state.SoundCpu = GetArm7State();
+	state.Ppu = GetPpuState();
 	return state;
 }
 
@@ -611,13 +727,125 @@ void DreamcastConsole::ProcessLogMessage(bool isError, const char* message)
 	}
 }
 
+void DreamcastConsole::ProcessInstruction(DreamcastCpuId cpu, uint32_t pc, uint32_t opCode)
+{
+	_instructions[(int)cpu] = { pc, opCode };
+	if(cpu == DreamcastCpuId::Sound) {
+		_emu->ProcessInstruction<CpuType::DreamcastArm7>();
+	} else {
+		_emu->ProcessInstruction<CpuType::DreamcastSh4>();
+	}
+	CheckHooks();
+}
+
+void DreamcastConsole::ProcessJump(uint32_t source, uint16_t opCode, uint32_t destination)
+{
+	if(_emu->InternalGetDebugger()) {
+		GetDebugger(DreamcastCpuId::Main)->ProcessJump(source, opCode, destination);
+		CheckHooks();
+	}
+}
+
+bool DreamcastConsole::HasBreakRequest()
+{
+	Debugger* debugger = _emu->InternalGetDebugger();
+	return debugger && debugger->HasBreakRequest();
+}
+
+void DreamcastConsole::ProcessInterrupt(DreamcastCpuId cpu, uint32_t returnAddress, uint32_t address)
+{
+	if(cpu == DreamcastCpuId::Sound) {
+		_emu->ProcessInterrupt<CpuType::DreamcastArm7>(returnAddress, address, false);
+	} else {
+		_emu->ProcessInterrupt<CpuType::DreamcastSh4>(returnAddress, address, false);
+	}
+	CheckHooks();
+}
+
+template<CpuType cpuType>
+static void ProcessDebuggerRead(Emulator* emu, uint32_t addr, uint32_t& value, uint8_t size)
+{
+	switch(size) {
+		case 1: emu->ProcessMemoryRead<cpuType, 1>(addr, value, MemoryOperationType::Read); break;
+		case 2: emu->ProcessMemoryRead<cpuType, 2>(addr, value, MemoryOperationType::Read); break;
+		case 4: emu->ProcessMemoryRead<cpuType, 4>(addr, value, MemoryOperationType::Read); break;
+	}
+}
+
+template<CpuType cpuType>
+static void ProcessDebuggerWrite(Emulator* emu, uint32_t addr, uint32_t& value, uint8_t size)
+{
+	switch(size) {
+		case 1: emu->ProcessMemoryWrite<cpuType, 1>(addr, value, MemoryOperationType::Write); break;
+		case 2: emu->ProcessMemoryWrite<cpuType, 2>(addr, value, MemoryOperationType::Write); break;
+		case 4: emu->ProcessMemoryWrite<cpuType, 4>(addr, value, MemoryOperationType::Write); break;
+	}
+}
+
+void DreamcastConsole::ProcessRead(DreamcastCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size)
+{
+	if(cpu == DreamcastCpuId::Sound) {
+		ProcessDebuggerRead<CpuType::DreamcastArm7>(_emu, addr, value, size);
+	} else {
+		ProcessDebuggerRead<CpuType::DreamcastSh4>(_emu, addr, value, size);
+	}
+	CheckHooks();
+}
+
+void DreamcastConsole::ProcessWrite(DreamcastCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size)
+{
+	if(cpu == DreamcastCpuId::Sound) {
+		ProcessDebuggerWrite<CpuType::DreamcastArm7>(_emu, addr, value, size);
+	} else {
+		ProcessDebuggerWrite<CpuType::DreamcastSh4>(_emu, addr, value, size);
+	}
+	CheckHooks();
+}
+
+void DreamcastConsole::ProcessNewCode(uint32_t addr, uint32_t size, uint32_t fpscr)
+{
+	if(_emu->InternalGetDebugger()) {
+		GetDebugger(DreamcastCpuId::Main)->ProcessNewCode(addr, size, fpscr);
+	}
+}
+
 void DreamcastConsole::Serialize(Serializer& s)
 {
 	SV(_controlManager);
 	SV(_frameCount);
 
 	if(s.GetFormat() == SerializeFormat::Map) {
-		//Used by scripts: the engine's state is only a block of data
+		//Used by scripts: the engine's data has no names, only give the processors' registers
+		DreamcastState state = GetState();
+		SVArray(state.Cpu.R, 16);
+		SVArray(state.Cpu.Bank, 8);
+		SV(state.Cpu.PC);
+		SV(state.Cpu.PR);
+		SV(state.Cpu.GBR);
+		SV(state.Cpu.VBR);
+		SV(state.Cpu.MACH);
+		SV(state.Cpu.MACL);
+		SV(state.Cpu.SR);
+		SV(state.Cpu.SSR);
+		SV(state.Cpu.SPC);
+		SV(state.Cpu.SGR);
+		SV(state.Cpu.DBR);
+		SV(state.Cpu.FPUL);
+		SV(state.Cpu.FPSCR);
+
+		float FR[16];
+		float XF[16];
+		memcpy(FR, state.Cpu.FR, sizeof(FR));
+		memcpy(XF, state.Cpu.XF, sizeof(XF));
+		s.StreamArray(FR, 16, "state.Cpu.FR");
+		s.StreamArray(XF, 16, "state.Cpu.XF");
+
+		SVArray(state.SoundCpu.R, 16);
+		SV(state.SoundCpu.CPSR);
+		SV(state.SoundCpu.SPSR);
+		SV(state.SoundCpu.Stopped);
+		SV(state.Ppu.Scanline);
+		SV(state.Ppu.Cycle);
 		return;
 	}
 
@@ -654,5 +882,11 @@ void DreamcastConsole::Serialize(Serializer& s)
 			_openDriveCounter = 0;
 		}
 		UpdateCurrentDisc();
+
+		if(_emu->InternalGetDebugger()) {
+			UpdateInstructions();
+			GetDebugger(DreamcastCpuId::Main)->UpdatePreviousInstruction();
+			GetDebugger(DreamcastCpuId::Sound)->UpdatePreviousInstruction();
+		}
 	}
 }

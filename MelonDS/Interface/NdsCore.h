@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-//The only door between MesenCE and melonDS's engine (../src). melonDS's headers aren't used here:
-//they need other compiler options, and some of them have the same names as MesenCE's.
+//The only door between MesenSP and melonDS's engine (../src). melonDS's headers aren't used here:
+//they need other compiler options, and some of them have the same names as MesenSP's.
 
 enum class NdsCpuId : uint8_t
 {

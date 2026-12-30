@@ -2,6 +2,7 @@
 #include "types.h"
 #include "hw/sh4/sh4_mmr.h"
 #include "hw/sh4/dyna/ngen.h"
+#include <vector>	// MesenSP
 
 //Translation Types
 //Opcode read
@@ -167,3 +168,8 @@ void MMU_term();
 
 void mmu_serialize(Serializer& ser);
 void mmu_deserialize(Deserializer& deser);
+
+// MesenSP: see fastmmu.cpp
+std::vector<TLB_Entry> mmu_get_table();
+void mmu_set_table(const std::vector<TLB_Entry>& entries);
+bool mmu_find_address(u32 va, u32& rv);

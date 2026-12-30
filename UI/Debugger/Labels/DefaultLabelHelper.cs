@@ -42,6 +42,8 @@ namespace Mesen.Debugger.Labels
 				SetNdsDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.SaturnMaster)) {
 				SetSaturnDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.DreamcastSh4)) {
+				SetDreamcastDefaultLabels();
 			}
 		}
 
@@ -886,7 +888,7 @@ namespace Mesen.Debugger.Labels
 			SetSaturnSoundLabels(MemoryType.SaturnM68kMemory, 0x100000, "_68K");
 		}
 
-		private static void AddSaturnLabel(MemoryType memType, uint addr, uint length, string label, string desc)
+		private static void AddLabel(MemoryType memType, uint addr, uint length, string label, string desc)
 		{
 			LabelManager.SetLabel(new CodeLabel() {
 				Address = addr,
@@ -899,7 +901,7 @@ namespace Mesen.Debugger.Labels
 
 		private static void SetSaturnSh2Labels(MemoryType memType, string suffix)
 		{
-			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddSaturnLabel(memType, addr, length, label + suffix, desc);
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddLabel(memType, addr, length, label + suffix, desc);
 
 			//SMPC: 8-bit registers at odd addresses
 			for(uint i = 0; i < 7; i++) {
@@ -1116,7 +1118,7 @@ namespace Mesen.Debugger.Labels
 
 		private static void SetSaturnSoundLabels(MemoryType memType, uint start, string suffix)
 		{
-			Action<uint, uint, string, string> addLabel = (offset, length, label, desc) => AddSaturnLabel(memType, start + offset, length, "SCSP_" + label + suffix, "Sound: " + desc);
+			Action<uint, uint, string, string> addLabel = (offset, length, label, desc) => AddLabel(memType, start + offset, length, "SCSP_" + label + suffix, "Sound: " + desc);
 
 			for(uint i = 0; i < 32; i++) {
 				addLabel(i * 0x20, 0x18, $"SLOT{i}", $"Slot {i}");
@@ -1436,6 +1438,355 @@ namespace Mesen.Debugger.Labels
 			}
 
 			LabelManager.SetLabel(0xFFF9, MemoryType.LynxMemory, "MAPCTL", "Memory map control");
+		}
+
+		private static void SetDreamcastDefaultLabels()
+		{
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddLabel(MemoryType.DreamcastSh4Memory, addr, length, label, desc);
+			Action<uint, string, (uint offset, string label, string desc)[]> addLabels = (start, prefix, labels) => {
+				foreach((uint offset, string label, string desc) in labels) {
+					addLabel(start + offset, 4, label, prefix + desc);
+				}
+			};
+
+			//System bus: interrupts and DMA
+			const uint systemBus = 0x005F6800;
+			addLabels(systemBus, "System: ", [
+				(0x000, "SB_C2DSTAT", "Channel 2 DMA, Destination"),
+				(0x004, "SB_C2DLEN", "Channel 2 DMA, Length"),
+				(0x008, "SB_C2DST", "Channel 2 DMA, Start"),
+				(0x010, "SB_SDSTAW", "Sort DMA, Start Link Table"),
+				(0x014, "SB_SDBAAW", "Sort DMA, Link Base Address"),
+				(0x018, "SB_SDWLT", "Sort DMA, Link Size"),
+				(0x01C, "SB_SDLAS", "Sort DMA, Link Shift"),
+				(0x020, "SB_SDST", "Sort DMA, Start"),
+				(0x040, "SB_DBREQM", "DMA Request Mask"),
+				(0x044, "SB_BAVLWC", "Bus Available Wait Count"),
+				(0x048, "SB_C2DPRYC", "Channel 2 DMA, Priority Count"),
+				(0x04C, "SB_C2DMAXL", "Channel 2 DMA, Maximum Burst Length"),
+				(0x060, "SB_SDDIV", "Sort DMA, Table Index"),
+				(0x080, "SB_TFREM", "Free Space of the Tile Accelerator FIFO"),
+				(0x084, "SB_LMMODE0", "Texture Memory Bus 0"),
+				(0x088, "SB_LMMODE1", "Texture Memory Bus 1"),
+				(0x08C, "SB_FFST", "FIFO Status"),
+				(0x090, "SB_SFRES", "System Reset"),
+				(0x09C, "SB_SBREV", "System Bus Revision"),
+				(0x0A0, "SB_RBSPLT", "Root Bus Split Enable"),
+				(0x100, "SB_ISTNRM", "Interrupt Status (normal)"),
+				(0x104, "SB_ISTEXT", "Interrupt Status (external)"),
+				(0x108, "SB_ISTERR", "Interrupt Status (error)"),
+				(0x140, "SB_PDTNRM", "Interrupts That Start the PVR DMA (normal)"),
+				(0x144, "SB_PDTEXT", "Interrupts That Start the PVR DMA (external)"),
+				(0x150, "SB_G2DTNRM", "Interrupts That Start the G2 DMA (normal)"),
+				(0x154, "SB_G2DTEXT", "Interrupts That Start the G2 DMA (external)")
+			]);
+			for(uint level = 2; level <= 6; level += 2) {
+				uint start = systemBus + 0x100 + level * 8;
+				addLabel(start, 4, $"SB_IML{level}NRM", $"System: Level {level} Interrupt Mask (normal)");
+				addLabel(start + 4, 4, $"SB_IML{level}EXT", $"System: Level {level} Interrupt Mask (external)");
+				addLabel(start + 8, 4, $"SB_IML{level}ERR", $"System: Level {level} Interrupt Mask (error)");
+			}
+
+			//Maple bus: controllers, memory cards
+			addLabels(systemBus, "Controllers: ", [
+				(0x404, "SB_MDSTAR", "Command Table Address"),
+				(0x410, "SB_MDTSEL", "DMA Trigger"),
+				(0x414, "SB_MDEN", "DMA Enable"),
+				(0x418, "SB_MDST", "DMA Start"),
+				(0x480, "SB_MSYS", "System Control"),
+				(0x484, "SB_MST", "Status"),
+				(0x488, "SB_MSHTCL", "Hard Trigger Clear"),
+				(0x48C, "SB_MDAPRO", "DMA Address Range"),
+				(0x4E8, "SB_MMSEL", "Bit Order"),
+				(0x4F4, "SB_MTXDAD", "Current Address (send)"),
+				(0x4F8, "SB_MRXDAD", "Current Address (receive)"),
+				(0x4FC, "SB_MRXDBD", "Base Address (receive)")
+			]);
+
+			//G1 bus: disc drive, ROM
+			addLabels(systemBus, "Disc Drive: ", [
+				(0xC04, "SB_GDSTAR", "DMA Address"),
+				(0xC08, "SB_GDLEN", "DMA Length"),
+				(0xC0C, "SB_GDDIR", "DMA Direction"),
+				(0xC14, "SB_GDEN", "DMA Enable"),
+				(0xC18, "SB_GDST", "DMA Start"),
+				(0xC90, "SB_G1CRC", "Read Timing"),
+				(0xC94, "SB_G1CWC", "Write Timing"),
+				(0xCA0, "SB_G1GDRC", "DMA Read Timing"),
+				(0xCA4, "SB_G1GDWC", "DMA Write Timing"),
+				(0xCB8, "SB_GDAPRO", "DMA Address Range"),
+				(0xCF4, "SB_GDSTARD", "DMA Current Address"),
+				(0xCF8, "SB_GDLEND", "DMA Transferred Length")
+			]);
+			addLabels(systemBus, "System: ", [
+				(0xC80, "SB_G1RRC", "Boot ROM Read Timing"),
+				(0xC84, "SB_G1RWC", "Boot ROM Write Timing"),
+				(0xC88, "SB_G1FRC", "Flash Read Timing"),
+				(0xC8C, "SB_G1FWC", "Flash Write Timing"),
+				(0xCB0, "SB_G1SYSM", "System Mode"),
+				(0xCB4, "SB_G1CRDYC", "G1 Bus Ready Signal")
+			]);
+			addLabel(0x005F7018, 1, "GD_ALTSTAT", "Disc Drive: Alternate Status (read), Device Control (write)");
+			addLabel(0x005F7080, 2, "GD_DATA", "Disc Drive: Data");
+			addLabel(0x005F7084, 1, "GD_ERROR", "Disc Drive: Error (read), Features (write)");
+			addLabel(0x005F7088, 1, "GD_IREASON", "Disc Drive: Interrupt Reason (read), Sector Count (write)");
+			addLabel(0x005F708C, 1, "GD_SECTNUM", "Disc Drive: Sector Number");
+			addLabel(0x005F7090, 1, "GD_BYCTLLO", "Disc Drive: Byte Count (low)");
+			addLabel(0x005F7094, 1, "GD_BYCTLHI", "Disc Drive: Byte Count (high)");
+			addLabel(0x005F7098, 1, "GD_DRVSEL", "Disc Drive: Drive Select");
+			addLabel(0x005F709C, 1, "GD_STATUS", "Disc Drive: Status (read), Command (write)");
+
+			//G2 bus: sound, modem, extensions
+			(string label, string desc)[] g2 = [("AD", "Sound"), ("E1", "Extension 1"), ("E2", "Extension 2"), ("DD", "Development")];
+			for(uint i = 0; i < g2.Length; i++) {
+				(string name, string desc) = g2[i];
+				addLabels(systemBus + 0x1000 + i * 0x20, desc + " DMA: ", [
+					(0x00, $"SB_{name}STAG", "G2 Address"),
+					(0x04, $"SB_{name}STAR", "Memory Address"),
+					(0x08, $"SB_{name}LEN", "Length"),
+					(0x0C, $"SB_{name}DIR", "Direction"),
+					(0x10, $"SB_{name}TSEL", "Trigger"),
+					(0x14, $"SB_{name}EN", "Enable"),
+					(0x18, $"SB_{name}ST", "Start"),
+					(0x1C, $"SB_{name}SUSP", "Suspend")
+				]);
+				addLabels(systemBus + 0x10C0 + i * 0x10, desc + " DMA: ", [
+					(0x00, $"SB_{name}STAGD", "Current G2 Address"),
+					(0x04, $"SB_{name}STARD", "Current Memory Address"),
+					(0x08, $"SB_{name}LEND", "Transferred Length")
+				]);
+			}
+			addLabels(systemBus, "System: ", [
+				(0x1080, "SB_G2ID", "G2 Bus Version"),
+				(0x1090, "SB_G2DSTO", "G2 Bus DS Timeout"),
+				(0x1094, "SB_G2TRTO", "G2 Bus TR Timeout"),
+				(0x1098, "SB_G2MDMTO", "Modem Wait Timeout"),
+				(0x109C, "SB_G2MDMW", "Modem Wait Time"),
+				(0x10BC, "SB_G2APRO", "G2 DMA Address Range")
+			]);
+
+			//Graphics chip (PowerVR 2)
+			addLabels(systemBus, "PVR DMA: ", [
+				(0x1400, "SB_PDSTAP", "PVR Address"),
+				(0x1404, "SB_PDSTAR", "Memory Address"),
+				(0x1408, "SB_PDLEN", "Length"),
+				(0x140C, "SB_PDDIR", "Direction"),
+				(0x1410, "SB_PDTSEL", "Trigger"),
+				(0x1414, "SB_PDEN", "Enable"),
+				(0x1418, "SB_PDST", "Start"),
+				(0x1480, "SB_PDAPRO", "Address Range"),
+				(0x14F0, "SB_PDSTAPD", "Current PVR Address"),
+				(0x14F4, "SB_PDSTARD", "Current Memory Address"),
+				(0x14F8, "SB_PDLEND", "Transferred Length")
+			]);
+			addLabels(0x005F8000, "Graphics: ", [
+				(0x000, "PVR_ID", "Device ID"),
+				(0x004, "PVR_REVISION", "Revision"),
+				(0x008, "PVR_SOFTRESET", "Reset"),
+				(0x014, "PVR_STARTRENDER", "Drawing Start"),
+				(0x018, "PVR_TEST_SELECT", "Test"),
+				(0x020, "PVR_PARAM_BASE", "Polygon Parameters Address"),
+				(0x02C, "PVR_REGION_BASE", "Region Array Address"),
+				(0x030, "PVR_SPAN_SORT_CFG", "Span Sorter Control"),
+				(0x040, "PVR_VO_BORDER_COL", "Border Color"),
+				(0x044, "PVR_FB_R_CTRL", "Frame Buffer Read Control"),
+				(0x048, "PVR_FB_W_CTRL", "Frame Buffer Write Control"),
+				(0x04C, "PVR_FB_W_LINESTRIDE", "Frame Buffer Line Size"),
+				(0x050, "PVR_FB_R_SOF1", "Frame Buffer Read Address (field 1)"),
+				(0x054, "PVR_FB_R_SOF2", "Frame Buffer Read Address (field 2)"),
+				(0x05C, "PVR_FB_R_SIZE", "Frame Buffer Size"),
+				(0x060, "PVR_FB_W_SOF1", "Frame Buffer Write Address (field 1)"),
+				(0x064, "PVR_FB_W_SOF2", "Frame Buffer Write Address (field 2)"),
+				(0x068, "PVR_FB_X_CLIP", "Horizontal Clipping"),
+				(0x06C, "PVR_FB_Y_CLIP", "Vertical Clipping"),
+				(0x074, "PVR_FPU_SHAD_SCALE", "Shadow Intensity"),
+				(0x078, "PVR_FPU_CULL_VAL", "Culling Value"),
+				(0x07C, "PVR_FPU_PARAM_CFG", "Parameter Read Control"),
+				(0x080, "PVR_HALF_OFFSET", "Pixel Sampling Control"),
+				(0x084, "PVR_FPU_PERP_VAL", "Perpendicular Polygon Value"),
+				(0x088, "PVR_ISP_BACKGND_D", "Background Depth"),
+				(0x08C, "PVR_ISP_BACKGND_T", "Background Tag"),
+				(0x098, "PVR_ISP_FEED_CFG", "Translucent Polygon Sorting"),
+				(0x0A0, "PVR_SDRAM_REFRESH", "Texture Memory Refresh"),
+				(0x0A4, "PVR_SDRAM_ARB_CFG", "Texture Memory Arbiter"),
+				(0x0A8, "PVR_SDRAM_CFG", "Texture Memory Control"),
+				(0x0B0, "PVR_FOG_COL_RAM", "Fog Color (table)"),
+				(0x0B4, "PVR_FOG_COL_VERT", "Fog Color (vertex)"),
+				(0x0B8, "PVR_FOG_DENSITY", "Fog Density"),
+				(0x0BC, "PVR_FOG_CLAMP_MAX", "Color Clamping (maximum)"),
+				(0x0C0, "PVR_FOG_CLAMP_MIN", "Color Clamping (minimum)"),
+				(0x0C4, "PVR_SPG_TRIGGER_POS", "Light Gun Position"),
+				(0x0C8, "PVR_SPG_HBLANK_INT", "Horizontal Blank Interrupt"),
+				(0x0CC, "PVR_SPG_VBLANK_INT", "Vertical Blank Interrupt"),
+				(0x0D0, "PVR_SPG_CONTROL", "Sync Generator Control"),
+				(0x0D4, "PVR_SPG_HBLANK", "Horizontal Blank"),
+				(0x0D8, "PVR_SPG_LOAD", "Line and Frame Size"),
+				(0x0DC, "PVR_SPG_VBLANK", "Vertical Blank"),
+				(0x0E0, "PVR_SPG_WIDTH", "Sync Width"),
+				(0x0E4, "PVR_TEXT_CONTROL", "Texture Control"),
+				(0x0E8, "PVR_VO_CONTROL", "Video Output Control"),
+				(0x0EC, "PVR_VO_STARTX", "Video Output Start (horizontal)"),
+				(0x0F0, "PVR_VO_STARTY", "Video Output Start (vertical)"),
+				(0x0F4, "PVR_SCALER_CTL", "Scaler Control"),
+				(0x108, "PVR_PAL_RAM_CTRL", "Palette Format"),
+				(0x10C, "PVR_SPG_STATUS", "Sync Generator Status"),
+				(0x110, "PVR_FB_BURSTCTRL", "Frame Buffer Burst Control"),
+				(0x114, "PVR_FB_C_SOF", "Current Frame Buffer Address"),
+				(0x118, "PVR_Y_COEFF", "Vertical Scaling"),
+				(0x11C, "PVR_PT_ALPHA_REF", "Punch Through Alpha Value")
+			]);
+			addLabels(0x005F8000, "Tile Accelerator: ", [
+				(0x124, "TA_OL_BASE", "Object List Address"),
+				(0x128, "TA_ISP_BASE", "Parameter Address"),
+				(0x12C, "TA_OL_LIMIT", "Object List Limit"),
+				(0x130, "TA_ISP_LIMIT", "Parameter Limit"),
+				(0x134, "TA_NEXT_OPB", "Next Object Pointer Block"),
+				(0x138, "TA_ITP_CURRENT", "Current Parameter Address"),
+				(0x13C, "TA_GLOB_TILE_CLIP", "Number of Tiles"),
+				(0x140, "TA_ALLOC_CTRL", "Object List Control"),
+				(0x144, "TA_LIST_INIT", "Start of the Lists"),
+				(0x148, "TA_YUV_TEX_BASE", "YUV Converter Texture Address"),
+				(0x14C, "TA_YUV_TEX_CTRL", "YUV Converter Control"),
+				(0x150, "TA_YUV_TEX_CNT", "YUV Converter Block Count"),
+				(0x160, "TA_LIST_CONT", "Continue the Lists"),
+				(0x164, "TA_NEXT_OPB_INIT", "Additional Object Pointer Blocks")
+			]);
+			addLabel(0x005F8200, 0x200, "PVR_FOG_TABLE", "Graphics: Fog Table");
+			addLabel(0x005F8600, 0x960, "TA_OL_POINTERS", "Tile Accelerator: Object List Pointers");
+			addLabel(0x005F9000, 0x1000, "PVR_PALETTE_RAM", "Graphics: Palette");
+
+			//The names must be different for each processor
+			SetDreamcastSoundLabels(MemoryType.DreamcastSh4Memory, 0x00700000, "");
+			SetDreamcastSoundLabels(MemoryType.DreamcastArm7Memory, 0x00800000, "_ARM7");
+			addLabel(0x00710000, 4, "AICA_RTC_HIGH", "Clock: Seconds (upper 16 bits)");
+			addLabel(0x00710004, 4, "AICA_RTC_LOW", "Clock: Seconds (lower 16 bits)");
+			addLabel(0x00710008, 4, "AICA_RTC_WRITE", "Clock: Write Enable");
+
+			//Registers inside the main processor
+			addLabels(0xFF000000, "SH-4: ", [
+				(0x000000, "PTEH", "Page Table Entry (high)"),
+				(0x000004, "PTEL", "Page Table Entry (low)"),
+				(0x000008, "TTB", "Translation Table Base"),
+				(0x00000C, "TEA", "TLB Exception Address"),
+				(0x000010, "MMUCR", "Memory Management Control"),
+				(0x000014, "BASRA", "Break ASID A"),
+				(0x000018, "BASRB", "Break ASID B"),
+				(0x00001C, "CCR", "Cache Control"),
+				(0x000020, "TRA", "Trap Number"),
+				(0x000024, "EXPEVT", "Exception Event"),
+				(0x000028, "INTEVT", "Interrupt Event"),
+				(0x000030, "PVR", "Processor Version"),
+				(0x000034, "PTEA", "Page Table Entry (assistance)"),
+				(0x000038, "QACR0", "Store Queue 0 Address"),
+				(0x00003C, "QACR1", "Store Queue 1 Address"),
+				(0x000044, "PRR", "Processor Revision"),
+				(0x200000, "BARA", "Break Address A"),
+				(0x200004, "BAMRA", "Break Address Mask A"),
+				(0x200008, "BBRA", "Break Bus Cycle A"),
+				(0x20000C, "BARB", "Break Address B"),
+				(0x200010, "BAMRB", "Break Address Mask B"),
+				(0x200014, "BBRB", "Break Bus Cycle B"),
+				(0x200018, "BDRB", "Break Data B"),
+				(0x20001C, "BDMRB", "Break Data Mask B"),
+				(0x200020, "BRCR", "Break Control"),
+				(0x800000, "BCR1", "Bus Control 1"),
+				(0x800004, "BCR2", "Bus Control 2"),
+				(0x800008, "WCR1", "Wait Control 1"),
+				(0x80000C, "WCR2", "Wait Control 2"),
+				(0x800010, "WCR3", "Wait Control 3"),
+				(0x800014, "MCR", "Memory Control"),
+				(0x800018, "PCR", "PCMCIA Control"),
+				(0x80001C, "RTCSR", "Refresh Timer Control"),
+				(0x800020, "RTCNT", "Refresh Timer Counter"),
+				(0x800024, "RTCOR", "Refresh Time Constant"),
+				(0x800028, "RFCR", "Refresh Count"),
+				(0x80002C, "PCTRA", "Port A Control"),
+				(0x800030, "PDTRA", "Port A Data (video cable)"),
+				(0x800040, "PCTRB", "Port B Control"),
+				(0x800044, "PDTRB", "Port B Data"),
+				(0x800048, "GPIOIC", "Port Interrupt Control"),
+				(0xA00040, "DMAOR", "DMA Operation"),
+				(0xC00000, "FRQCR", "Frequency Control"),
+				(0xC00004, "STBCR", "Standby Control"),
+				(0xC00008, "WTCNT", "Watchdog Timer Counter"),
+				(0xC0000C, "WTCSR", "Watchdog Timer Control"),
+				(0xC00010, "STBCR2", "Standby Control 2"),
+				(0xD00000, "ICR", "Interrupt Control"),
+				(0xD00004, "IPRA", "Interrupt Priority A"),
+				(0xD00008, "IPRB", "Interrupt Priority B"),
+				(0xD0000C, "IPRC", "Interrupt Priority C"),
+				(0xD80000, "TOCR", "Timer Output Control"),
+				(0xD80004, "TSTR", "Timer Start"),
+				(0xD8002C, "TCPR2", "Timer 2 Input Capture"),
+				(0xE80000, "SCSMR2", "Serial Port Mode"),
+				(0xE80004, "SCBRR2", "Serial Port Bit Rate"),
+				(0xE80008, "SCSCR2", "Serial Port Control"),
+				(0xE8000C, "SCFTDR2", "Serial Port Transmit Data"),
+				(0xE80010, "SCFSR2", "Serial Port Status"),
+				(0xE80014, "SCFRDR2", "Serial Port Receive Data"),
+				(0xE80018, "SCFCR2", "Serial Port FIFO Control"),
+				(0xE8001C, "SCFDR2", "Serial Port FIFO Count"),
+				(0xE80020, "SCSPTR2", "Serial Port Pins"),
+				(0xE80024, "SCLSR2", "Serial Port Line Status")
+			]);
+			for(uint i = 0; i < 4; i++) {
+				addLabels(0xFFA00000 + i * 0x10, $"SH-4: DMA {i}, ", [
+					(0x00, $"SAR{i}", "Source Address"),
+					(0x04, $"DAR{i}", "Destination Address"),
+					(0x08, $"DMATCR{i}", "Transfer Count"),
+					(0x0C, $"CHCR{i}", "Control")
+				]);
+			}
+			for(uint i = 0; i < 3; i++) {
+				addLabels(0xFFD80008 + i * 0x0C, $"SH-4: Timer {i}, ", [
+					(0x00, $"TCOR{i}", "Constant"),
+					(0x04, $"TCNT{i}", "Counter"),
+					(0x08, $"TCR{i}", "Control")
+				]);
+			}
+		}
+
+		private static void SetDreamcastSoundLabels(MemoryType memType, uint start, string suffix)
+		{
+			Action<uint, uint, string, string> addLabel = (offset, length, label, desc) => AddLabel(memType, start + offset, length, "AICA_" + label + suffix, "Sound: " + desc);
+
+			for(uint i = 0; i < 64; i++) {
+				addLabel(i * 0x80, 0x48, $"CHANNEL{i}", $"Channel {i}");
+			}
+			addLabel(0x2000, 0x48, "DSP_VOLUME", "Volume of the DSP Outputs");
+			addLabel(0x2800, 4, "MVOL", "Master Volume, Version");
+			addLabel(0x2804, 4, "RBP", "Ring Buffer Address and Length");
+			addLabel(0x2808, 4, "MIBUF", "MIDI Status and Input");
+			addLabel(0x280C, 4, "MSLC", "Channel Monitor, MIDI Output");
+			addLabel(0x2810, 4, "EG", "Envelope of the Channel Monitor");
+			addLabel(0x2814, 4, "CA", "Address of the Channel Monitor");
+			addLabel(0x2880, 4, "MRWINH", "Memory Access, DMA Memory Address (high)");
+			addLabel(0x2884, 4, "DMEA", "DMA Memory Address (low)");
+			addLabel(0x2888, 4, "DRGA", "DMA Register Address");
+			addLabel(0x288C, 4, "DLG", "DMA Length and Control");
+			addLabel(0x2890, 4, "TIMA", "Timer A");
+			addLabel(0x2894, 4, "TIMB", "Timer B");
+			addLabel(0x2898, 4, "TIMC", "Timer C");
+			addLabel(0x289C, 4, "SCIEB", "ARM7 Interrupt Enable");
+			addLabel(0x28A0, 4, "SCIPD", "ARM7 Interrupt Request");
+			addLabel(0x28A4, 4, "SCIRE", "ARM7 Interrupt Reset");
+			addLabel(0x28A8, 4, "SCILV0", "ARM7 Interrupt Level (bit 0)");
+			addLabel(0x28AC, 4, "SCILV1", "ARM7 Interrupt Level (bit 1)");
+			addLabel(0x28B0, 4, "SCILV2", "ARM7 Interrupt Level (bit 2)");
+			addLabel(0x28B4, 4, "MCIEB", "SH-4 Interrupt Enable");
+			addLabel(0x28B8, 4, "MCIPD", "SH-4 Interrupt Request");
+			addLabel(0x28BC, 4, "MCIRE", "SH-4 Interrupt Reset");
+			addLabel(0x2C00, 4, "ARMRST", "ARM7 Reset, Video Mode");
+			addLabel(0x2D00, 4, "INTREQ", "ARM7 Interrupt Level");
+			addLabel(0x2D04, 4, "INTCLEAR", "ARM7 End of Interrupt");
+			addLabel(0x3000, 0x200, "DSP_COEF", "DSP Coefficients");
+			addLabel(0x3200, 0x100, "DSP_MADRS", "DSP Memory Addresses");
+			addLabel(0x3400, 0x800, "DSP_MPRO", "DSP Program");
+			addLabel(0x4000, 0x400, "DSP_TEMP", "DSP Temporary Data");
+			addLabel(0x4400, 0x100, "DSP_MEMS", "DSP Memory Data");
+			addLabel(0x4500, 0x80, "DSP_MIXS", "DSP Channel Mix");
+			addLabel(0x4580, 0x40, "DSP_EFREG", "DSP Output");
+			addLabel(0x45C0, 0x08, "DSP_EXTS", "DSP Disc Sound Input");
 		}
 
 		private static void SetAtariRiotLabels()

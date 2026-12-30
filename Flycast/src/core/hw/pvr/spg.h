@@ -13,3 +13,5 @@ void CalculateSync();
 void read_lightgun_position(int x, int y);
 void scheduleRenderDone(TA_context *cntx);
 void rescheduleSPG();
+// MesenSP: line of the picture that is being drawn, number of cycles since its start, and length of a line
+void spg_GetPosition(u32& line, u32& cycle, u32& lineCycles);

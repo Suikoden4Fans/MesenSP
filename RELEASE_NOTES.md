@@ -13,6 +13,7 @@ This program had the name MesenCE before. Your settings, saves and save states a
 - Save states, rewind, movies and cheats (CodeBreaker codes, decoded).
 - Higher resolutions (up to 3840x2880) and widescreen: Settings → Dreamcast → Video.
 - Memory viewer with Freeze and Unfreeze, and memory search. The addresses are the ones of the console (8C000000...).
+- Debugger for both processors (SH-4 and ARM7): breakpoints, steps, the code with the names of the registers, floating point numbers, call stack, trace logger, watch and Lua scripts. Games stay fast while it is open (not with the trace logger).
 - A graphics card with DirectX 11 is needed.
 
 ## Corrected
@@ -22,9 +23,10 @@ This program had the name MesenCE before. Your settings, saves and save states a
 
 ## Not yet
 
-- Sega Dreamcast: the debugger, the keyboard and microphone of the console, network, and arcade games (Naomi, Atomiswave).
-- Sega Saturn: other controllers (3D control pad, multitap...), and the debugger's windows for tiles, sprites, colors, events and registers.
-- Nintendo DS: Wi-Fi, games that only work on the DSi, and the same windows of the debugger.
+- Sega Dreamcast: step back in the debugger, the keyboard and microphone of the console, network, and arcade games (Naomi, Atomiswave).
+- Sega Saturn: other controllers (3D control pad, multitap...).
+- Nintendo DS: Wi-Fi, and games that only work on the DSi.
+- Dreamcast, Saturn and Nintendo DS: the debugger's windows for tiles, sprites, colors, events and registers.
 - Atari 2600: cartridges with an ARM processor.
 
 The complete list, with all the details: [CHANGELOG.md](https://github.com/Suikoden4Fans/MesenSP/blob/master/CHANGELOG.md).

@@ -84,6 +84,8 @@ unordered_map<string, int64_t>* ExpressionEvaluator::GetAvailableTokens()
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave:
 		case CpuType::SaturnM68k: return &GetSaturnTokens();
+		case CpuType::DreamcastSh4:
+		case CpuType::DreamcastArm7: return &GetDreamcastTokens();
 	}
 
 	return nullptr;
@@ -414,7 +416,7 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 			} else {
 				switch(token) {
 					case EvalValues::Value: token = operationInfo.Value; break;
-					case EvalValues::Address: token = operationInfo.Address; break;
+					case EvalValues::Address: token = DebugUtilities::GetDisplayAddress(_cpuType, operationInfo.Address); break;
 					case EvalValues::MemoryAddress: token = addressInfo.Address; break;
 					case EvalValues::IsWrite: token = operationInfo.Type == MemoryOperationType::Write || operationInfo.Type == MemoryOperationType::DmaWrite || operationInfo.Type == MemoryOperationType::DummyWrite; break;
 					case EvalValues::IsRead: token = operationInfo.Type != MemoryOperationType::Write && operationInfo.Type != MemoryOperationType::DmaWrite && operationInfo.Type != MemoryOperationType::DummyWrite; break;
@@ -452,6 +454,8 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 								case CpuType::SaturnMaster:
 								case CpuType::SaturnSlave:
 								case CpuType::SaturnM68k: token = GetSaturnTokenValue(token, resultType); break;
+								case CpuType::DreamcastSh4:
+								case CpuType::DreamcastArm7: token = GetDreamcastTokenValue(token, resultType); break;
 							}
 						}
 						break;
@@ -541,11 +545,11 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 				case EvalOperators::Minus: token = -right; break;
 				case EvalOperators::BinaryNot: token = ~right; break;
 				case EvalOperators::LogicalNot: token = (bool)!right; break;
-				case EvalOperators::AbsoluteAddress: token = right >= 0 ? _debugger->GetAbsoluteAddress({ (int32_t)right, _cpuMemory }).Address : -1; break;
-				case EvalOperators::ReadDword: token = _debugger->GetMemoryDumper()->GetMemoryValue32(_cpuMemory, (uint32_t)right); break;
+				case EvalOperators::AbsoluteAddress: token = right >= 0 ? _debugger->GetAbsoluteAddress({ (int32_t)GetRealAddress(right), _cpuMemory }).Address : -1; break;
+				case EvalOperators::ReadDword: token = _debugger->GetMemoryDumper()->GetMemoryValue32(_cpuMemory, GetRealAddress(right)); break;
 
-				case EvalOperators::Bracket: token = _debugger->GetMemoryDumper()->GetMemoryValue(_cpuMemory, (uint32_t)right); break;
-				case EvalOperators::Braces: token = _debugger->GetMemoryDumper()->GetMemoryValue16(_cpuMemory, (uint32_t)right); break;
+				case EvalOperators::Bracket: token = _debugger->GetMemoryDumper()->GetMemoryValue(_cpuMemory, GetRealAddress(right)); break;
+				case EvalOperators::Braces: token = _debugger->GetMemoryDumper()->GetMemoryValue16(_cpuMemory, GetRealAddress(right)); break;
 				default: throw std::runtime_error("Invalid operator");
 			}
 		}

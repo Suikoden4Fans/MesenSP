@@ -141,8 +141,8 @@ namespace Mesen.Debugger.ViewModels
 					//CPU Address
 					bool isHex = address[0] == '$';
 					string addrString = isHex ? address.Substring(1) : address;
-					if(Int32.TryParse(addrString, isHex ? NumberStyles.AllowHexSpecifier : NumberStyles.None, null, out int parsedAddress)) {
-						return new LocationInfo() { RelAddress = new() { Address = parsedAddress, Type = CpuType.ToMemoryType() } };
+					if(UInt32.TryParse(addrString, isHex ? NumberStyles.AllowHexSpecifier : NumberStyles.None, null, out UInt32 parsedAddress)) {
+						return GetLocation(parsedAddress);
 					}
 				} else {
 					//Label
@@ -157,10 +157,16 @@ namespace Mesen.Debugger.ViewModels
 			}
 
 			if(entry.NumericValue >= 0 && entry.NumericValue < UInt32.MaxValue) {
-				return new LocationInfo() { RelAddress = new() { Address = (int)entry.NumericValue, Type = CpuType.ToMemoryType() } };
+				return GetLocation((UInt32)entry.NumericValue);
 			} else {
 				return null;
 			}
+		}
+
+		private LocationInfo GetLocation(UInt32 address)
+		{
+			MemoryType memType = CpuType.ToMemoryType();
+			return new LocationInfo() { RelAddress = new() { Address = (int)memType.GetPosition(address), Type = memType } };
 		}
 
 		public void InitContextMenu(Control ctrl)
@@ -318,7 +324,7 @@ namespace Mesen.Debugger.ViewModels
 			if(location?.Label != null) {
 				return location.Label.Label;
 			} else if(location?.RelAddress != null) {
-				return "$" + location.RelAddress.Value.Address.ToString("X" + CpuType.GetAddressSize());
+				return "$" + CpuType.GetAddressText(location.RelAddress.Value.Address);
 			}
 			return "";
 		}

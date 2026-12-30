@@ -75,7 +75,7 @@ namespace AtariTiaReg
 // Ported from Stella (src/emucore/tia: TIA, DelayQueue, Audio, frame-manager/FrameManager).
 // Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony and the Stella Team
 // (TIA emulation by Christian Speckner). Stella is distributed under the terms of the GNU General
-// Public License version 2 or any later version; this file, as part of MesenCE, under version 3.
+// Public License version 2 or any later version; this file, as part of MesenSP, under version 3.
 class AtariTia final : public AtariVideo, public ISerializable
 {
 public:

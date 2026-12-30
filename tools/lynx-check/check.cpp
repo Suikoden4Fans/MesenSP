@@ -3,7 +3,7 @@
 // lynx-check programs DIR EXPECTED [--record]
 //   Runs every program and cartridge listed in EXPECTED for 20 frames and compares the checksums of what it
 //   showed (picture), stored (RAM) and played (sound) with the ones in the list. They were recorded when
-//   MesenCE matched Gearlynx on these programs, see docs/research/atari-verification-findings.md.
+//   MesenSP matched Gearlynx on these programs, see docs/research/atari-verification-findings.md.
 //   --record writes a new list from the files in DIR.
 //
 // lynx-check inputs DIR

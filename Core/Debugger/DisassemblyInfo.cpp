@@ -27,6 +27,9 @@
 #include "Lynx/Debugger/LynxDisUtils.h"
 #include "NDS/NdsTypes.h"
 #include "NDS/Debugger/NdsDisUtils.h"
+#include "Dreamcast/Debugger/Sh4DisUtils.h"
+#include "Dreamcast/DreamcastConsole.h"
+#include "Dreamcast/DreamcastTypes.h"
 #include "Shared/EmuSettings.h"
 
 DisassemblyInfo::DisassemblyInfo()
@@ -99,7 +102,9 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::Atari: AtariDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Lynx: LynxDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: NdsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: NdsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::DreamcastSh4: Sh4DisUtils::GetDisassembly(*this, out, memoryAddr, settings); break;
 
 		default:
 			throw std::runtime_error("GetDisassembly - Unsupported CPU type");
@@ -171,6 +176,42 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 			NdsCpuState& state = *(NdsCpuState*)cpuState;
 			return NdsDisUtils::GetEffectiveAddress(GetFullOpCode<CpuType::NdsArm9>(), _flags, state.Pipeline.Execute.Address, state.R, state.CPSR.ToInt32(), cpuType);
 		}
+
+		case CpuType::DreamcastArm7: {
+			DreamcastArm7State& state = *(DreamcastArm7State*)cpuState;
+			EffectiveAddressInfo result = NdsDisUtils::GetEffectiveAddress(GetFullOpCode<CpuType::DreamcastArm7>(), _flags, state.R[15], state.R, state.CPSR, cpuType);
+			if(result.Address >= 0) {
+				result.Address &= 0xFFFFFF;
+				if(result.Address >= 0x800000) {
+					//The debugger can't read the registers of the sound chip
+					result.ValueSize = 0;
+				}
+			}
+			return result;
+		}
+
+		case CpuType::DreamcastSh4: {
+			EffectiveAddressInfo result = Sh4DisUtils::GetEffectiveAddress((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>(), _flags, *(DreamcastSh4State*)cpuState);
+			if(result.Address >= 0) {
+				int64_t realAddress = ((DreamcastConsole*)debugger->GetConsole())->GetRealAddress((uint32_t)result.Address);
+				if(realAddress < 0) {
+					return {};
+				}
+
+				result.Address = realAddress;
+				if(result.Address >= 0xE0000000) {
+					//Registers of the processor, store queues
+					result.ValueSize = 0;
+				} else {
+					AddressInfo address = { (int32_t)result.Address, MemoryType::DreamcastSh4Memory };
+					if(debugger->GetConsole()->GetAbsoluteAddress(address).Address < 0) {
+						//The debugger can't read the console's registers
+						result.ValueSize = 0;
+					}
+				}
+			}
+			return result;
+		}
 	}
 
 	throw std::runtime_error("GetEffectiveAddress - Unsupported CPU type");
@@ -203,7 +244,9 @@ uint32_t DisassemblyInfo::GetFullOpCode()
 		case CpuType::St018: return _byteCode[0] | (_byteCode[1] << 8) | (_opSize == 4 ? ((_byteCode[2] << 16) | (_byteCode[3] << 24)) : 0);
 		case CpuType::Gba:
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return _byteCode[0] | (_byteCode[1] << 8) | (_opSize == 4 ? ((_byteCode[2] << 16) | (_byteCode[3] << 24)) : 0);
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: return _byteCode[0] | (_byteCode[1] << 8) | (_opSize == 4 ? ((_byteCode[2] << 16) | (_byteCode[3] << 24)) : 0);
+		case CpuType::DreamcastSh4: return _byteCode[0] | (_byteCode[1] << 8);
 		case CpuType::Ws: return WsDisUtils::GetFullOpCode(*this);
 	}
 }
@@ -275,6 +318,8 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::Lynx: return LynxDisUtils::GetOpSize(opCode);
 		case CpuType::NdsArm9:
 		case CpuType::NdsArm7: return NdsDisUtils::GetOpSize(opCode | (memoryDumper->GetMemoryValue(memType, cpuAddress + 1) << 8), flags);
+		case CpuType::DreamcastSh4: return Sh4DisUtils::GetOpSize();
+		case CpuType::DreamcastArm7: return 4;
 	}
 
 	throw std::runtime_error("GetOpSize - Unsupported CPU type");
@@ -307,7 +352,9 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::Atari: return AtariDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return NdsDisUtils::IsJumpToSub(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: return NdsDisUtils::IsJumpToSub(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::DreamcastSh4: return Sh2DisUtils::IsJumpToSub((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 	}
 
 	throw std::runtime_error("IsJumpToSub - Unsupported CPU type");
@@ -340,7 +387,9 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::Atari: return AtariDisUtils::IsReturnInstruction(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsReturnInstruction(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return NdsDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: return NdsDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::DreamcastSh4: return Sh2DisUtils::IsReturnInstruction((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 	}
 
 	throw std::runtime_error("IsReturnInstruction - Unsupported CPU type");
@@ -362,6 +411,7 @@ bool DisassemblyInfo::CanDisassembleNextOp()
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return !IsReturnInstruction();
+		case CpuType::DreamcastSh4: return Sh4DisUtils::IsValid((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>()); //(The built-in BIOS has no real code)
 		default: return true;
 	}
 }
@@ -376,7 +426,8 @@ bool DisassemblyInfo::HasFinalDelaySlot()
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
-		case CpuType::SaturnSlave: return IsUnconditionalJump() || IsReturnInstruction();
+		case CpuType::SaturnSlave:
+		case CpuType::DreamcastSh4: return IsUnconditionalJump() || IsReturnInstruction();
 		default: return false;
 	}
 }
@@ -408,7 +459,9 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::Atari: return AtariDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return NdsDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: return NdsDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::DreamcastSh4: return Sh2DisUtils::IsUnconditionalJump((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 	}
 
 	throw std::runtime_error("IsUnconditionalJump - Unsupported CPU type");
@@ -446,7 +499,9 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::Atari: return AtariDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::NdsArm9:
-		case CpuType::NdsArm7: return NdsDisUtils::IsConditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::NdsArm7:
+		case CpuType::DreamcastArm7: return NdsDisUtils::IsConditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
+		case CpuType::DreamcastSh4: return Sh2DisUtils::IsConditionalJump((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 	}
 
 	throw std::runtime_error("IsJump - Unsupported CPU type");

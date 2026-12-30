@@ -18,8 +18,29 @@ BreakpointManager::BreakpointManager(Debugger* debugger, IDebugger* cpuDebugger,
 	_eventManager = eventManager;
 }
 
+//Dreamcast: the same memory has several addresses, and the debugger only uses the first ones
+void BreakpointManager::RemoveMirrors(Breakpoint& bp)
+{
+	MemoryType memType = bp.GetMemoryType();
+	if((memType != MemoryType::DreamcastSh4Memory && memType != MemoryType::DreamcastArm7Memory) || bp.GetStartAddress() < 0) {
+		//(Negative: the registers that are inside the main processor, $E0000000 and above)
+		return;
+	}
+
+	AddressInfo start = _debugger->GetAbsoluteAddress({ bp.GetStartAddress(), memType });
+	AddressInfo end = _debugger->GetAbsoluteAddress({ bp.GetEndAddress(), memType });
+	if(start.Address >= 0 && end.Address >= 0 && start.Type == end.Type) {
+		int32_t first = _debugger->GetRelativeAddress(start, bp.GetCpuType()).Address;
+		int32_t last = _debugger->GetRelativeAddress(end, bp.GetCpuType()).Address;
+		if(first <= last) {
+			bp.SetAddresses(first, last);
+		}
+	}
+}
+
 void BreakpointManager::SetBreakpoints(Breakpoint breakpoints[], uint32_t count)
 {
+	_version++;
 	_hasBreakpoint = false;
 	for(int i = 0; i < BreakpointManager::BreakpointTypeCount; i++) {
 		_breakpoints[i].clear();
@@ -34,6 +55,10 @@ void BreakpointManager::SetBreakpoints(Breakpoint breakpoints[], uint32_t count)
 
 	for(uint32_t j = 0; j < count; j++) {
 		Breakpoint& bp = breakpoints[j];
+		if(bp.GetCpuType() == _cpuType) {
+			RemoveMirrors(bp);
+		}
+
 		if(bp.HasBreakpointType(BreakpointType::Forbid)) {
 			if(_cpuType == bp.GetCpuType() && bp.IsEnabled()) {
 				if(bp.HasCondition()) {

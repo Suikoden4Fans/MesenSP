@@ -294,6 +294,12 @@ int LuaApi::GetMemorySize(lua_State* lua)
 	return l.ReturnCount();
 }
 
+//Dreamcast and Saturn: scripts can use the same addresses as games
+static int32_t ReadAddress(LuaCallHelper& l, MemoryType memType, uint32_t defaultValue = 0)
+{
+	return (int32_t)DebugUtilities::GetMemoryAddress(memType, l.ReadInteger(defaultValue));
+}
+
 int LuaApi::ReadMemory(lua_State* lua)
 {
 	LuaCallHelper l(lua);
@@ -302,7 +308,7 @@ int LuaApi::ReadMemory(lua_State* lua)
 	int type = l.ReadInteger();
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkminparams(2);
 	errorCond(address < 0, "address must be >= 0");
 	checkEnum(MemoryType, memType, "invalid memory type");
@@ -318,7 +324,7 @@ int LuaApi::WriteMemory(lua_State* lua)
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
 	int value = l.ReadInteger();
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkparams();
 	errorCond(value > 255 || value < -128, "value out of range");
 	errorCond(address < 0, "address must be >= 0");
@@ -335,7 +341,7 @@ int LuaApi::ReadMemory16(lua_State* lua)
 	int type = l.ReadInteger();
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkminparams(2);
 	errorCond(address < 0, "address must be >= 0");
 	checkEnum(MemoryType, memType, "invalid memory type");
@@ -352,7 +358,7 @@ int LuaApi::ReadMemory32(lua_State* lua)
 	int type = l.ReadInteger();
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkminparams(2);
 	errorCond(address < 0, "address must be >= 0");
 	checkEnum(MemoryType, memType, "invalid memory type");
@@ -368,7 +374,7 @@ int LuaApi::WriteMemory16(lua_State* lua)
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
 	int value = l.ReadInteger();
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkparams();
 	errorCond(value > 65535 || value < -32768, "value out of range");
 	errorCond(address < 0, "address must be >= 0");
@@ -384,7 +390,7 @@ int LuaApi::WriteMemory32(lua_State* lua)
 	bool disableSideEffects = (type & 0x100) == 0x100;
 	MemoryType memType = (MemoryType)(type & 0xFF);
 	int value = l.ReadInteger();
-	int address = l.ReadInteger();
+	int address = ReadAddress(l, memType);
 	checkparams();
 	errorCond(address < 0, "address must be >= 0");
 	checkEnum(MemoryType, memType, "invalid memory type");
@@ -398,7 +404,7 @@ int LuaApi::ConvertAddress(lua_State* lua)
 	l.ForceParamCount(3);
 	CpuType cpuType = (CpuType)l.ReadInteger((uint32_t)_context->GetDefaultCpuType());
 	MemoryType memType = (MemoryType)l.ReadInteger((uint32_t)_context->GetDefaultMemType());
-	uint32_t address = l.ReadInteger();
+	uint32_t address = ReadAddress(l, memType);
 	checkminparams(1);
 
 	checkEnum(CpuType, cpuType, "invalid cpu type");
@@ -417,7 +423,7 @@ int LuaApi::ConvertAddress(lua_State* lua)
 		lua_pushnil(lua);
 	} else {
 		lua_newtable(lua);
-		lua_pushintvalue(address, result.Address);
+		lua_pushintvalue(address, DebugUtilities::IsRelativeMemory(result.Type) ? DebugUtilities::GetDisplayAddress(cpuType, result.Address) : result.Address);
 		lua_pushintvalue(memType, result.Type);
 	}
 	return 1;
@@ -455,8 +461,8 @@ int LuaApi::RegisterMemoryCallback(lua_State* lua)
 
 	MemoryType memType = (MemoryType)l.ReadInteger((int)_context->GetDefaultMemType());
 	CpuType cpuType = (CpuType)l.ReadInteger((int)_context->GetDefaultCpuType());
-	int32_t endAddr = l.ReadInteger(-1);
-	uint32_t startAddr = l.ReadInteger();
+	int32_t endAddr = ReadAddress(l, memType, -1);
+	uint32_t startAddr = ReadAddress(l, memType);
 	CallbackType callbackType = (CallbackType)l.ReadInteger();
 	int reference = l.GetReference();
 
@@ -486,8 +492,8 @@ int LuaApi::UnregisterMemoryCallback(lua_State* lua)
 
 	MemoryType memType = (MemoryType)l.ReadInteger((int)_context->GetDefaultMemType());
 	CpuType cpuType = (CpuType)l.ReadInteger((int)_context->GetDefaultCpuType());
-	int endAddr = l.ReadInteger(-1);
-	int startAddr = l.ReadInteger();
+	int32_t endAddr = ReadAddress(l, memType, -1);
+	uint32_t startAddr = ReadAddress(l, memType);
 	CallbackType callbackType = (CallbackType)l.ReadInteger();
 	int reference = l.ReadInteger();
 
@@ -498,7 +504,7 @@ int LuaApi::UnregisterMemoryCallback(lua_State* lua)
 	}
 
 	errorCond(startAddr < 0, "start address must be >= 0");
-	errorCond(startAddr > endAddr, "start address must be <= end address");
+	errorCond(startAddr > (uint32_t)endAddr, "start address must be <= end address");
 	checkEnum(CallbackType, callbackType, "invalid callback type");
 	checkEnum(MemoryType, memType, "invalid memory type");
 	checkEnum(CpuType, cpuType, "invalid cpu type");

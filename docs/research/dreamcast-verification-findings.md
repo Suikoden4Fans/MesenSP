@@ -10,20 +10,29 @@ the program that uses it.
 `mise run test:dreamcast`:
 
 1. The files in `Flycast/src` are Flycast's, plus the patch (`Flycast/vendor.py check`).
-2. Six programs written for this (`tests/Dreamcast/src`): polygons with textures and the 3 kinds of transparency, a picture drawn by the
-   processor, controllers with memory cards, clock and vibration, sound with a program for the sound processor, a disc, and memory. One
-   of them is on discs in 5 formats: a GD-ROM with 5 tracks (`.gdi`, `.m3u`, `.cue`, `.chd`) and a normal CD with 2 sessions (`.cdi`). The
-   engine's own BIOS starts them: they contain no code from Sega. Each one runs for 90 frames with input. The memory and the sound must
-   be the recorded ones, normally and with the memory viewer. The graphics card draws the pictures, so that they can be a little
+2. Seven programs written for this (`tests/Dreamcast/src`): polygons with textures and the 3 kinds of transparency, a picture drawn by the
+   processor, controllers with memory cards, clock and vibration, sound with a program for the sound processor, a disc, memory, and
+   virtual memory (it also checks its own results, see D13). One of them is on discs in 5 formats: a GD-ROM with 5 tracks (`.gdi`,
+   `.m3u`, `.cue`, `.chd`) and a normal CD with 2 sessions (`.cdi`). The engine's own BIOS starts them: they contain no code from Sega.
+   Each one runs for 90 frames with input. The memory and the sound must be the recorded ones: normally, with the memory viewer, with the
+   debugger's windows, and one instruction at a time (10 frames). The graphics card draws the pictures, so that they can be a little
    different on another computer: the colors of 300 parts of the last picture must be the recorded ones, with a small margin.
 3. `dreamcast-check features`: buttons, stick and triggers of 4 controllers, keyboard, analog axes of XInput and DirectInput gamepads,
    arcade stick, mouse, light gun (position of the beam, reload), vibration; memory cards (new card, saved data, files, other
    devices connected while the game runs), clock of the console and of the memory card; cheats with conditions; bytes frozen
    in 6 places while the program writes to them; the memory viewer (values, addresses, changes of the data, of the program itself and
    of a texture); the 5 disc formats with the frequencies of the disc's music, 13 damaged or foreign files; a game with 2 discs; save
-   states of 7 programs in the same console, in a new one, and after another console has used the engine; damaged states;
+   states of 8 programs in the same console, in a new one, and after another console has used the engine; damaged states;
    8 video settings; and a game that runs in its own thread while another thread pauses it, changes memory, saves, loads and rewinds.
-4. On Windows, before a new version: the programs run with DirectX 11 (on Microsoft's software driver, there is no graphics card
+4. The debugger (`debugger` and `addresses` of the same command), with an eighth program (`debug.elf`) that runs in its own thread: steps
+   into, over and out of functions (also one that calls itself, exceptions and interrupts), breakpoints on instructions and on
+   accesses of both processors (single values, pairs, store queues, registers), conditions, steps of lines and frames, changed
+   registers, program counter and code, states saved and loaded in the middle of a frame, windows opened and closed, trace logger,
+   disassembly, search, and a script. Then steps, breakpoints, addresses and states with the program that uses virtual memory.
+   Another check runs the engine without this debugger, and compares the addresses that the
+   debugger shows beside the instructions with the accesses and jumps that follow: all 84 types of instructions that use an address.
+5. `mise run test:ui-addresses`: the addresses that the application shows and the user types (all consoles).
+6. On Windows, before a new version: the programs run with DirectX 11 (on Microsoft's software driver, there is no graphics card
    there), and a script opens the application's windows on one of GitHub's machines, uses them, and takes pictures, which are then
    looked at.
 
@@ -34,15 +43,15 @@ There are no commercial games in the tests, and no BIOS: the console's own BIOS 
 ### D1. A crash when the application closes: two classes with the same name
 
 - **Reproduction:** any program that uses the engine and ends normally: `Segmentation fault` in `VideoRenderer::~VideoRenderer`.
-- **Cause:** Flycast and MesenCE both have a class called `Emulator`. The linker keeps one `Emulator::~Emulator()` for both, without any
-  message: the end of Flycast's object ran the code for MesenCE's. `CheatManager` had the same problem, and `Renderer`
+- **Cause:** Flycast and MesenSP both have a class called `Emulator`. The linker keeps one `Emulator::~Emulator()` for both, without any
+  message: the end of Flycast's object ran the code for MesenSP's. `CheatManager` had the same problem, and `Renderer`
   (with its table of virtual functions) would have had it on Windows only.
 - **Fix:** the build options rename Flycast's classes (`Emulator=FlycastEmulator`...). There is no name in both sets of object files anymore
   (compared with `nm`).
 
 ### D2. The engine only has one console
 
-- **Problem:** all its state is in global variables. MesenCE creates the new console before it deletes the old one when the
+- **Problem:** all its state is in global variables. MesenSP creates the new console before it deletes the old one when the
   game changes, and the history viewer uses a second console while the first one waits.
 - **Solution:** `DreamcastCore` keeps the state and the memory cards of the consoles that aren't in use, and gives the engine to the
   one that needs it.
@@ -75,7 +84,7 @@ There are no commercial games in the tests, and no BIOS: the console's own BIOS 
 
 - **Problem:** the engine reads the computer's clock when the console is turned on, and each time that a game reads the clock of a memory
   card. A movie would play differently on another day.
-- **Fix:** MesenCE gives the time of the start (it is in the movies), and the time that has passed is counted with the console's clocks.
+- **Fix:** MesenSP gives the time of the start (it is in the movies), and the time that has passed is counted with the console's clocks.
 
 ### D7. Frozen bytes
 
@@ -97,8 +106,71 @@ There are no commercial games in the tests, and no BIOS: the console's own BIOS 
   Nobody calls them by name, so that Microsoft's linker leaves them out of the application when they come from a library.
 - **Fix:** `InteropDLL.vcxproj` links the complete library (`/WHOLEARCHIVE:Flycast.lib`).
 
+### D10. The debugger: which instructions it sees
+
+- **Problem:** the recompiler translates the SH-4's program. The debugger needs to stop before each instruction, but the engine's
+  interpreter, which can do this, is about 100 times slower with the debugger's work.
+- **Solution:** the recompiler calls a function when it has no translation for an address. `DreamcastDebug::RunBlock` takes its place. The
+  instructions that a window needs are never translated: calls, returns and exceptions (call stack, steps over and out of
+  functions), breakpoints, and instructions that access memory when there is a breakpoint for memory and the address is in a watched
+  page. They run in the interpreter, one by one. The recompiler still runs all the others. Everything is interpreted only for
+  single steps, the trace logger, scripts, and steps of lines and frames.
+- **Calls and returns:** a game can have 100,000 of them in a frame. The debugger only gets their addresses (`ProcessJump`), which takes
+  0.1 µs instead of 0.3 µs for an instruction. `Profiler` (all consoles) also searched the functions of the complete call stack in a table
+  for each call: it now keeps pointers to them (416,000 random operations give the same results as before).
+- **Result:** the test programs take 1.0 to 1.1 times as long with the debugger's windows, and about 150 times with the trace logger.
+  `debug.elf`, which does almost nothing but call functions (420,000 calls and returns in a frame), takes 14 times as long.
+- **Evidence:** the 6 programs give the same memory and pictures in the 4 ways. The only exception is a counter of the sound
+  processor that never stops, because the interpreter and the recompiler don't check the time at the same moments.
+
+### D11. What the tests of the debugger found
+
+- An exception right after `RTE` left the frame of the first one in the call stack: the debugger was told about the return after the
+  new exception. **Fixed** (test "exceptions and interrupts").
+- After loading a state that was saved while the debugger was stopped, the first step did nothing: the debugger saw the same
+  instruction twice. The state now says that the debugger already knows it. **Fixed** ("states loaded in the middle of an instruction").
+- The same instructions took 1 clock more after loading a state: the engine's interpreter runs two instructions at once when it can, and
+  the last one before the state isn't a part of it. The interpreter now forgets it when a state is saved, too. **Fixed** (same test).
+- The engine's own BIOS was shown as 1 MB of code: the disassembly followed bytes that aren't instructions. It now stops there. **Fixed**.
+- An address in a register (`$8C230000`) couldn't be used in a condition, a watch or a script: `[r4]` was always 0, because the debugger's
+  own addresses don't have the 3 upper bits, which only select how the memory is used. **Fixed**, for the Saturn too (`$26000000`).
+
+### D12. The disassembler
+
+- The text of all the 65,536 instructions is the one of `objdump` (binutils, `-m sh4`). The instructions with floating point numbers have
+  another meaning with two bits of FPSCR: their text was assembled again with `as` for the 4 combinations (15,160 instructions), and
+  the result was the same instruction each time.
+- The names of the registers are the ones of the engine's lists (compared by a script: 296 registers of the system, the graphics chip, the
+  disc drive and the SH-4).
+
+### D13. Virtual memory: the games made with Windows CE
+
+These games don't use the real addresses: a table (the TLB of the SH-4) says where each page of 4 KB is. When a page isn't in the table,
+the processor calls the game, which adds the page, and then the instruction runs again. The other programs of the tests don't do this.
+
+- **New program** (`mmu.elf`): code and data in pages that aren't in the same order in the work RAM, for 2 processes, with its own function
+  for the missing pages, and with tables like those of Windows CE, which the engine reads by itself. It calculates its results a second
+  time with the real addresses: no differences.
+- **The game stopped in the debugger** (steps, trace logger, scripts): when the page of the *next instruction* was missing, the game went on
+  2 bytes too early after it had added the page. The debugger read the instruction before the engine did, and the engine's exception
+  uses the program counter of a processor that has already read it. In the test program: an illegal instruction in the first frame.
+  **Fixed**: the engine is now the first to find out that the page is missing.
+- **Accesses to a wrong address:** before a page is added, the debugger can't know where a write goes. It showed the virtual address as a real
+  one, which could stop the game at a breakpoint of another memory. **Fixed**: it only sees the access when the instruction runs again.
+- **Save states:** the engine keeps more pages than the 64 of the real table, and its states only have those 64. After loading a state, the
+  game had to add pages again (another number of clocks than the first time), and in a new console the virtual memory stayed off for the
+  programs that aren't recognized as Windows CE. **Fixed**: this project's states also have these pages (`WriteState` in
+  `DreamcastCore.cpp`). States of the previous version still work.
+- The debugger shows the real addresses everywhere (disassembly, breakpoints, memory), and the registers have the virtual ones. In
+  conditions and in the watch window, `[r8]` and `[$00120000]` use the table, too. When an instruction reads a constant of the program
+  from the next page, the disassembly shows a wrong address for it.
+- No game made with Windows CE was tried.
+
 ## Judgment calls
 
+- **Addresses:** the same memory has several addresses. The debugger shows the ones that most games use (`$8C000000` for the work RAM,
+  `$A05F8000` and others as `$805F8000`), and accepts all of them.
+- **No step back:** the debugger would need a state every few frames, and a Dreamcast state has 27 MB.
 - **Keyboard:** the same keys move the stick and the D-pad. Most games use one of them, or both for the same thing. Each one can have its
   own keys in the settings.
 - **Cable:** composite by default, like in Flycast: some games don't start with a VGA cable.
@@ -109,7 +181,7 @@ There are no commercial games in the tests, and no BIOS: the console's own BIOS 
 
 ## Not done
 
-- The debugger's windows (the memory viewer and the memory search work).
+- The debugger's windows for tiles, sprites, palettes, events and registers, and step back.
 - Light gun: after loading a state, the position can be one pixel away from the one of the first time (the engine always moves it
   a little, and this isn't a part of its states).
 - Keyboard and microphone of the console, modem and network, arcade games (Naomi, Atomiswave).

@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-//The only door between MesenCE and Beetle Saturn's engine (../src). Its headers aren't used here: they are C code that needs
+//The only door between MesenSP and Beetle Saturn's engine (../src). Its headers aren't used here: they are C code that needs
 //other compiler options.
 
 enum class SaturnMemoryId : uint8_t
@@ -237,7 +237,7 @@ public:
 	virtual void ProcessWrite(SaturnCpuId cpu, uint32_t addr, uint32_t& value, uint8_t size, bool isDma) = 0;
 };
 
-//A Saturn. The engine only has one console, but MesenCE needs several objects at the same time (when it changes the game, the
+//A Saturn. The engine only has one console, but MesenSP needs several objects at the same time (when it changes the game, the
 //history viewer...): the state of those that aren't in use is kept in memory.
 class SaturnCore
 {

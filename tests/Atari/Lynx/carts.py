@@ -5,7 +5,7 @@ of the cartridge to $0200, and jumps there. The random cartridges have different
 LNX2), banks, save RAM and EEPROMs. Their program selects random blocks, reads and writes them, and sends
 commands to the EEPROM: $2D00-$2FFF has what it read.
 
-signed() returns a cartridge that the original boot ROM and MesenCE's replacement start."""
+signed() returns a cartridge that the original boot ROM and MesenSP's replacement start."""
 import random
 import struct
 

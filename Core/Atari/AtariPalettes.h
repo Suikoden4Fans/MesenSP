@@ -6,7 +6,7 @@
 // Stella's "standard" palettes (src/common/PaletteHandler), as it displays them by default: with the
 // gamma correction that makes them look like they did on a TV. Copyright (c) 1995-2026 by
 // Bradford W. Mott, Stephen Anthony and the Stella Team, GPL version 2 or any later version; this
-// file, as part of MesenCE, is distributed under version 3.
+// file, as part of MesenSP, is distributed under version 3.
 
 // clang-format off
 static constexpr uint32_t AtariPaletteNtsc[128] = {

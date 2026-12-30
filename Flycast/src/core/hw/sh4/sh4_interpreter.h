@@ -17,6 +17,7 @@ public:
 	void ExecuteDelayslot();
 	void ExecuteDelayslot_RTE();
 	Sh4Context *getContext() { return ctx; }
+	void ResetTiming() { sh4cycles.reset(); }	// MesenSP: the last instruction, which isn't in the states
 
 	static Sh4Interpreter *Instance;
 
@@ -29,7 +30,7 @@ private:
 
 	Sh4Cycles sh4cycles{CPU_RATIO};
 	// SH4 underclock factor when using the interpreter so that it's somewhat usable
-#ifdef STRICT_MODE
+#if defined(STRICT_MODE) || FEAT_SHREC == DYNAREC_JIT	// MesenSP: with the recompiler, only used by the debugger
 	static constexpr int CPU_RATIO = 1;
 #else
 	static constexpr int CPU_RATIO = 8;

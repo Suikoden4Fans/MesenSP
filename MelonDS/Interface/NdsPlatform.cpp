@@ -173,7 +173,7 @@ namespace melonDS::Platform
 		return maxlength;
 	}
 
-	//The save memory is read by MesenCE when it's needed (NdsCore::GetMemory)
+	//The save memory is read by MesenSP when it's needed (NdsCore::GetMemory)
 	void WriteNDSSave(const u8* savedata, u32 savelen, u32 writeoffset, u32 writelen, void* userdata)
 	{
 		((NdsPlatformContext*)userdata)->SaveMemoryWritten = true;

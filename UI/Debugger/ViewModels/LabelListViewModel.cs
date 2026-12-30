@@ -180,7 +180,6 @@ namespace Mesen.Debugger.ViewModels
 
 	public class LabelViewModel : INotifyPropertyChanged
 	{
-		private string _format;
 		private bool _isUnmappedType;
 
 		public CodeLabel Label { get; set; }
@@ -190,7 +189,7 @@ namespace Mesen.Debugger.ViewModels
 		public string LabelText { get; private set; }
 		public string LabelComment { get; private set; }
 		public int RelAddress { get; private set; }
-		public string RelAddressDisplay => RelAddress >= 0 ? ("$" + RelAddress.ToString(_format)) : (_isUnmappedType ? "" : "<unavailable>");
+		public string RelAddressDisplay => RelAddress >= 0 ? ("$" + CpuType.GetAddressText(RelAddress)) : (_isUnmappedType ? "" : "<unavailable>");
 		public object RowBrush => RelAddress >= 0 || _isUnmappedType ? AvaloniaProperty.UnsetValue : Brushes.Gray;
 		public FontStyle RowStyle => RelAddress >= 0 || _isUnmappedType ? FontStyle.Normal : FontStyle.Italic;
 
@@ -214,7 +213,6 @@ namespace Mesen.Debugger.ViewModels
 			LabelComment = label.Comment;
 			CpuType = cpuType;
 			RelAddress = Label.GetRelativeAddress(CpuType).Address;
-			_format = "X" + cpuType.GetAddressSize();
 			_isUnmappedType = Label.MemoryType.IsUnmapped();
 
 			if(Label.MemoryType.IsRelativeMemory()) {

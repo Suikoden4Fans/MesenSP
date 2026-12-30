@@ -361,7 +361,7 @@ void SOUND_Init(bool stv_mapping)
 /* Roll the 68K timestamp back to 0, propagating the offset to
  * next_scsp_time and run_until_time so the running cycle target
  * stays well-defined across SH-2 timestamp resets. */
-/* MesenCE: Interface/SaturnDebug.inc */
+/* MesenSP: Interface/SaturnDebug.inc */
 uint64_t SaturnDebug_m68kCycles;
 struct M68K* SOUND_GetCPU(void);
 struct M68K* SOUND_GetCPU(void)
@@ -372,7 +372,7 @@ struct M68K* SOUND_GetCPU(void)
 static INLINE void ResetTS_68K(void)
 {
  const int32_t ts = SoundCPU.timestamp;
- SaturnDebug_m68kCycles += ts;	/* MesenCE */
+ SaturnDebug_m68kCycles += ts;	/* MesenSP */
  SOUND_next_scsp_time -= ts;
  run_until_time -= (int64_t)ts << 32;
  SoundCPU.timestamp = 0;
@@ -432,7 +432,7 @@ void SOUND_SetClockRatio(uint32_t ratio)
  clock_ratio = ratio;
 }
 
-void SaturnDebug_AfterDma(void);	/* MesenCE: Interface/SaturnDebug.inc */
+void SaturnDebug_AfterDma(void);	/* MesenSP: Interface/SaturnDebug.inc */
 sscpu_timestamp_t SOUND_Update(sscpu_timestamp_t timestamp)
 {
  int32_t cpu_ts;
@@ -467,7 +467,7 @@ sscpu_timestamp_t SOUND_Update(sscpu_timestamp_t timestamp)
    RunSCSP();
  }
 
- SaturnDebug_AfterDma();	/* MesenCE */
+ SaturnDebug_AfterDma();	/* MesenSP */
  return timestamp + 128;	/* FIXME */
 }
 

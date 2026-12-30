@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 spec.loader.exec_module(saturn)
 
 #Values of TEST in main.c
-PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory"]
+PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory", "debug", "mmu"]
 
 FILE_SECTORS = 400 #DATA.BIN
 MUSIC_SECTORS = 225 #3 seconds
@@ -34,21 +34,22 @@ def run(*command, **options):
 	return subprocess.run(command, check=True, **options)
 
 
-def build_sound_program(folder):
-	base = os.path.join(folder, "sound")
-	run("arm-none-eabi-as", "-mcpu=arm7di", "-o", base + ".o", os.path.join(SRC, "sound.s"))
+def build_sound_program(name, folder):
+	base = os.path.join(folder, name)
+	run("arm-none-eabi-as", "-mcpu=arm7di", "-o", base + ".o", os.path.join(SRC, name + ".s"))
 	run("arm-none-eabi-ld", "-Ttext=0", "-o", base + ".elf", base + ".o", stderr=subprocess.DEVNULL)
 	run("arm-none-eabi-objcopy", "-O", "binary", base + ".elf", base + ".bin")
 	with open(base + ".bin", "rb") as f:
 		data = f.read()
-	with open(os.path.join(folder, "sound.inc"), "w") as f:
+	with open(base + ".inc", "w") as f:
 		f.write(",".join(str(byte) for byte in data + bytes(-len(data) % 4)))
 
 
 def build_program(name, folder):
 	path = os.path.join(folder, "program.elf")
 	flags = ["-ml", "-m4-single-only", "-O2", "-ffreestanding", "-nostdlib", "-fno-builtin", "-Wall", "-Wextra", "-Wno-main", "-Wno-unused-function"]
-	run("sh-elf-gcc", *flags, "-DTEST=%d" % PROGRAMS.index(name), "-I", folder, "-T", os.path.join(SRC, "test.ld"), os.path.join(SRC, "start.s"), os.path.join(SRC, "main.c"), "-lgcc", "-o", path)
+	sources = ["start.s", "main.c"] + ([name + ".s"] if name in ("debug", "mmu") else [])
+	run("sh-elf-gcc", *flags, "-DTEST=%d" % PROGRAMS.index(name), "-I", folder, "-T", os.path.join(SRC, "test.ld"), *[os.path.join(SRC, source) for source in sources], "-lgcc", "-o", path)
 	run("sh-elf-strip", path)
 	run("sh-elf-objcopy", "-O", "binary", path, path + ".bin")
 	with open(path, "rb") as f, open(path + ".bin", "rb") as b:
@@ -217,7 +218,8 @@ def main():
 	with tempfile.TemporaryDirectory() as temp:
 		folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(temp, "files")
 		os.makedirs(folder, exist_ok=True)
-		build_sound_program(temp)
+		build_sound_program("sound", temp)
+		build_sound_program("debug_sound", temp)
 		for name in PROGRAMS:
 			elf, binary = build_program(name, temp)
 			if name == "disc":

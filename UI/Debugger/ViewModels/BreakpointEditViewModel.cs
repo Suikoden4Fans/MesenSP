@@ -58,9 +58,8 @@ namespace Mesen.Debugger.ViewModels
 				Breakpoint.MemoryType = (MemoryType)AvailableMemoryTypes[0];
 			}
 
-			UInt32 baseAddress = Breakpoint.MemoryType.GetBaseAddress();
-			StartAddress = baseAddress + Breakpoint.StartAddress;
-			EndAddress = baseAddress + Breakpoint.EndAddress;
+			StartAddress = Breakpoint.MemoryType.GetAddress(Breakpoint.StartAddress);
+			EndAddress = Breakpoint.MemoryType.GetAddress(Breakpoint.EndAddress);
 
 			UInt32 prevStart = StartAddress;
 			AddDisposable(this.ObserveProp(nameof(StartAddress), () => {
@@ -128,8 +127,8 @@ namespace Mesen.Debugger.ViewModels
 			if(Breakpoint.Type == BreakpointTypeFlags.None || !IsConditionValid) {
 				enabled = false;
 			} else {
-				int maxAddress = DebugApi.GetMemorySize(Breakpoint.MemoryType) - 1;
-				if(Breakpoint.StartAddress > maxAddress || Breakpoint.EndAddress > maxAddress || Breakpoint.StartAddress > Breakpoint.EndAddress) {
+				MemoryType memType = Breakpoint.MemoryType;
+				if(!memType.IsValidPosition(Breakpoint.StartAddress) || !memType.IsValidPosition(Breakpoint.EndAddress) || Breakpoint.StartAddress > Breakpoint.EndAddress) {
 					enabled = false;
 				}
 			}

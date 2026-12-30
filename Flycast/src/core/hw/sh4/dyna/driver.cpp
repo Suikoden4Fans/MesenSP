@@ -12,6 +12,7 @@
 #include "ngen.h"
 #include "decoder.h"
 #include "oslib/virtmem.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 #if FEAT_SHREC != DYNAREC_NONE
 
@@ -184,6 +185,7 @@ static DynarecCodeEntryPtr compilePC(u32 blockcheck_failures)
 	verify(rbi->code != nullptr);
 
 	bm_AddBlock(rbi);
+	DreamcastDebug::ProcessNewBlock(rbi->addr, rbi->sh4_code_size);	// MesenSP
 
 	codeBuffer.useTempBuffer(false);
 

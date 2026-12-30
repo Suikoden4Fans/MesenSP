@@ -104,6 +104,15 @@ void rescheduleSPG()
 	sh4_sched_request(vblank_schid, getNextSpgInterrupt());
 }
 
+// MesenSP
+void spg_GetPosition(u32& line, u32& cycle, u32& lineCycles)
+{
+	u32 cycles = clc_pvr_scanline + sh4_sched_since_request(vblank_schid);
+	line = (prv_cur_scanline + cycles / Line_Cycles) % pvr_numscanlines;
+	cycle = cycles % Line_Cycles;
+	lineCycles = Line_Cycles;
+}
+
 static int spg_line_sched(int tag, int cycles, int jitter, void *arg)
 {
 	clc_pvr_scanline += cycles + jitter;

@@ -1465,12 +1465,12 @@ ChannelEx ChannelEx::Chans[64];
 
 #define Chans ChannelEx::Chans
 
-static void resetCdda(); // MesenCE
+static void resetCdda(); // MesenSP
 
 void init()
 {
 	ChannelEx::initAll();
-	resetCdda(); // MesenCE
+	resetCdda(); // MesenSP
 	beep.init();
 	dsp::init();
 }
@@ -1552,7 +1552,7 @@ constexpr int CDDA_SIZE = 2352 / 2;
 static s16 cdda_sector[CDDA_SIZE];
 static u32 cdda_index = CDDA_SIZE;
 
-// MesenCE: each game starts in the same state
+// MesenSP: each game starts in the same state
 static void resetCdda()
 {
 	cdda_index = CDDA_SIZE;

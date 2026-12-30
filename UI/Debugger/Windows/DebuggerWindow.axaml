@@ -91,6 +91,9 @@
 		<DataTemplate DataType="{x:Type sv:Sh2StatusViewModel}">
 			<sv:Sh2StatusView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type sv:Sh4StatusViewModel}">
+			<sv:Sh4StatusView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type sv:AtariStatusViewModel}">
 			<sv:AtariStatusView />
 		</DataTemplate>

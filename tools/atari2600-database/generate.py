@@ -2,7 +2,7 @@
 """Generates Core/Atari/Carts/Atari2600GameDatabase.inc from Stella's game properties.
 
 Stella (https://github.com/stella-emu/stella) recognizes most cartridges from their contents; its
-properties list the exceptions. Only the facts MesenCE needs are kept: controllers, swapped ports,
+properties list the exceptions. Only the facts MesenSP needs are kept: controllers, swapped ports,
 TV standard, cartridge type, and whether the game flickers on purpose (phosphor).
 
 Usage: generate.py <stella>/src/emucore/DefProps.hxx > Core/Atari/Carts/Atari2600GameDatabase.inc

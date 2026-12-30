@@ -320,7 +320,7 @@ namespace Mesen.Debugger.Controls
 				DrawLineSymbol(context, y, lineStyle);
 
 				//Draw address in margin
-				string addressText = line.HasAddress ? line.Address.ToString(addrFormat) : "";
+				string addressText = line.HasAddress ? line.CpuType.GetDisplayAddress(line.Address).ToString(addrFormat) : "";
 				text = FormatText(line.GetAddressText(addressDisplayType, addrFormat), ColorHelper.GetBrush(Colors.Gray));
 
 				Point marginAddressPos = new Point(addressMargin - text.Width - 4, y);

@@ -13,7 +13,7 @@ Snapshot: 2026-12-25, x86-64 Linux.
 | # | Area | Result | Status |
 |---|---|---|---|
 | A1 | 6502 (`Core/Shared/Processors/M6502`) | 2,560,000 of 2,560,000 SingleStepTests `6502` tests: registers, RAM and the bus access of every cycle, decimal mode and unofficial instructions included | **Clean** |
-| A2 | TIA + RIOT | 1,300 random cartridges run 60 frames in MesenCE and in Stella: every pixel, the 128 bytes of RAM and every sound sample are compared | **Clean** (exceptions explained below) |
+| A2 | TIA + RIOT | 1,300 random cartridges run 60 frames in MesenSP and in Stella: every pixel, the 128 bytes of RAM and every sound sample are compared | **Clean** (exceptions explained below) |
 | A3 | Bank switching | 47 variants (size, RAM) of 33 cartridge types, plus DPC, FE and the Supercharger, against Stella with random reads, writes and bank changes | **Clean** (differences listed below) |
 | A4 | Detection | Cartridge type and controllers: same result as Stella on 2,052 files | **Clean** |
 | A5 | Save states | 222 cartridges continue identically after a save and a load in a new console | **Clean** |
@@ -28,7 +28,7 @@ Snapshot: 2026-12-25, x86-64 Linux.
 | `mise run test:atari2600` | Generates 221 cartridges (`tests/Atari/2600/gen.py`, no game data), compares the checksums of 60 frames of picture, RAM and sound with `tests/Atari/2600/expected.txt`, runs the input checks, and the save-state round trip |
 | `mise run test:savestate -- <roms>` | The round trip accepts `.a26` files |
 
-`expected.txt` was recorded from MesenCE when it matched Stella on these cartridges, so the task
+`expected.txt` was recorded from MesenSP when it matched Stella on these cartridges, so the task
 needs no other emulator.
 
 ### Reference
@@ -59,9 +59,9 @@ pixel, byte and sample. The others differ for these reasons:
 | Cartridges | Difference | Reason |
 |---|---|---|
 | 86 PAL | Sound only | Stella drops blocks of 262 samples when frames are longer than a TV frame, because its audio queue is full. All the other samples are the same ones |
-| 5 PAL | Picture | One frame of three is 2 lines long. Stella shows the previous picture again, MesenCE shows a black one |
+| 5 PAL | Picture | One frame of three is 2 lines long. Stella shows the previous picture again, MesenSP shows a black one |
 | 1 PAL (one of the 86) | 2 pixels | Stella repeats the picture of the previous line when no register has changed. Right after `RSYNC` this is wrong: an object that goes past the right edge continues at the left of the next line |
-| 2 NTSC | RAM | Only when the joystick or a switch is held from the start: Stella applies it during the first frame, MesenCE before it |
+| 2 NTSC | RAM | Only when the joystick or a switch is held from the start: Stella applies it during the first frame, MesenSP before it |
 | 1 NTSC | Not run | Random bytes make it look like the unsupported type GL |
 
 ### A3. Cartridges
@@ -74,7 +74,7 @@ Cartridges whose random bytes look like another type (they are detected as this 
 or that read memory that nobody has written show the power-on values, which are random in Stella. The
 others are identical, except for these differences, on purpose:
 
-| Type | Stella 8.0_pre | MesenCE | Why |
+| Type | Stella 8.0_pre | MesenSP | Why |
 |---|---|---|---|
 | DPC | The chip's sound clock is 20 kHz / 1193191.67 Hz of the CPU's clock | 20 kHz / 1193181.67 Hz | The 2600's clock is 3579545 / 3 Hz. With Stella's number, the DPC cartridges are identical |
 | DPC | The random number advances when the chip or a bank address is accessed | On every access to the cartridge | What the chip does, says the comment in Stella, which skips it to save time |
@@ -95,8 +95,8 @@ In this order: the list of games (`Atari2600GameDatabase.inc`, generated from St
 `PAL-M`..., with the rules of Stella), the text "PAL60" in the ROM, and last the number of lines of the
 first 60 frames, with the console run in advance.
 
-Found by the project's cartridges: MesenCE only knew the names in parentheses, so `kernel_pal_100.a26`
-was PAL in Stella and depended on the number of lines in MesenCE. **Fixed**; `format_*.a26` checks the
+Found by the project's cartridges: MesenSP only knew the names in parentheses, so `kernel_pal_100.a26`
+was PAL in Stella and depended on the number of lines in MesenSP. **Fixed**; `format_*.a26` checks the
 names.
 
 ### A6. Controllers
@@ -115,7 +115,7 @@ the driving controllers in both directions, the 24 keys of the keypads, no contr
 - Commercial games (A7).
 - The Supercharger with a tape recording (`.wav`): not supported. The files made of 8448-byte blocks are.
 - Light gun, Trak-Ball, AtariVox, SaveKey, Kid Vid, CompuMate, MindLink and the other rare controllers: not supported.
-- The random values of a real console at power-on: MesenCE has the same RAM options as its other consoles.
+- The random values of a real console at power-on: MesenSP has the same RAM options as its other consoles.
 
 ## Atari 7800
 
@@ -135,7 +135,7 @@ the driving controllers in both directions, the 24 keys of the keypads, no contr
 
 `mise run test:atari7800` generates 172 cartridges (`tests/Atari/7800/gen.py`, no game data), compares the
 checksums of 60 frames of picture, RAM and sound with `expected.txt`, and runs the input checks and the
-save-state round trip. `expected.txt` was recorded from MesenCE when the pictures matched the circuit, so
+save-state round trip. `expected.txt` was recorded from MesenSP when the pictures matched the circuit, so
 the task needs no simulator.
 
 ### Reference
@@ -143,7 +143,7 @@ the task needs no simulator.
 The MiSTer core [Atari7800_MiSTer](https://github.com/MiSTer-devel/Atari7800_MiSTer) (k7800, by Jamie
 Blanks, MIT) describes the console's chips at the level of the registers. MARIA, the bus and the CPU's
 stops, POKEY (`rtl/Pokey`) and the cartridges (`rtl/cart.sv`) were translated to C++ with Verilator, and
-run in lockstep with MesenCE. `AtariMaria`, `AtariPokey` and `Atari7800Cart` follow the same core (each file
+run in lockstep with MesenSP. `AtariMaria`, `AtariPokey` and `Atari7800Cart` follow the same core (each file
 names its source) and were corrected until they matched, so B1-B3 show that both agree. They are not
 an independent check of the hardware: an error in the k7800 core would be in both.
 
@@ -186,7 +186,7 @@ Manual, appendix E). The serial port is not emulated: nothing is connected to it
 
 Not identical, and left as they are:
 
-| Combination | Circuit | MesenCE | Why |
+| Combination | Circuit | MesenSP | Why |
 |---|---|---|---|
 | SuperGame of 64 KB with "bank 6 at $4000" | Reads past the end of the ROM | The bank number wraps around | There is no bank 6 |
 | Bank sets of 2 x 32 KB (4 variants) | `$4000-$7FFF` shows the first bank | Nothing answers | Not documented; 32 KB cartridges have nothing there |
@@ -232,7 +232,7 @@ gun at 9 positions of the screen, cheat codes and frozen memory.
 | `mise run test:m65c02-cpu` | `tools/m6502-singlestep --cpu 65c02` on [SingleStepTests/65x02](https://github.com/SingleStepTests/65x02) `rockwell65c02` (downloads about 1.1 GB into `bin/`) |
 | `mise run test:lynx` | Generates 190 programs, 51 cartridges and 3 button tests (`tests/Atari/Lynx/gen.py`, no game data), compares the checksums of 20 frames of picture, RAM and sound with `expected.txt`, runs `lynx-check inputs`, and the save-state round trip |
 
-`expected.txt` was recorded from MesenCE when it matched the reference on these programs, so the task needs no
+`expected.txt` was recorded from MesenSP when it matched the reference on these programs, so the task needs no
 other emulator.
 
 ### Reference
@@ -262,7 +262,7 @@ these opcodes come from another version, and are skipped.
 - **Extra bits wrote the value again: fixed.** After the last bit of a write, more clocks went on filling the
   data register, and the next one wrote it. The command now ends with its last bit.
 
-The time that a write takes isn't compared: Gearlynx has none, MesenCE uses 3 ms (judgment call: it depends on the chip).
+The time that a write takes isn't compared: Gearlynx has none, MesenSP uses 3 ms (judgment call: it depends on the chip).
 
 ### L4. Speed of the memory
 
@@ -281,7 +281,7 @@ the recordings `batman`, `crystal_mines`, `kracy_ace` and `lemmings`:
 | Reading a register of Suzy takes 9 clocks, writing one 5, reading the cartridge 15 | Constant intervals in the 4 games |
 | The display reads 8 bytes in 28 clocks, the refresh takes 4 | The groups of 16 and 1 accesses between those of the CPU |
 
-MesenCE follows these rules. Gearlynx (commit `ccff0c3`) differs, so the copy used as reference was changed: internal cycles were
+MesenSP follows these rules. Gearlynx (commit `ccff0c3`) differs, so the copy used as reference was changed: internal cycles were
 always 5 clocks and kept the page open, indexed reads that cross a page had no extra cycle, `JSR` took 27 clocks,
 reading Suzy 8, page mode was off until the first write to `MAPCTL`, a second access to a register in one
 instruction waited twice, and the interrupts were only checked at the start of the instructions. These recordings
@@ -297,7 +297,7 @@ EEPROMs of 29 cartridges after the console was turned off and on.
 ### Not checked
 
 - Commercial games (L8).
-- The original boot ROM: it is optional, MesenCE has a replacement that decrypts the start of the cartridges. `signed.lnx`
+- The original boot ROM: it is optional, MesenSP has a replacement that decrypts the start of the cartridges. `signed.lnx`
   checks it with the signed loader of [cc65](https://cc65.github.io).
 - ComLynx: nothing is connected to the serial port. Its registers and timing are emulated, and the console receives
   what it sends, as on the real one.

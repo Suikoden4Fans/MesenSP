@@ -208,6 +208,15 @@ enum EvalValues : int64_t
 	RegMACH,
 	RegMACL,
 
+	RegSSR,
+	RegSPC,
+	RegSGR,
+	RegDBR,
+	RegFPUL,
+	RegFPSCR,
+	FR0,
+	FR15 = FR0 + 15,
+
 	FirstLabelIndex,
 };
 
@@ -306,6 +315,13 @@ private:
 
 	unordered_map<string, int64_t>& GetSaturnTokens();
 	int64_t GetSaturnTokenValue(int64_t token, EvalResultType& resultType);
+
+	unordered_map<string, int64_t>& GetDreamcastTokens();
+	int64_t GetDreamcastTokenValue(int64_t token, EvalResultType& resultType);
+	uint32_t GetDreamcastRealAddress(uint32_t address);
+
+	//Address in a register of the processor -> address in _cpuMemory
+	uint32_t GetRealAddress(int64_t address) { return _cpuType == CpuType::DreamcastSh4 ? GetDreamcastRealAddress((uint32_t)address) : (uint32_t)address; }
 
 	unordered_map<string, int64_t>& GetMdM68kTokens();
 	int64_t GetMdM68kTokenValue(int64_t token, EvalResultType& resultType);

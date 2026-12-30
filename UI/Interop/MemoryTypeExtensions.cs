@@ -683,17 +683,41 @@ namespace Mesen.Interop
 			};
 		}
 
+		//Dreamcast: the registers that are inside the main processor only have one address. The memory viewer doesn't show them, but
+		//breakpoints can use them.
+		private static bool IsProcessorRegister(MemoryType memType, UInt32 address)
+		{
+			return memType == MemoryType.DreamcastSh4Memory && address >= 0xE0000000;
+		}
+
 		/// <summary>Returns the address shown to the user for this position in the memory (see GetBaseAddress)</summary>
+		public static UInt32 GetAddress(this MemoryType memType, UInt32 position)
+		{
+			return IsProcessorRegister(memType, position) ? position : memType.GetBaseAddress() + position;
+		}
+
 		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
 		{
-			UInt32 baseAddress = memType.GetBaseAddress();
-			bool isFullAddress = baseAddress > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory;
-			return (baseAddress + (UInt32)position).ToString(isFullAddress ? "X8" : format);
+			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory;
+			return memType.GetAddress((UInt32)position).ToString(isFullAddress ? "X8" : format);
+		}
+
+		/// <summary>True when a breakpoint can use this position (see GetPosition)</summary>
+		public static bool IsValidPosition(this MemoryType memType, UInt32 position)
+		{
+			return position < DebugApi.GetMemorySize(memType) || IsProcessorRegister(memType, position);
 		}
 
 		/// <summary>Returns the position in the memory of an address typed by the user, which can also be the position (see GetBaseAddress)</summary>
 		public static UInt32 GetPosition(this MemoryType memType, UInt32 address)
 		{
+			if(IsProcessorRegister(memType, address)) {
+				return address;
+			} else if(memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory && address < 0x40000000) {
+				//Saturn: $26000000 is the same memory as $06000000, without the cache
+				return address & 0x07FFFFFF;
+			}
+
 			UInt32 baseAddress = memType.GetBaseAddress();
 			if(baseAddress >= 0x80000000) {
 				//Dreamcast: the 3 upper bits only select how the memory is used (with the cache, etc.)
@@ -714,7 +738,7 @@ namespace Mesen.Interop
 			if(newPosition >= size && position < size) {
 				newPosition = position;
 			}
-			return memType.GetBaseAddress() + newPosition;
+			return memType.GetAddress(newPosition);
 		}
 
 		/// <summary>Number of digits of the addresses that the user types, or 0 to only show the necessary ones</summary>

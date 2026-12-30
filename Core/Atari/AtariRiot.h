@@ -9,7 +9,7 @@ class AtariControlManager;
 //
 // The timer's behavior around the moment it expires, and the PA7 edge detection, follow Stella
 // (src/emucore/M6532). Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony and the Stella
-// Team, GPL version 2 or any later version; this file, as part of MesenCE, under version 3.
+// Team, GPL version 2 or any later version; this file, as part of MesenSP, under version 3.
 class AtariRiot final : public ISerializable
 {
 public:

@@ -34,10 +34,9 @@ namespace Mesen.Debugger.Utilities
 					}
 				}
 			} else if(seg.Type == CodeSegmentType.Address) {
-				string addressText = seg.Text.Trim(' ', '[', ']', '$');
-				int.TryParse(addressText, System.Globalization.NumberStyles.HexNumber, null, out address);
+				MemoryType memType = seg.Data.EffectiveAddress >= 0 ? seg.Data.EffectiveAddressType : cpuType.ToMemoryType();
+				address = ParseAddress(seg.Text, memType);
 				if(address >= 0) {
-					MemoryType memType = seg.Data.EffectiveAddress >= 0 ? seg.Data.EffectiveAddressType : cpuType.ToMemoryType();
 					if(memType.IsRelativeMemory()) {
 						AddressInfo relAddress = new AddressInfo() { Address = address, Type = memType };
 						AddressInfo absAddress = DebugApi.GetAbsoluteAddress(relAddress);
@@ -93,8 +92,8 @@ namespace Mesen.Debugger.Utilities
 					}
 				}
 			} else if(seg.Type == CodeSegmentType.MarginAddress) {
-				string addressText = seg.Text.Trim(' ', '[', ']', '$');
-				if(int.TryParse(addressText, System.Globalization.NumberStyles.HexNumber, null, out address) && address >= 0) {
+				address = ParseAddress(seg.Text, cpuType.ToMemoryType());
+				if(address >= 0) {
 					AddressInfo relAddress = new AddressInfo() { Address = address, Type = cpuType.ToMemoryType() };
 					AddressInfo absAddress = DebugApi.GetAbsoluteAddress(relAddress);
 					return new LocationInfo {
@@ -105,6 +104,15 @@ namespace Mesen.Debugger.Utilities
 			}
 
 			return null;
+		}
+
+		//Returns the address that the debugger uses for the one in the text, or -1
+		private static int ParseAddress(string text, MemoryType memType)
+		{
+			if(UInt32.TryParse(text.Trim(' ', '[', ']', '$'), System.Globalization.NumberStyles.HexNumber, null, out UInt32 address)) {
+				return (int)memType.GetPosition(address);
+			}
+			return -1;
 		}
 
 		private static int GetAddressOffset(CodeSegmentInfo seg)
@@ -310,7 +318,7 @@ namespace Mesen.Debugger.Utilities
 			items.AddEntry("Type", ResourceHelper.GetEnumText(operation.Type), true);
 			items.AddEntry("Cycle", seg.Progress.Current.ToString(), true);
 			if(operation.Type != MemoryOperationType.Idle) {
-				items.AddEntry("Address", "$" + operation.Address.ToString("X" + cpuType.GetAddressSize()), true);
+				items.AddEntry("Address", "$" + cpuType.GetAddressText(operation.Address), true);
 				items.AddEntry("Value", "$" + operation.Value.ToString("X2"), true);
 			}
 

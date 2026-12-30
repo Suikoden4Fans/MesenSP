@@ -17,8 +17,7 @@ SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these con
 | **Sega 32X** | `.32x` | not needed |
 | **Sega CD / Mega-CD** | `.cue` (not zipped) | needed |
 
-Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them (the Dreamcast's debugger is in
-progress).
+Save states, rewind, movies, the memory viewer, memory search and the debugger work with all of them.
 
 **[Download for Windows](https://github.com/Suikoden4Fans/MesenSP/releases/latest)** (Windows 10 or 11, 64-bit) ·
 [What is new](RELEASE_NOTES.md) · [All the changes](CHANGELOG.md)
@@ -109,9 +108,12 @@ games work without the BIOS of the console. If a game doesn't start, select the 
   players.
 - **Saves:** one memory card (VMU) for each controller. For a game with several discs: Game → Change Disc.
 - **Picture:** up to 3840x2880 pixels, widescreen, and accurate transparency: Settings → Dreamcast → Video.
-- **Tools:** cheats (decoded CodeBreaker codes), save states, rewind, movies, the memory viewer (with freeze and unfreeze) and memory
-  search. The addresses are the ones of the console (`$8C000000` for the work RAM).
-- **Not yet:** the debugger, the console's keyboard and microphone, network, and arcade games (Naomi, Atomiswave).
+- **Tools:** cheats (decoded CodeBreaker codes), save states, rewind, movies, Lua, and the debugger for both processors (the SH-4 with its
+  floating point registers, and the ARM7 of the sound): breakpoints, steps, disassembly with the names of the registers, call stack,
+  trace logger, profiler, watch, memory viewer (with freeze and unfreeze) and memory search. The addresses are the ones of the
+  console (`$8C000000` for the work RAM). Games stay fast while the debugger is open (not with the trace logger).
+- **Not yet:** steps backwards and the windows for tiles, sprites, colors, events and registers in the debugger, the console's keyboard and
+  microphone, network, and arcade games (Naomi, Atomiswave).
 
 Every test, with its sources: [dreamcast-verification-findings.md](docs/research/dreamcast-verification-findings.md).
 

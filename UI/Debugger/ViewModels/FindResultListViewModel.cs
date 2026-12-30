@@ -33,7 +33,6 @@ public partial class FindResultListViewModel : DisposableViewModel
 	public DebuggerWindowViewModel Debugger { get; }
 
 	private CodeLineData[] _results = Array.Empty<CodeLineData>();
-	private string _format;
 
 	[Obsolete("For designer only")]
 	public FindResultListViewModel() : this(new()) { }
@@ -42,7 +41,6 @@ public partial class FindResultListViewModel : DisposableViewModel
 	{
 		Debugger = debugger;
 
-		_format = "X" + debugger.CpuType.GetAddressSize();
 		SortState.SetColumnSort("Address", ListSortDirection.Ascending, true);
 	}
 
@@ -96,7 +94,7 @@ public partial class FindResultListViewModel : DisposableViewModel
 				IsEnabled = () => Selection.SelectedItems.Count == 1 && Selection.SelectedItem is FindResultViewModel vm && vm.Location.RelAddress?.Address >= 0,
 				OnClick = () => {
 					if(Selection.SelectedItem is FindResultViewModel vm && vm.Location.RelAddress?.Address > 0) {
-						WatchManager.GetWatchManager(Debugger.CpuType).AddWatch("[$" + vm.Location.RelAddress?.Address.ToString(_format) + "]");
+						WatchManager.GetWatchManager(Debugger.CpuType).AddWatch("[$" + Debugger.CpuType.GetAddressText(vm.Location.RelAddress.Value.Address) + "]");
 					}
 				}
 			},
@@ -156,7 +154,7 @@ public class FindResultViewModel
 		};
 
 		string format = "X" + line.CpuType.GetAddressSize();
-		Address = "$" + line.Address.ToString(format);
+		Address = "$" + line.CpuType.GetAddressText(line.Address);
 		Text = line.Text;
 		if(line.EffectiveAddress >= 0) {
 			Text += " " + line.GetEffectiveAddressString(format, out _);

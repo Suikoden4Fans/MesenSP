@@ -21,13 +21,13 @@ their files.
 
 ## One console
 
-Everything is global in this engine: there is only one console. MesenCE sometimes needs two (when the game changes, for the history
+Everything is global in this engine: there is only one console. MesenSP sometimes needs two (when the game changes, for the history
 viewer...). `SaturnCore` hides this: the state of the consoles that aren't in use is kept in memory, and the engine changes from one
 to the other when it is needed.
 
 ## Changes to `src/`
 
-Prefer changes in `Interface/`. When a change in `src/` is needed, mark it with "MesenCE", then write the patch again with
+Prefer changes in `Interface/`. When a change in `src/` is needed, mark it with "MesenSP", then write the patch again with
 `python3 -I BeetleSaturn/vendor.py diff <folder of Beetle Saturn>`. `python3 -I BeetleSaturn/vendor.py check` (part of
 `mise run test:saturn`) checks that `src/` is Beetle Saturn's files plus this patch. Problems of this project aren't problems of
 Beetle Saturn or Mednafen: don't report them there.

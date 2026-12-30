@@ -345,12 +345,12 @@ void ScriptingContext::InternalCallMemoryCallback(AddressInfo relAddr, T& value,
 			continue;
 		}
 
-		int32_t address;
+		uint32_t address;
 		if(DebugUtilities::IsRelativeMemory(callback.MemType)) {
 			if(!IsAddressMatch(callback, relAddr)) {
 				continue;
 			}
-			address = relAddr.Address;
+			address = DebugUtilities::GetDisplayAddress(cpuType, relAddr.Address);
 		} else {
 			AddressInfo absAddr = _debugger->GetAbsoluteAddress(relAddr);
 			if(!IsAddressMatch(callback, absAddr)) {

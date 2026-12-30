@@ -51,8 +51,8 @@ uint32_t DisassemblySearch::SearchDisassembly(CpuType cpuType, const char* searc
 
 	int32_t prevAddress = -1;
 
-	//The memory maps of the DS and the Saturn are large, mostly empty, and contain many copies of the RAM: only search in the first ones
-	bool isLargeMap = cpuType >= CpuType::NdsArm9 && cpuType <= CpuType::SaturnM68k;
+	//The memory maps of the DS, the Saturn and the Dreamcast are large, mostly empty, and contain many copies of the RAM: only search in the first ones
+	bool isLargeMap = cpuType >= CpuType::NdsArm9 && cpuType <= CpuType::DreamcastArm7;
 	IConsole* console = _disassembler->_console;
 	auto isCopy = [&](AddressInfo absAddress, int32_t cpuAddress) {
 		return isLargeMap && absAddress.Address >= 0 && console->GetRelativeAddress(absAddress, cpuType).Address != cpuAddress;

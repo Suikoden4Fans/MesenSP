@@ -6,7 +6,7 @@
 // Recognizes the bank switching type of a cartridge from its size and its contents.
 //
 // Ported from Stella (src/emucore/CartDetector). Copyright (c) 1995-2026 by Bradford W. Mott, Stephen
-// Anthony and the Stella Team, GPL version 2 or any later version; this file, as part of MesenCE, is
+// Anthony and the Stella Team, GPL version 2 or any later version; this file, as part of MesenSP, is
 // distributed under version 3.
 
 typedef Atari2600CartType T;

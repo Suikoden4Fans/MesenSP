@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="Interface\ChdReader.cpp" />
     <ClCompile Include="Interface\DreamcastCore.cpp" />
+    <ClCompile Include="Interface\DreamcastDebug.cpp" />
     <ClCompile Include="Interface\DreamcastHost.cpp" />
     <ClCompile Include="Interface\DreamcastStubs.cpp" />
     <ClCompile Include="Interface\DreamcastVideo.cpp" />
@@ -139,6 +140,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Interface\BiosFont.inc" />
+    <ClInclude Include="Interface\compat\debug\gdb_server.h" />
     <ClInclude Include="Interface\compat\libchdr\chd.h" />
     <ClInclude Include="Interface\compat\libretro.h" />
     <ClInclude Include="Interface\compat\option_lr.h" />
@@ -147,6 +149,7 @@
     <ClInclude Include="Interface\compat\xbrz\xbrz.h" />
     <ClInclude Include="Interface\compat\zlib.h" />
     <ClInclude Include="Interface\DreamcastCore.h" />
+    <ClInclude Include="Interface\DreamcastDebug.h" />
     <ClInclude Include="Interface\DreamcastHost.h" />
     <ClInclude Include="Interface\DreamcastVideo.h" />
     <ClInclude Include="src\core\achievements\achievements.h" />

@@ -18,6 +18,7 @@
 #include "hw/sh4/modules/mmu.h"
 #include "decoder_opcodes.h"
 #include "cfg/option.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 #define BLOCK_MAX_SH_OPS_SOFT 500
 #define BLOCK_MAX_SH_OPS_HARD 511
@@ -565,6 +566,8 @@ static Sh4RegType div_som_reg3;
 static u32 MatchDiv32(u32 pc , Sh4RegType &reg1,Sh4RegType &reg2 , Sh4RegType &reg3)
 {
 
+	if (DreamcastDebug::HasMainHooks)	// MesenSP: the debugger needs each instruction
+		return 0;
 	u32 v_pc=pc;
 	u32 match=1;
 	for (int i=0;i<32;i++)
@@ -752,7 +755,7 @@ static bool dec_generic(u32 op)
 			bool update_after=false;
 			if ((s32)e<0)
 			{
-				if (rs1._reg!=rs2._reg && !mmu_enabled()) //reg shouldn't be updated if its written
+				if (rs1._reg!=rs2._reg && !mmu_enabled() && !DreamcastDebug::WatchesMemory) //reg shouldn't be updated if its written (MesenSP: debugger)
 				{
 					Emit(shop_sub,rs1,rs1,mk_imm(-e));
 				}
@@ -971,7 +974,8 @@ bool dec_DecodeBlock(RuntimeBlockInfo* rbi,u32 max_cycles)
 			//there is no break here by design
 		case NDO_NextOp:
 			{
-				if ((blk->oplist.size() >= BLOCK_MAX_SH_OPS_SOFT || blk->guest_cycles >= max_cycles || state.cpu.rpc >= max_pc)
+				if ((blk->oplist.size() >= BLOCK_MAX_SH_OPS_SOFT || blk->guest_cycles >= max_cycles || state.cpu.rpc >= max_pc
+						|| DreamcastDebug::EndsBlock(blk->addr, state.cpu.rpc - blk->vaddr))	// MesenSP
 						&& !state.cpu.is_delayslot)
 				{
 					dec_End(state.cpu.rpc,BET_StaticJump,false);

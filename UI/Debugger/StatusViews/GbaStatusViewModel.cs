@@ -48,10 +48,15 @@ namespace Mesen.Debugger.StatusViews
 
 		private CpuType _cpuType;
 
+		//The sound processor of the Dreamcast doesn't have the Thumb instructions, and games turn it on and off
+		public bool HasThumb => _cpuType != CpuType.DreamcastArm7;
+		public bool CanStop => _cpuType == CpuType.DreamcastArm7;
+		[ObservableProperty] public partial bool Stopped { get; set; }
+
 		[Obsolete("For designer only")]
 		public GbaStatusViewModel() : this(CpuType.Gba) { }
 
-		//Also used for the processors of the Nintendo DS
+		//Also used for the processors of the Nintendo DS, and the sound processor of the Dreamcast
 		public GbaStatusViewModel(CpuType cpuType)
 		{
 			_cpuType = cpuType;
@@ -83,9 +88,34 @@ namespace Mesen.Debugger.StatusViews
 			);
 		}
 
+		//The state of the Dreamcast's processor as a GBA state
+		private static GbaCpuState GetDreamcastState(DreamcastArm7State state)
+		{
+			return new GbaCpuState() {
+				CycleCount = state.CycleCount,
+				R = state.R,
+				CPSR = new GbaCpuFlags() {
+					Mode = (GbaCpuMode)(state.CPSR & 0x1F),
+					FiqDisable = (state.CPSR & (1 << 6)) != 0,
+					IrqDisable = (state.CPSR & (1 << 7)) != 0,
+					Overflow = (state.CPSR & (1 << 28)) != 0,
+					Carry = (state.CPSR & (1 << 29)) != 0,
+					Zero = (state.CPSR & (1 << 30)) != 0,
+					Negative = (state.CPSR & (1u << 31)) != 0
+				}
+			};
+		}
+
 		protected override void InternalUpdateUiState()
 		{
-			GbaCpuState cpu = DebugApi.GetCpuState<GbaCpuState>(_cpuType);
+			GbaCpuState cpu;
+			if(_cpuType == CpuType.DreamcastArm7) {
+				DreamcastArm7State state = DebugApi.GetCpuState<DreamcastArm7State>(_cpuType);
+				cpu = GetDreamcastState(state);
+				Stopped = state.Stopped;
+			} else {
+				cpu = DebugApi.GetCpuState<GbaCpuState>(_cpuType);
+			}
 			UpdateCycleCount(cpu.CycleCount);
 
 			Reg0 = cpu.R[0];
@@ -121,7 +151,8 @@ namespace Mesen.Debugger.StatusViews
 			}
 
 			StringBuilder sb = new StringBuilder();
-			byte[] stackValues = DebugApi.GetMemoryValues(_cpuType.ToMemoryType(), cpu.R[13], cpu.R[13] + 30 * 4 - 1);
+			UInt32 stackPointer = _cpuType == CpuType.DreamcastArm7 ? cpu.R[13] & 0xFFFFFC : cpu.R[13];
+			byte[] stackValues = DebugApi.GetMemoryValues(_cpuType.ToMemoryType(), stackPointer, stackPointer + 30 * 4 - 1);
 			for(int i = 0; i < stackValues.Length; i += 4) {
 				UInt32 value = (uint)stackValues[i] | (uint)(stackValues[i + 1] << 8) | (uint)(stackValues[i + 2] << 16) | (uint)(stackValues[i + 3] << 24);
 				sb.Append($"${value:X8} ");
@@ -132,6 +163,10 @@ namespace Mesen.Debugger.StatusViews
 				GbaPpuState ppu = DebugApi.GetPpuState<GbaPpuState>(_cpuType);
 				Scanline = ppu.Scanline;
 				Cycle = ppu.Cycle;
+			} else if(_cpuType == CpuType.DreamcastArm7) {
+				DreamcastPpuState ppu = DebugApi.GetPpuState<DreamcastPpuState>(_cpuType);
+				Scanline = (UInt16)ppu.Scanline;
+				Cycle = (UInt16)ppu.Cycle;
 			} else {
 				NdsPpuState ppu = DebugApi.GetPpuState<NdsPpuState>(_cpuType);
 				Scanline = (UInt16)ppu.Scanline;
@@ -141,6 +176,14 @@ namespace Mesen.Debugger.StatusViews
 
 		protected override void InternalUpdateConsoleState()
 		{
+			if(_cpuType == CpuType.DreamcastArm7) {
+				DreamcastArm7State state = DebugApi.GetCpuState<DreamcastArm7State>(_cpuType);
+				state.R = [Reg0, Reg1, Reg2, Reg3, Reg4, Reg5, Reg6, Reg7, Reg8, Reg9, Reg10, Reg11, Reg12, Reg13, Reg14, Reg15];
+				state.CPSR = RegCpsr;
+				DebugApi.SetCpuState(state, _cpuType);
+				return;
+			}
+
 			GbaCpuState cpu = DebugApi.GetCpuState<GbaCpuState>(_cpuType);
 
 			cpu.R[0] = Reg0;

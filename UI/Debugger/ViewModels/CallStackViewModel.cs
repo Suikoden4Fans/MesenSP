@@ -89,17 +89,17 @@ namespace Mesen.Debugger.ViewModels
 				return "[halted]";
 			}
 
-			string format = "X" + CpuType.GetAddressSize();
+			string target = "$" + CpuType.GetAddressText(entry.Target);
 			CodeLabel? label = entry.AbsTarget.Address >= 0 ? LabelManager.GetLabel(entry.AbsTarget) : null;
 			if(label != null) {
-				return label.Label + " ($" + entry.Target.ToString(format) + ")";
+				return label.Label + " (" + target + ")";
 			} else if(entry.Flags == StackFrameFlags.Nmi) {
-				return "[nmi] $" + entry.Target.ToString(format);
+				return "[nmi] " + target;
 			} else if(entry.Flags == StackFrameFlags.Irq) {
-				return "[irq] $" + entry.Target.ToString(format);
+				return "[irq] " + target;
 			}
 
-			return "$" + entry.Target.ToString(format);
+			return target;
 		}
 
 		private bool IsMapped(StackInfo entry)
@@ -155,7 +155,7 @@ namespace Mesen.Debugger.ViewModels
 		public CpuType CpuType { get; set; }
 		public string EntryPoint { get; set; } = "";
 
-		public string PcAddress => "$" + RelAddress.ToString("X" + CpuType.GetAddressSize());
+		public string PcAddress => "$" + CpuType.GetAddressText(RelAddress);
 
 		public string AbsAddress
 		{

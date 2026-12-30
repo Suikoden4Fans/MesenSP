@@ -145,7 +145,8 @@
 							<CheckBox IsChecked="{Binding FlagFiqDisable}" Content="FIQ Disabled" />
 						</StackPanel>
 						<StackPanel>
-							<CheckBox IsChecked="{Binding FlagThumb}" Content="Thumb" />
+							<CheckBox IsChecked="{Binding FlagThumb}" Content="Thumb" IsVisible="{Binding HasThumb}" />
+							<CheckBox IsChecked="{Binding Stopped}" Content="Stopped" IsVisible="{Binding CanStop}" IsEnabled="False" />
 						</StackPanel>
 					</WrapPanel>
 				</WrapPanel>

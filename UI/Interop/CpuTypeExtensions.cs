@@ -139,6 +139,20 @@ namespace Mesen.Interop
 			};
 		}
 
+		/// <summary>
+		/// Returns the address shown to the user for an address of the debugger. Dreamcast: $8C010000 instead of $0C010000, like in games
+		/// (see GetDisplayAddress in Core/Debugger/DebugUtilities.h).
+		/// </summary>
+		public static UInt32 GetDisplayAddress(this CpuType cpuType, Int64 address)
+		{
+			return cpuType == CpuType.DreamcastSh4 && address is >= 0 and < 0x20000000 ? (UInt32)address | 0x80000000 : (UInt32)address;
+		}
+
+		public static string GetAddressText(this CpuType cpuType, Int64 address)
+		{
+			return cpuType.GetDisplayAddress(address).ToString("X" + cpuType.GetAddressSize());
+		}
+
 		public static int GetAddressSize(this CpuType cpuType)
 		{
 			return cpuType switch {

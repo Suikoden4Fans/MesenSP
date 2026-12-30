@@ -45,7 +45,7 @@ project tried the first version with two games (FEDA Remake!, Genso Suikoden): p
 
 ### S1. The engine only has one console
 
-- **Problem:** all the state of the engine is in global variables. MesenCE creates the new console before it deletes the old one
+- **Problem:** all the state of the engine is in global variables. MesenSP creates the new console before it deletes the old one
   when the game changes, and the history viewer uses a second console while the first one waits.
 - **Solution:** `SaturnCore` keeps the state, the backup memory and the frozen bytes of the consoles that aren't in use, and gives the
   engine to the one that needs it.
@@ -75,7 +75,7 @@ project tried the first version with two games (FEDA Remake!, Genso Suikoden): p
 
 ### S5. The engine draws a cross at the position of the light gun
 
-- MesenCE has its own cursor for light guns: the engine's one is turned off (`setting_gun_crosshair`).
+- MesenSP has its own cursor for light guns: the engine's one is turned off (`setting_gun_crosshair`).
 
 ### S6. Clang needs more than 10 minutes for the sound processor
 
@@ -110,7 +110,7 @@ project tried the first version with two games (FEDA Remake!, Genso Suikoden): p
 
 ### S10. States saved in the middle of a frame
 
-- MesenCE saves states while the debugger is stopped (step back, "save state" of the user), but the engine only expects this at the end of a
+- MesenSP saves states while the debugger is stopped (step back, "save state" of the user), but the engine only expects this at the end of a
   frame: its parts have their own clocks, which start at 0 for each frame, and some of these clocks aren't in the states.
 - **Solution:** before saving and before loading, all the parts of the console go to the same time, and this time becomes 0
   (`RebaseFrame` in `SaturnDebug.inc`, the same as what the engine does at the end of a frame). The state contains where the main
@@ -127,7 +127,7 @@ project tried the first version with two games (FEDA Remake!, Genso Suikoden): p
 
 ### S12. An empty file name stopped the program on Windows
 
-- **Cause:** the engine asks for the name of its own save files, which MesenCE doesn't use. `fopen` with an empty name returns an error on Linux,
+- **Cause:** the engine asks for the name of its own save files, which MesenSP doesn't use. `fopen` with an empty name returns an error on Linux,
   but on Windows it ends the program.
 - **Fix:** `MDFN_MakeFName` gives a name in a folder that doesn't exist.
 

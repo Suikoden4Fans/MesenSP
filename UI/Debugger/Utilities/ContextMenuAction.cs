@@ -580,6 +580,8 @@ namespace Mesen.Debugger.Utilities
 		OpenSaturnSlaveDebugger,
 		[IconFile("SaturnM68kDebugger")]
 		OpenSaturnM68kDebugger,
+		[IconFile("DreamcastArm7Debugger")]
+		OpenDreamcastArm7Debugger,
 		[IconFile("Cx4Debugger")]
 		OpenCx4Debugger,
 		[IconFile("NecDspDebugger")]

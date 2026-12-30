@@ -21,6 +21,7 @@ using namespace Xbyak::util;
 #include "oslib/unwind_info.h"
 #include "oslib/virtmem.h"
 #include "cfg/option.h"
+#include "DreamcastDebug.h"	// MesenSP
 
 static void (*mainloop)();
 static void (*handleException)();
@@ -48,6 +49,7 @@ namespace MemType {
 		Fast,
 		StoreQueue,
 		Slow,
+		Debug,	// MesenSP
 		Count
 	};
 }
@@ -233,6 +235,9 @@ public:
 					genMmuLookup(block, op, 0);
 
 					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
+					if (DreamcastDebug::WatchesMemory)	// MesenSP
+						GenCall((void (*)())MemHandlers[MemType::Debug][size][MemOp::R]);
+					else
 					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::R], mmu_enabled());
 
 #if ALLOC_F64 == false
@@ -280,6 +285,9 @@ public:
 						shil_param_to_host_reg(op.rs2, call_regs64[1]);
 
 					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
+					if (DreamcastDebug::WatchesMemory)	// MesenSP
+						GenCall((void (*)())MemHandlers[MemType::Debug][size][MemOp::W]);
+					else
 					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::W], mmu_enabled());
 				}
 			}
@@ -847,7 +855,7 @@ private:
 	}
 	bool GenReadMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
 	{
-		if (!op.rs1.is_imm())
+		if (!op.rs1.is_imm() || DreamcastDebug::WatchesMemory)	// MesenSP
 			return false;
 		void *ptr;
 		bool isram;
@@ -970,7 +978,7 @@ private:
 
 	bool GenWriteMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
 	{
-		if (!op.rs1.is_imm())
+		if (!op.rs1.is_imm() || DreamcastDebug::WatchesMemory)	// MesenSP
 			return false;
 		void *ptr;
 		bool isram;
@@ -1180,6 +1188,21 @@ private:
 						else
 							jmp((const void *)addrspace::write64);	// tail call
 						continue;
+					}
+					else if (type == MemType::Debug)	// MesenSP
+					{
+						if (op == MemOp::W)
+						{
+							jmp(DreamcastDebug::GetWriteFunction(1 << size));	// tail call
+							continue;
+						}
+						sub(rsp, STACK_ALIGN);
+						call(DreamcastDebug::GetReadFunction(1 << size));
+						if (size == MemSize::S8)
+							movsx(eax, al);
+						else if (size == MemSize::S16)
+							movsx(eax, ax);
+						add(rsp, STACK_ALIGN);
 					}
 					else
 					{

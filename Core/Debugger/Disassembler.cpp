@@ -26,6 +26,7 @@
 #include "Atari/AtariTypes.h"
 #include "Lynx/LynxTypes.h"
 #include "NDS/NdsTypes.h"
+#include "Dreamcast/DreamcastTypes.h"
 #include "Shared/EmuSettings.h"
 #include "Utilities/FastString.h"
 #include "Utilities/HexUtilities.h"
@@ -46,11 +47,12 @@ Disassembler::Disassembler(IConsole* console, Debugger* debugger)
 
 void Disassembler::InitSource(MemoryType type)
 {
-	uint32_t size = DebugUtilities::SupportsAccessInfo(type) ? _memoryDumper->GetMemorySize(type) : 0;
+	uint32_t size = DebugUtilities::HasInstructions(type) ? _memoryDumper->GetMemorySize(type) : 0;
 	bool isNdsRam = type >= MemoryType::NdsMainRam && type <= MemoryType::NdsVideoRam;
 	bool isSaturnRam = type >= MemoryType::SaturnWorkRamHigh && type <= MemoryType::SaturnSoundRam;
-	const uint8_t* content = (isNdsRam || isSaturnRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
-	_sources[(int)type] = { vector<DisassemblyInfo>(size), size, content, isSaturnRam ? 1u : 0u };
+	bool isDreamcastRam = type >= MemoryType::DreamcastWorkRam && type <= MemoryType::DreamcastSoundRam;
+	const uint8_t* content = (isNdsRam || isSaturnRam || isDreamcastRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
+	_sources[(int)type] = { decltype(DisassemblerSource::Cache)(size), size, content, isSaturnRam ? 1u : 0u };
 }
 
 DisassemblerSource& Disassembler::GetSource(MemoryType type)
@@ -78,7 +80,7 @@ DisassemblyInfo Disassembler::GetCachedInstruction(AddressInfo& info)
 {
 	DisassemblerSource& src = GetSource(info.Type);
 	if((uint32_t)info.Address >= src.Cache.size()) {
-		//Memory without a cache (see DebugUtilities::SupportsAccessInfo) that is in the CPU's memory map
+		//Memory without a cache (see DebugUtilities::HasInstructions) that is in the CPU's memory map
 		return {};
 	}
 
@@ -205,7 +207,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 	};
 
 	uint8_t cpuFlags[4] = {};
-	IDebugger* flagSource = cpuType == CpuType::NdsArm7 ? _debugger->GetCpuDebugger(cpuType) : _debugger->GetMainDebugger();
+	IDebugger* flagSource = cpuType == CpuType::NdsArm7 || cpuType == CpuType::DreamcastArm7 ? _debugger->GetCpuDebugger(cpuType) : _debugger->GetMainDebugger();
 	for(int i = 0; i < 4; i++) {
 		//Used by GBA to realign ARM code to 4 bytes when disassembly
 		//unidentified sections. (all 4 values are identical for other CPUs)
@@ -213,7 +215,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 	}
 
 	if(cpuType >= CpuType::NdsArm9 && _debugger->IsExecutionStopped()) {
-		//The DS and the Saturn only tell the debugger about the instructions of a processor while a window needs them:
+		//The DS, the Saturn and the Dreamcast only tell the debugger about the instructions of a processor while a window needs them:
 		//the next instruction can still be unknown when the window has just been opened
 		relAddress.Address = (int32_t)_debugger->GetProgramCounter(cpuType, true);
 		if((relAddress.Address >> 16) == bank) {
@@ -244,6 +246,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave:
 		case CpuType::SaturnM68k:
+		case CpuType::DreamcastSh4:
 			hasEvenAddresses = true;
 			break;
 	}
@@ -657,6 +660,30 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 					state.Pipeline.Execute.Address = (uint32_t)row.CpuAddress;
 
 					data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+					if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
+						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
+					}
+					break;
+				}
+
+				case CpuType::DreamcastSh4:
+				case CpuType::DreamcastArm7: {
+					if(!disInfo.IsInitialized()) {
+						disInfo = DisassemblyInfo(row.Address.Address, 0, lineCpuType, row.Address.Type, _memoryDumper);
+					} else {
+						data.Flags |= LineFlags::VerifiedCode;
+					}
+
+					data.OpSize = disInfo.GetOpSize();
+					if(lineCpuType == CpuType::DreamcastSh4) {
+						DreamcastSh4State state = (DreamcastSh4State&)_debugger->GetCpuStateRef(lineCpuType);
+						state.PC = DebugUtilities::GetDisplayAddress(lineCpuType, row.CpuAddress);
+						data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+					} else {
+						DreamcastArm7State state = (DreamcastArm7State&)_debugger->GetCpuStateRef(lineCpuType);
+						state.R[15] = (uint32_t)row.CpuAddress;
+						data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+					}
 					if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
 						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
 					}

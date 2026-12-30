@@ -4,7 +4,7 @@
  #include "dsp.h"
  #include "sgc_if.h"
  #include "aica.h"
-+#include "DreamcastHost.h" // MesenCE
++#include "DreamcastHost.h" // MesenSP
  
  #include <ctime>
  
@@ -23,7 +23,7 @@
 -	time_t time_offset = mktime(&localtm) - mktime(&gmtm);
  	// 1/1/50 to 1/1/70 is 20 years and 5 leap days
 -	return (20 * 365 + 5) * 24 * 60 * 60 + rawtime + time_offset;
-+	// MesenCE: the time is selected by the rest of the emulator (local time), movies need to be reproducible
++	// MesenSP: the time is selected by the rest of the emulator (local time), movies need to be reproducible
 +	return (20 * 365 + 5) * 24 * 60 * 60 + DreamcastHost::GetClockSeconds();
  }
  
@@ -34,12 +34,12 @@
  
  #define Chans ChannelEx::Chans
  
-+static void resetCdda(); // MesenCE
++static void resetCdda(); // MesenSP
 +
  void init()
  {
  	ChannelEx::initAll();
-+	resetCdda(); // MesenCE
++	resetCdda(); // MesenSP
  	beep.init();
  	dsp::init();
  }
@@ -47,7 +47,7 @@
  static s16 cdda_sector[CDDA_SIZE];
  static u32 cdda_index = CDDA_SIZE;
  
-+// MesenCE: each game starts in the same state
++// MesenSP: each game starts in the same state
 +static void resetCdda()
 +{
 +	cdda_index = CDDA_SIZE;
@@ -56,13 +56,64 @@
  void AICA_Sample()
  {
  	SampleType mixl,mixr;
+--- a/core/hw/arm7/arm7.cpp
++++ b/core/hw/arm7/arm7.cpp
+@@ -1,19 +1,21 @@
+ #include "arm7.h"
+ #include "arm_mem.h"
+ #include "arm7_rec.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ namespace aica::arm
+ {
+ 
+ #define CPUReadMemoryQuick(addr) (*(u32*)&aica_ram[(addr) & ARAM_MASK])
+-#define CPUReadByte readMem<u8>
+-#define CPUReadMemory readMem<u32>
+-#define CPUReadHalfWord readMem<u16>
+-#define CPUReadHalfWordSigned(addr) ((s16)readMem<u16>(addr))
++// MesenSP: the debugger sees these accesses
++#define CPUReadByte DreamcastDebug::ReadSound<u8>
++#define CPUReadMemory DreamcastDebug::ReadSound<u32>
++#define CPUReadHalfWord DreamcastDebug::ReadSound<u16>
++#define CPUReadHalfWordSigned(addr) ((s16)DreamcastDebug::ReadSound<u16>(addr))
+ 
+-#define CPUWriteMemory writeMem<u32>
+-#define CPUWriteHalfWord writeMem<u16>
+-#define CPUWriteByte writeMem<u8>
++#define CPUWriteMemory DreamcastDebug::WriteSound<u32>
++#define CPUWriteHalfWord DreamcastDebug::WriteSound<u16>
++#define CPUWriteByte DreamcastDebug::WriteSound<u8>
+ 
+ #define reg arm_Reg
+ #define armNextPC reg[R15_ARM_NEXT].I
+--- a/core/hw/arm7/arm7_rec.cpp
++++ b/core/hw/arm7/arm7_rec.cpp
+@@ -26,6 +26,7 @@
+ #include "hw/aica/aica_if.h"
+ #include "oslib/virtmem.h"
+ #include "arm_mem.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ #if 0
+ // for debug
+@@ -739,6 +740,9 @@
+ 		if (Arm7Enabled)
+ 		{
+ 			arm_Reg[CYCL_CNT].I += ARM_CYCLES_PER_SAMPLE;
++			if (DreamcastDebug::HasSoundHooks)	// MesenSP
++				DreamcastDebug::RunSoundProcessor();
++			else
+ 			arm_mainloop(arm_Reg, recompiler::EntryPoints);
+ 		}
+ 		timeStep();
 --- a/core/hw/maple/maple_devs.cpp
 +++ b/core/hw/maple/maple_devs.cpp
 @@ -10,6 +10,7 @@
  #include "hw/aica/sgc_if.h"
  #include "cfg/option.h"
  #include "input/maplelink.h"
-+#include "DreamcastHost.h" // MesenCE
++#include "DreamcastHost.h" // MesenSP
  #include <zlib.h>
  #include <cerrno>
  #include <ctime>
@@ -73,7 +124,7 @@
 -						time_t now;
 -						time(&now);
 -						tm* timenow=localtime(&now);
-+						time_t now = DreamcastHost::GetClockSeconds(); // MesenCE: movies need to be reproducible
++						time_t now = DreamcastHost::GetClockSeconds(); // MesenSP: movies need to be reproducible
 +						tm* timenow=gmtime(&now);
  
  						u8* timebuf=dma_buffer_out;
@@ -84,7 +135,7 @@
  u32 fb_watch_addr_start;
  u32 fb_watch_addr_end;
  bool fb_dirty;
-+bool isDirectPicture; // MesenCE: the program has drawn the last picture itself, without the 3D chip (see DreamcastCore.cpp)
++bool isDirectPicture; // MesenSP: the program has drawn the last picture itself, without the 3D chip (see DreamcastCore.cpp)
  
  static bool pend_rend;
  static bool rendererEnabled = true;
@@ -92,7 +143,7 @@
  void rend_start_render()
  {
  	render_called = true;
-+	isDirectPicture = false; // MesenCE
++	isDirectPicture = false; // MesenSP
  	pend_rend = false;
  
  	TA_context *ctx = nullptr;
@@ -100,7 +151,293 @@
  			pvrQueue.enqueue(PvrMessageQueue::Present);
  			if (!config::EmulateFramebuffer)
  				DEBUG_LOG(PVR, "Direct framebuffer write detected");
-+			isDirectPicture = true; // MesenCE
++			isDirectPicture = true; // MesenSP
  		}
  		fb_dirty = false;
  	}
+--- a/core/hw/pvr/spg.cpp
++++ b/core/hw/pvr/spg.cpp
+@@ -104,6 +104,15 @@
+ 	sh4_sched_request(vblank_schid, getNextSpgInterrupt());
+ }
+ 
++// MesenSP
++void spg_GetPosition(u32& line, u32& cycle, u32& lineCycles)
++{
++	u32 cycles = clc_pvr_scanline + sh4_sched_since_request(vblank_schid);
++	line = (prv_cur_scanline + cycles / Line_Cycles) % pvr_numscanlines;
++	cycle = cycles % Line_Cycles;
++	lineCycles = Line_Cycles;
++}
++
+ static int spg_line_sched(int tag, int cycles, int jitter, void *arg)
+ {
+ 	clc_pvr_scanline += cycles + jitter;
+--- a/core/hw/pvr/spg.h
++++ b/core/hw/pvr/spg.h
+@@ -13,3 +13,5 @@
+ void read_lightgun_position(int x, int y);
+ void scheduleRenderDone(TA_context *cntx);
+ void rescheduleSPG();
++// MesenSP: line of the picture that is being drawn, number of cycles since its start, and length of a line
++void spg_GetPosition(u32& line, u32& cycle, u32& lineCycles);
+--- a/core/hw/sh4/dyna/decoder.cpp
++++ b/core/hw/sh4/dyna/decoder.cpp
+@@ -18,6 +18,7 @@
+ #include "hw/sh4/modules/mmu.h"
+ #include "decoder_opcodes.h"
+ #include "cfg/option.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ #define BLOCK_MAX_SH_OPS_SOFT 500
+ #define BLOCK_MAX_SH_OPS_HARD 511
+@@ -565,6 +566,8 @@
+ static u32 MatchDiv32(u32 pc , Sh4RegType &reg1,Sh4RegType &reg2 , Sh4RegType &reg3)
+ {
+ 
++	if (DreamcastDebug::HasMainHooks)	// MesenSP: the debugger needs each instruction
++		return 0;
+ 	u32 v_pc=pc;
+ 	u32 match=1;
+ 	for (int i=0;i<32;i++)
+@@ -752,7 +755,7 @@
+ 			bool update_after=false;
+ 			if ((s32)e<0)
+ 			{
+-				if (rs1._reg!=rs2._reg && !mmu_enabled()) //reg shouldn't be updated if its written
++				if (rs1._reg!=rs2._reg && !mmu_enabled() && !DreamcastDebug::WatchesMemory) //reg shouldn't be updated if its written (MesenSP: debugger)
+ 				{
+ 					Emit(shop_sub,rs1,rs1,mk_imm(-e));
+ 				}
+@@ -971,7 +974,8 @@
+ 			//there is no break here by design
+ 		case NDO_NextOp:
+ 			{
+-				if ((blk->oplist.size() >= BLOCK_MAX_SH_OPS_SOFT || blk->guest_cycles >= max_cycles || state.cpu.rpc >= max_pc)
++				if ((blk->oplist.size() >= BLOCK_MAX_SH_OPS_SOFT || blk->guest_cycles >= max_cycles || state.cpu.rpc >= max_pc
++						|| DreamcastDebug::EndsBlock(blk->addr, state.cpu.rpc - blk->vaddr))	// MesenSP
+ 						&& !state.cpu.is_delayslot)
+ 				{
+ 					dec_End(state.cpu.rpc,BET_StaticJump,false);
+--- a/core/hw/sh4/dyna/driver.cpp
++++ b/core/hw/sh4/dyna/driver.cpp
+@@ -12,6 +12,7 @@
+ #include "ngen.h"
+ #include "decoder.h"
+ #include "oslib/virtmem.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ #if FEAT_SHREC != DYNAREC_NONE
+ 
+@@ -184,6 +185,7 @@
+ 	verify(rbi->code != nullptr);
+ 
+ 	bm_AddBlock(rbi);
++	DreamcastDebug::ProcessNewBlock(rbi->addr, rbi->sh4_code_size);	// MesenSP
+ 
+ 	codeBuffer.useTempBuffer(false);
+ 
+--- a/core/hw/sh4/interpr/sh4_interpreter.cpp
++++ b/core/hw/sh4/interpr/sh4_interpreter.cpp
+@@ -13,6 +13,7 @@
+ #include "../sh4_cache.h"
+ #include "debug/gdb_server.h"
+ #include "../sh4_cycles.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ Sh4ICache icache;
+ Sh4OCache ocache;
+@@ -28,6 +29,8 @@
+ 
+ u16 Sh4Interpreter::ReadNexOp()
+ {
++	if (DreamcastDebug::HasMainHooks)	// MesenSP
++		DreamcastDebug::ProcessInstruction();
+ 	u32 addr = ctx->pc;
+ 	if (!mmu_enabled() && (addr & 1))
+ 		// address error
+--- a/core/hw/sh4/modules/fastmmu.cpp
++++ b/core/hw/sh4/modules/fastmmu.cpp
+@@ -334,4 +334,39 @@
+ 	flush_cache();
+ 	mmuAddressLUTFlush(true);
+ }
++
++// MesenSP: these pages aren't in the engine's states, but the program must find the same ones after a state is loaded
++std::vector<TLB_Entry> mmu_get_table()
++{
++	std::vector<TLB_Entry> entries;
++	for (u32 i = 0; i < full_table_size; i++)
++		entries.push_back(full_table[i].entry);
++	return entries;
++}
++
++void mmu_set_table(const std::vector<TLB_Entry>& entries)
++{
++	for (const TLB_Entry& entry : entries)
++		cache_entry(entry);
++}
++
++// MesenSP: like mmu_full_lookup, but nothing changes in the console (for the debugger's windows)
++bool mmu_find_address(u32 va, u32& rv)
++{
++	const TLB_Entry *entry;
++	TLB_Entry resolvedEntry;
++	if (!find_entry(va, &entry))
++	{
++#ifdef USE_WINCE_HACK
++		if (!wince_resolve_address(va, resolvedEntry))
++			return false;
++		entry = &resolvedEntry;
++#else
++		return false;
++#endif
++	}
++	u32 mask = mmu_mask[entry->Data.SZ1 * 2 + entry->Data.SZ0];
++	rv = ((entry->Data.PPN << 10) & mask) | (va & ~mask);
++	return true;
++}
+ #endif 	// FAST_MMU
+--- a/core/hw/sh4/modules/mmu.h
++++ b/core/hw/sh4/modules/mmu.h
+@@ -2,6 +2,7 @@
+ #include "types.h"
+ #include "hw/sh4/sh4_mmr.h"
+ #include "hw/sh4/dyna/ngen.h"
++#include <vector>	// MesenSP
+ 
+ //Translation Types
+ //Opcode read
+@@ -167,3 +168,8 @@
+ 
+ void mmu_serialize(Serializer& ser);
+ void mmu_deserialize(Deserializer& deser);
++
++// MesenSP: see fastmmu.cpp
++std::vector<TLB_Entry> mmu_get_table();
++void mmu_set_table(const std::vector<TLB_Entry>& entries);
++bool mmu_find_address(u32 va, u32& rv);
+--- a/core/hw/sh4/sh4_interpreter.h
++++ b/core/hw/sh4/sh4_interpreter.h
+@@ -17,6 +17,7 @@
+ 	void ExecuteDelayslot();
+ 	void ExecuteDelayslot_RTE();
+ 	Sh4Context *getContext() { return ctx; }
++	void ResetTiming() { sh4cycles.reset(); }	// MesenSP: the last instruction, which isn't in the states
+ 
+ 	static Sh4Interpreter *Instance;
+ 
+@@ -29,7 +30,7 @@
+ 
+ 	Sh4Cycles sh4cycles{CPU_RATIO};
+ 	// SH4 underclock factor when using the interpreter so that it's somewhat usable
+-#ifdef STRICT_MODE
++#if defined(STRICT_MODE) || FEAT_SHREC == DYNAREC_JIT	// MesenSP: with the recompiler, only used by the debugger
+ 	static constexpr int CPU_RATIO = 1;
+ #else
+ 	static constexpr int CPU_RATIO = 8;
+--- a/core/hw/sh4/sh4_sched.cpp
++++ b/core/hw/sh4/sh4_sched.cpp
+@@ -143,6 +143,12 @@
+ 	return sch_list[id].end != -1;
+ }
+ 
++// MesenSP
++u32 sh4_sched_since_request(int id)
++{
++	return sh4_sched_now() - sch_list[id].start;
++}
++
+ /* Returns how much time has passed for this callback */
+ static int sh4_sched_elapsed(sched_list& sched)
+ {
+--- a/core/hw/sh4/sh4_sched.h
++++ b/core/hw/sh4/sh4_sched.h
+@@ -41,6 +41,9 @@
+  */
+ bool sh4_sched_is_scheduled(int id);
+ 
++// MesenSP: number of cycles since the last request of a callback
++u32 sh4_sched_since_request(int id);
++
+ /*
+ 	Tick for *cycles*
+ */
+--- a/core/rec-x64/rec_x64.cpp
++++ b/core/rec-x64/rec_x64.cpp
+@@ -21,6 +21,7 @@
+ #include "oslib/unwind_info.h"
+ #include "oslib/virtmem.h"
+ #include "cfg/option.h"
++#include "DreamcastDebug.h"	// MesenSP
+ 
+ static void (*mainloop)();
+ static void (*handleException)();
+@@ -48,6 +49,7 @@
+ 		Fast,
+ 		StoreQueue,
+ 		Slow,
++		Debug,	// MesenSP
+ 		Count
+ 	};
+ }
+@@ -233,6 +235,9 @@
+ 					genMmuLookup(block, op, 0);
+ 
+ 					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
++					if (DreamcastDebug::WatchesMemory)	// MesenSP
++						GenCall((void (*)())MemHandlers[MemType::Debug][size][MemOp::R]);
++					else
+ 					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::R], mmu_enabled());
+ 
+ #if ALLOC_F64 == false
+@@ -280,6 +285,9 @@
+ 						shil_param_to_host_reg(op.rs2, call_regs64[1]);
+ 
+ 					int size = op.size == 1 ? MemSize::S8 : op.size == 2 ? MemSize::S16 : op.size == 4 ? MemSize::S32 : MemSize::S64;
++					if (DreamcastDebug::WatchesMemory)	// MesenSP
++						GenCall((void (*)())MemHandlers[MemType::Debug][size][MemOp::W]);
++					else
+ 					GenCall((void (*)())MemHandlers[optimise ? MemType::Fast : MemType::Slow][size][MemOp::W], mmu_enabled());
+ 				}
+ 			}
+@@ -847,7 +855,7 @@
+ 	}
+ 	bool GenReadMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
+ 	{
+-		if (!op.rs1.is_imm())
++		if (!op.rs1.is_imm() || DreamcastDebug::WatchesMemory)	// MesenSP
+ 			return false;
+ 		void *ptr;
+ 		bool isram;
+@@ -970,7 +978,7 @@
+ 
+ 	bool GenWriteMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
+ 	{
+-		if (!op.rs1.is_imm())
++		if (!op.rs1.is_imm() || DreamcastDebug::WatchesMemory)	// MesenSP
+ 			return false;
+ 		void *ptr;
+ 		bool isram;
+@@ -1181,6 +1189,21 @@
+ 							jmp((const void *)addrspace::write64);	// tail call
+ 						continue;
+ 					}
++					else if (type == MemType::Debug)	// MesenSP
++					{
++						if (op == MemOp::W)
++						{
++							jmp(DreamcastDebug::GetWriteFunction(1 << size));	// tail call
++							continue;
++						}
++						sub(rsp, STACK_ALIGN);
++						call(DreamcastDebug::GetReadFunction(1 << size));
++						if (size == MemSize::S8)
++							movsx(eax, al);
++						else if (size == MemSize::S16)
++							movsx(eax, ax);
++						add(rsp, STACK_ALIGN);
++					}
+ 					else
+ 					{
+ 						// Slow path

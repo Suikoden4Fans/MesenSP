@@ -25,6 +25,7 @@ private:
 	vector<ExpressionData> _rpnList[BreakpointTypeCount];
 	bool _hasBreakpoint;
 	bool _hasBreakpointType[BreakpointTypeCount] = {};
+	uint32_t _version = 0;
 
 	vector<Breakpoint> _forbidBreakpoints;
 	vector<ExpressionData> _forbidRpn;
@@ -32,6 +33,7 @@ private:
 	unique_ptr<ExpressionEvaluator> _bpExpEval;
 
 	BreakpointType GetBreakpointType(MemoryOperationType type);
+	void RemoveMirrors(Breakpoint& bp);
 	template<uint8_t accessWidth> int InternalCheckBreakpoint(MemoryOperationInfo operationInfo, AddressInfo& address, bool processMarkedBreakpoints);
 
 public:
@@ -42,6 +44,8 @@ public:
 	bool IsForbidden(MemoryOperationInfo* memoryOpPtr, AddressInfo& relAddr, AddressInfo& absAddr);
 
 	__forceinline bool HasBreakpoints() { return _hasBreakpoint; }
+	__forceinline uint32_t GetVersion() { return _version; } //Changes each time that the breakpoints are replaced
+	vector<Breakpoint>& GetBreakpoints(MemoryOperationType type) { return _breakpoints[(int)type]; }
 	__forceinline bool HasBreakpointForType(MemoryOperationType opType);
 	template<uint8_t accessWidth = 1> __forceinline int CheckBreakpoint(MemoryOperationInfo operationInfo, AddressInfo& address, bool processMarkedBreakpoints);
 };

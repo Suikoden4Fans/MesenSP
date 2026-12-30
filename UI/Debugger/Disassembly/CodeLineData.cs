@@ -77,7 +77,8 @@ namespace Mesen.Debugger
 						//Default to a single byte for I/O ports (SMS/WS)
 						format = ConfigManager.Config.Debug.Debugger.UseLowerCaseDisassembly ? "x2" : "X2";
 					}
-					return "[$" + EffectiveAddress.ToString(format) + "]";
+					Int64 address = EffectiveAddressType == CpuType.ToMemoryType() ? CpuType.GetDisplayAddress(EffectiveAddress) : EffectiveAddress;
+					return "[$" + address.ToString(format) + "]";
 				}
 			} else {
 				segmentType = CodeSegmentType.None;
@@ -163,7 +164,7 @@ namespace Mesen.Debugger
 
 		public string GetAddressText(AddressDisplayType addressDisplayType, string addrFormat)
 		{
-			string addressText = HasAddress ? Address.ToString(addrFormat) : "";
+			string addressText = HasAddress ? CpuType.GetDisplayAddress(Address).ToString(addrFormat) : "";
 			string absAddress = AbsoluteAddress.Address >= 0 && !IsAddressHidden ? AbsoluteAddress.Type.GetAddressText(AbsoluteAddress.Address, addrFormat) : "";
 			string compactAbsAddress = AbsoluteAddress.Address >= 0 && !IsAddressHidden ? (AbsoluteAddress.Address >> 12).ToString("X") : "";
 			return addressDisplayType switch {

@@ -370,6 +370,7 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32_t startAddress, uint8_t* data, uint32_t length, bool disableSideEffects, bool undoAllowed)
 {
 	uint32_t memSize = GetMemorySize(originalMemoryType);
+	startAddress = DebugUtilities::GetMemoryAddress(originalMemoryType, startAddress);
 
 	UndoBatch undoBatch = {};
 	UndoEntry undoEntry = { MemoryType::None };
@@ -524,6 +525,7 @@ void MemoryDumper::GetMemoryValues(MemoryType memoryType, uint32_t start, uint32
 
 uint8_t MemoryDumper::GetMemoryValue(MemoryType memoryType, uint32_t address, bool disableSideEffects)
 {
+	address = DebugUtilities::GetMemoryAddress(memoryType, address);
 	if(address >= GetMemorySize(memoryType)) {
 		return 0;
 	}
@@ -578,6 +580,7 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 uint16_t MemoryDumper::GetMemoryValue16(MemoryType memoryType, uint32_t address, bool disableSideEffects)
 {
 	uint32_t memorySize = GetMemorySize(memoryType);
+	address = DebugUtilities::GetMemoryAddress(memoryType, address);
 	uint8_t b0 = GetMemoryValue(memoryType, address);
 	uint8_t b1 = GetMemoryValue(memoryType, address + 1 >= memorySize ? 0 : address + 1);
 	return DebugUtilities::IsBigEndian(memoryType) ? ((b0 << 8) | b1) : ((b1 << 8) | b0);
@@ -586,6 +589,7 @@ uint16_t MemoryDumper::GetMemoryValue16(MemoryType memoryType, uint32_t address,
 uint32_t MemoryDumper::GetMemoryValue32(MemoryType memoryType, uint32_t address, bool disableSideEffects)
 {
 	uint32_t memorySize = GetMemorySize(memoryType);
+	address = DebugUtilities::GetMemoryAddress(memoryType, address);
 	uint8_t b0 = GetMemoryValue(memoryType, address);
 	uint8_t b1 = GetMemoryValue(memoryType, address + 1 >= memorySize ? 0 : address + 1);
 	uint8_t b2 = GetMemoryValue(memoryType, address + 2 >= memorySize ? 0 : address + 2);

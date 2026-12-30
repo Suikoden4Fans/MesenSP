@@ -12,7 +12,7 @@
 
 #include <retro_inline.h>
 
-#if defined(__GNUC__) || defined(__clang__)	/* MesenCE: Clang on Windows needs the alignments, too */
+#if defined(__GNUC__) || defined(__clang__)	/* MesenSP: Clang on Windows needs the alignments, too */
 #define MDFN_UNLIKELY(n) __builtin_expect((n) != 0, 0)
 #define MDFN_LIKELY(n) __builtin_expect((n) != 0, 1)
 

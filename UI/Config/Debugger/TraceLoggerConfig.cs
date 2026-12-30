@@ -46,6 +46,8 @@ namespace Mesen.Config
 		[ObservableProperty] public partial TraceLoggerCpuConfig SaturnMasterConfig { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig SaturnSlaveConfig { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig SaturnM68kConfig { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig DreamcastSh4Config { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig DreamcastArm7Config { get; set; } = new();
 
 		public TraceLoggerConfig()
 		{
@@ -79,6 +81,8 @@ namespace Mesen.Config
 				CpuType.SaturnMaster => SaturnMasterConfig,
 				CpuType.SaturnSlave => SaturnSlaveConfig,
 				CpuType.SaturnM68k => SaturnM68kConfig,
+				CpuType.DreamcastSh4 => DreamcastSh4Config,
+				CpuType.DreamcastArm7 => DreamcastArm7Config,
 				_ => throw new NotImplementedException("Unsupport cpu type")
 			};
 		}
