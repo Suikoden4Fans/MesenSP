@@ -14,6 +14,8 @@ the test that keeps it fixed.
   saved data and of the VDP1's picture ([D19](docs/research/dreamcast-verification-findings.md)).
 - Sega Dreamcast: the menus of the debugger and of the trace logger, and "Add to Watch", use the console's addresses (`$8C31B2B6` instead of
   `$0C31B2B6`). The tooltip of an address also shows its 32-bit value.
+- Memory viewer: the arrows for the next or previous read, write and execution don't search memories whose accesses aren't counted (all those of
+  the Dreamcast) anymore. They could never find anything there.
 
 ## 2.2.1.5
 

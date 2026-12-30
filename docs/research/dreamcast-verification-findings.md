@@ -294,6 +294,8 @@ Other games are really slow on the console. Two options help (Settings → Dream
 - **Test** (`tools/debugger-windows/memory-window.h`, in `test:dreamcast`, `test:saturn` and `test:nds`): asks for everything that the memory
   viewer shows, for all the memories, from the first to the last byte, also at a breakpoint. The memory of a processor must have the same
   values and counters as the memory behind it. Version 2.2.1.5 crashes with it, for the Dreamcast and the Saturn.
+- **On Windows,** the steps of the video close version 2.2.1.5 (access violation in `MesenCore.dll`), and open the window at the right address in
+  version 2.2.1.6. The same was tried with the ARM7, the Saturn (also at its saved data and at the VDP1's picture), the DS and the Genesis.
 
 ## Judgment calls
 
