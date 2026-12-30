@@ -1026,7 +1026,7 @@ bool DreamcastCore::Impl::WriteState(std::vector<uint8_t>& out)
 		out.insert(out.end(), StateBuffer.begin(), StateBuffer.end());
 
 		if(mmu_enabled()) {
-			//Games made with Windows CE use virtual addresses. The engine's state doesn't have all the pages that it knows.
+			//Virtual addresses. For the games made with Windows CE, the engine's state doesn't have all the pages that it knows.
 			std::vector<TLB_Entry> pages = mmu_get_table();
 			write(pages.size(), 4);
 			for(TLB_Entry& page : pages) {
@@ -1132,6 +1132,7 @@ bool DreamcastCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	try {
 		//The engine only loads the state of a device when it's connected
 		SelectDevices(input);
+		DreamcastMmu::Reset();
 		Deserializer deserializer(state, stateSize, memories, memoriesSize);
 		emu.loadstate(deserializer);
 		if(version >= 2) {

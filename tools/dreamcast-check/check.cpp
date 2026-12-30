@@ -419,8 +419,8 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		vector<fs::path> files;
 		for(const fs::directory_entry& entry : fs::directory_iterator(folder)) {
 			string extension = entry.path().extension().string();
-			if(entry.path().filename() == "debug.elf") {
-				//Only for the debugger's tests: its counters depend on the time that each instruction takes
+			if(entry.path().filename() == "debug.elf" || entry.path().filename() == "code.elf") {
+				//Only for the tests of the debugger and of the speed: their counters depend on the time that each instruction takes
 				continue;
 			}
 			if(extension == ".elf" || extension == ".gdi" || extension == ".cdi" || extension == ".cue" || extension == ".chd") {

@@ -313,12 +313,23 @@ static void CheckAbort()
 	}
 }
 
-//The store queues write 32 bytes at once, to an address that is in two registers
+//The store queues write 32 bytes at once, to an address that is in two registers, or in the processor's table
+static bool GetStoreQueueTarget(uint32_t addr, uint32_t& target)
+{
+	if((addr >> 26) != 0x38) {
+		return false;
+	} else if(mmu_enabled()) {
+		return !DreamcastMmu::IsWindowsCe() && DreamcastMmu::TranslateStoreQueue(addr, target) == MmuError::NONE;
+	}
+	uint32_t area = addr & 0x20 ? CCN_QACR1.Area : CCN_QACR0.Area;
+	target = (addr & 0x03FFFFE0) | (area << 26);
+	return true;
+}
+
 static void ProcessStoreQueue(uint32_t addr)
 {
-	if((addr >> 26) == 0x38 && !mmu_enabled()) {
-		uint32_t area = addr & 0x20 ? CCN_QACR1.Area : CCN_QACR0.Area;
-		uint32_t target = (addr & 0x03FFFFE0) | (area << 26);
+	uint32_t target;
+	if(GetStoreQueueTarget(addr, target)) {
 		uint32_t* values = (uint32_t*)Sh4cntx.sq_buffer[(addr >> 5) & 1].data;
 		for(int i = 0; i < 8; i++) {
 			host->ProcessWrite(DreamcastCpuId::Main, GetPhysicalDebugAddress(target + i * 4), values[i], 4);

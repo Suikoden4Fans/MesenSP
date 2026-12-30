@@ -836,7 +836,13 @@ private:
 #ifdef FAST_MMU
 			Xbyak::Label inCache;
 			Xbyak::Label done;
+			Xbyak::Label lookup;	// MesenSP
 
+			if (!DreamcastMmu::IsWindowsCe() && op.size > 1)	// MesenSP: unaligned addresses are errors, like on the console
+			{
+				test(call_regs[0], std::min<u32>(op.size, 4) - 1);
+				jne(lookup);
+			}
 			mov(eax, call_regs[0]);
 			shr(eax, 12);
 			if ((uintptr_t)mmuAddressLUT >> 32 != 0)
@@ -850,10 +856,12 @@ private:
 			}
 			test(eax, eax);
 			jne(inCache);
+			L(lookup);
 #endif
-			mov(call_regs[1], write);
+			// MesenSP
+			mov(call_regs[1], DreamcastMmu::IsWindowsCe() ? write : op.size | (write ? DreamcastMmu::WriteAccess : 0));
 			mov(call_regs[2], block->vaddr + op.guest_offs - (op.delay_slot ? 2 : 0));	// pc
-			GenCall(mmuDynarecLookup);
+			GenCall(DreamcastMmu::IsWindowsCe() ? mmuDynarecLookup : DreamcastMmu::Lookup);
 			mov(call_regs[0], eax);
 #ifdef FAST_MMU
 			jmp(done);
@@ -1322,7 +1330,7 @@ private:
 	std::vector<CC_PS> CC_pars;
 
 	X64RegAlloc regalloc;
-	Xbyak::util::Cpu cpu;
+	static inline const Xbyak::util::Cpu cpu;	// MesenSP: CPUID is slow in virtual machines, and for Windows with its protection of the memory
 	size_t current_opid;
 	Xbyak::Label exit_block;
 };

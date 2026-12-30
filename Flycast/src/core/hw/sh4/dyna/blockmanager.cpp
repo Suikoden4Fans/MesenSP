@@ -61,7 +61,7 @@ DynarecCodeEntryPtr DYNACALL bm_GetCodeByVAddr(u32 addr)
 
 	if (addr & 1)
 	{
-		switch (addr)
+		switch (DreamcastMmu::IsWindowsCe() ? addr : 1)	// MesenSP
 		{
 #ifdef USE_WINCE_HACK
 		case 0xfffffde7: // GetTickCount

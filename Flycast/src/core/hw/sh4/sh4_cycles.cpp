@@ -65,7 +65,7 @@ int Sh4Cycles::countCycles(u16 op)
 	if (isMemOp[opcode->ex_type])
 	{
 		if (++memOps < 4)
-			cycles = mmu_enabled() ? 5 : 2;
+			cycles = 2;	// MesenSP: not more with the MMU (as in newer versions of Flycast)
 	}
 	// TODO only for mem read?
 #endif

@@ -13,6 +13,8 @@
 #define TEST_DEBUG 6
 #define TEST_MMU 7
 #define TEST_SPEED 8
+#define TEST_TLB 9
+#define TEST_CODE 10
 
 #if TEST == TEST_POLYGONS
 
@@ -453,6 +455,22 @@ static u32 read_sectors(u32 command, u32 position, u32 count, void* data)
 	return gd_command(command, position, count, address, 0);
 }
 
+//Doesn't ask for the state of the command while the drive works: the end of a DMA is an interrupt
+static u32 read_with_interrupt(u32 position, u32 count, void* data)
+{
+	u32 params[4], status[4], id, i;
+	params[0] = position;
+	params[1] = count;
+	params[2] = (u32)data & 0x1FFFFFFF;
+	params[3] = 0;
+	INTERRUPTS = INT_DISC_DMA_DONE;
+	id = GDROM_FUNCTION(GD_READ_DMA, params, 0, 0);
+	GDROM_FUNCTION(0, 0, 0, 2);
+	for(i = 0; i < 1000000 && !(INTERRUPTS & INT_DISC_DMA_DONE); i++) {
+	}
+	return (INTERRUPTS & INT_DISC_DMA_DONE) && GDROM_FUNCTION(id, status, 0, 1) == 2 && status[2] == count * 2048;
+}
+
 static u32 get_big_endian(const u8* data)
 {
 	return data[0] << 24 | data[1] << 16 | data[2] << 8 | data[3];
@@ -539,6 +557,7 @@ static void test_disc(void)
 	add_result(read_sectors(GD_READ_PIO, file + 37, 20, buffer) && check_data(37, 20, buffer));
 	add_result(read_sectors(GD_READ_DMA, file, 64, buffer) && check_data(0, 64, buffer));
 	add_result(read_sectors(GD_READ_DMA, file + length - 50, 50, buffer) && check_data(length - 50, 50, buffer));
+	add_result(read_with_interrupt(file + 11, 7, buffer) && check_data(11, 7, (const u8*)((u32)buffer | 0xA0000000)));
 
 	//6: music
 	add_result(music_track && gd_command(GD_PLAY_TRACKS, music_track, music_track, 15, 0));
@@ -775,7 +794,12 @@ static void run_code(u32 code, u32 data, u32 function, u32 process)
 
 int main(void)
 {
+	//The engine recognizes Windows CE with this text. (This program doesn't start at 8C010000, like the others: the text would be in it)
+	static const char name[] = "SH-4 Kernel";
 	u32 i, loops = 0, frame, code;
+	for(i = 0; name[i]; i++) {
+		REG16(0xAC0110A8 + i * 2) = name[i];
+	}
 	set_video_mode(640, 480);
 	for(i = 0; i < 64; i++) {
 		RESULTS[i] = 0;
@@ -931,6 +955,439 @@ int main(void)
 		count_down(10000);
 		RESULTS[5] = get_time() - start;
 		draw_results(1, errors == 0);
+		RESULTS[0] = ++frame;
+	}
+}
+
+#elif TEST == TEST_TLB
+
+//tlb.s: virtual memory, like in the programs made with KallistiOS: only the 64 entries of the processor's table count.
+//RESULTS: [0] frames, [1] number of tests, [2] tests that were right in all the frames, [3] store queues that went to another address,
+//[4] pages that were missing, [5] exceptions, [6] the last one, [7] its address
+#define PTEH REG32(0xFF000000)
+#define PTEL REG32(0xFF000004)
+#define TEA REG32(0xFF00000C)
+#define MMUCR REG32(0xFF000010)
+#define EXPEVT REG32(0xFF000024)
+#define TABLE_DATA(entry) REG32(0xF7000000 | (entry) << 8)
+//Changes the entry of an address, and not one with a number
+#define TABLE_SEARCH REG32(0xF6000080)
+
+//MMUCR
+#define TABLE_ON 1
+#define TABLE_CLEAR 4
+#define QUEUES_PRIVILEGED 0x200
+#define NEXT_ENTRY(entry) ((entry) << 10)
+#define FIRST_FIXED_ENTRY(entry) ((entry) << 18)
+
+//Pages
+#define PAGE_VALID 0x100
+#define PAGE_1K 0
+#define PAGE_4K 0x10
+#define PAGE_64K 0x80
+#define PAGE_1M 0x90
+#define PAGE_READ 0
+#define PAGE_WRITE 0x20
+#define PAGE_USER_WRITE 0x60
+#define PAGE_CHANGED 4
+#define PAGE_SHARED 2
+#define PAGE_NORMAL (PAGE_WRITE | PAGE_CHANGED)
+
+#define EVENT_MISS_READ 0x40
+#define EVENT_MISS_WRITE 0x60
+#define EVENT_FIRST_WRITE 0x80
+#define EVENT_PROTECTION_READ 0xA0
+#define EVENT_PROTECTION_WRITE 0xC0
+#define EVENT_ADDRESS_READ 0xE0
+#define EVENT_ADDRESS_WRITE 0x100
+#define EVENT_TRAPA 0x160
+
+//The entries from this one always stay in the table. The others are for the pages that are added when they are missing.
+#define FIRST_FIXED 40
+#define ENTRY_QUEUE_A 62
+#define ENTRY_QUEUE_B 63
+
+#define MEMORY 0x0C400000
+#define BIG_PAGE 0x02000000
+#define MEDIUM_PAGE 0x02100000
+#define SMALL_PAGE 0x02200000
+#define TINY_PAGES 0x02201000
+#define READ_ONLY_PAGE 0x02300000
+#define NEW_PAGE 0x02301000
+#define PROCESS_PAGE 0x02302000
+#define USER_CODE_PAGE 0x02303000
+#define HIGH_PAGE 0xC2304000
+#define MISSING_PAGES 0x10000000
+#define MISSING_PAGE_COUNT 100
+#define NOTHING 0x30000000
+
+//The table is only emptied and turned off in the first frames. KallistiOS never does it: more than 150000 changes of the table come after this.
+#define FRAMES_WITH_NEW_TABLE 8
+
+#define ADDED_PAGES RESULTS[4]
+#define EXCEPTIONS RESULTS[5]
+#define LAST_EVENT RESULTS[6]
+#define LAST_ADDRESS RESULTS[7]
+
+extern const u8 tlb_vectors[];
+extern const u16 user_code[], user_code_end[];
+extern const u32 resume_address;
+u32 run_user(u32 code, u32 address);
+
+static u32 test_count, good_tests;
+
+static void add_result(u32 good)
+{
+	good_tests |= (good ? 1 : 0) << test_count;
+	test_count++;
+}
+
+//---- Table ----
+
+static u32 get_missing_page(u32 address)
+{
+	u32 index = (address - MISSING_PAGES) >> 12;
+	return 0x0C600000 + ((index * 37 + 5) & 0x7F) * 0x1000;
+}
+
+void handle_miss(void)
+{
+	u32 address = TEA;
+	if(address - MISSING_PAGES < MISSING_PAGE_COUNT * 0x1000) {
+		//The exception has already changed PTEH
+		PTEL = get_missing_page(address) | PAGE_VALID | PAGE_4K | PAGE_NORMAL | PAGE_SHARED;
+		__asm__ volatile("ldtlb");
+		ADDED_PAGES++;
+	} else {
+		u32 pc;
+		EXCEPTIONS++;
+		LAST_EVENT = EXPEVT;
+		LAST_ADDRESS = address;
+		__asm__ volatile("stc spc, %0" : "=r"(pc));
+		__asm__ volatile("ldc %0, spc" : : "r"(pc + 2));
+	}
+}
+
+void handle_exception(void)
+{
+	u32 event = EXPEVT, pc, mode;
+	EXCEPTIONS++;
+	LAST_EVENT = event;
+	LAST_ADDRESS = TEA;
+	__asm__ volatile("stc spc, %0" : "=r"(pc));
+	if(event == EVENT_TRAPA) {
+		//The end of user_code
+		__asm__ volatile("stc ssr, %0" : "=r"(mode));
+		__asm__ volatile("ldc %0, ssr" : : "r"(mode | 0x40000000));
+		pc = resume_address;
+	} else if(event == EVENT_FIRST_WRITE) {
+		//The page can be written from now on, and the instruction runs again
+		TABLE_SEARCH = (TEA & 0xFFFFFC00) | (PTEH & 0xFF) | 0x300;
+	} else {
+		pc += 2;
+	}
+	__asm__ volatile("ldc %0, spc" : : "r"(pc));
+}
+
+static void set_page(u32 entry, u32 address, u32 target, u32 flags, u32 process)
+{
+	u32 control = MMUCR;
+	MMUCR = (control & ~NEXT_ENTRY(63)) | NEXT_ENTRY(entry);
+	PTEH = address | process;
+	PTEL = target | flags | PAGE_VALID;
+	__asm__ volatile("ldtlb\n\tnop\n\tnop");
+	MMUCR = control;
+	PTEH = 0;
+}
+
+//---- Accesses: an exception leaves out the instruction ----
+
+static u32 read32(u32 address)
+{
+	u32 value = 0;
+	__asm__ volatile("mov.l @%1, %0" : "+r"(value) : "r"(address) : "memory");
+	return value;
+}
+
+static u32 read16(u32 address)
+{
+	u32 value = 0;
+	__asm__ volatile("mov.w @%1, %0" : "+r"(value) : "r"(address) : "memory");
+	return value & 0xFFFF;
+}
+
+static void write32(u32 address, u32 value)
+{
+	__asm__ volatile("mov.l %0, @%1" : : "r"(value), "r"(address) : "memory");
+}
+
+static void write16(u32 address, u32 value)
+{
+	__asm__ volatile("mov.w %0, @%1" : : "r"(value), "r"(address) : "memory");
+}
+
+static u32 read_memory(u32 address)
+{
+	return REG32(0xA0000000 | address);
+}
+
+static u32 has_event(u32 count, u32 event, u32 address)
+{
+	return EXCEPTIONS == count + 1 && LAST_EVENT == event && LAST_ADDRESS == address;
+}
+
+//The recompiler translates this function when there is no virtual memory yet, then it's used for virtual addresses
+static __attribute__((noinline)) void copy_words(u32 target, u32 source, u32 count)
+{
+	u32 i;
+	for(i = 0; i < count; i++) {
+		REG32(target + i * 4) = REG32(source + i * 4);
+	}
+}
+
+static void set_queues(u32 target)
+{
+	//Like mmu_set_sq_addr of KallistiOS: 2 MB
+	TABLE_DATA(ENTRY_QUEUE_A) = (target & 0x1FF00000) | PAGE_VALID | PAGE_1M | PAGE_USER_WRITE | 8 | PAGE_CHANGED;
+	TABLE_DATA(ENTRY_QUEUE_B) = ((target & 0x1FF00000) + 0x100000) | PAGE_VALID | PAGE_1M | PAGE_USER_WRITE | 8 | PAGE_CHANGED;
+}
+
+static u32 send_queue(u32 target, u32 value)
+{
+	volatile u32* queue = (volatile u32*)(0xE0000000 | (target & 0xFFFE0));
+	u32 i;
+	set_queues(target);
+	for(i = 0; i < 8; i++) {
+		queue[i] = value + i;
+	}
+	__asm__ volatile("pref @%0" : : "r"(queue) : "memory");
+	return read_memory(target) == value && read_memory(target + 28) == value + 7;
+}
+
+//---- Tests ----
+
+static void set_fixed_pages(u32 clear)
+{
+	MMUCR = FIRST_FIXED_ENTRY(FIRST_FIXED) | QUEUES_PRIVILEGED | clear | TABLE_ON;
+	set_page(ENTRY_QUEUE_A, 0xE0000000, 0, PAGE_1M | PAGE_NORMAL, 0);
+	set_page(ENTRY_QUEUE_B, 0xE0100000, 0x00100000, PAGE_1M | PAGE_NORMAL, 0);
+	set_page(61, BIG_PAGE, MEMORY, PAGE_1M | PAGE_NORMAL, 0);
+	set_page(60, MEDIUM_PAGE, MEMORY + 0x110000, PAGE_64K | PAGE_NORMAL, 0);
+	set_page(59, SMALL_PAGE, MEMORY + 0x123000, PAGE_4K | PAGE_NORMAL, 0);
+	//4 pages of 1 KB: in the other order
+	set_page(58, TINY_PAGES, MEMORY + 0x124C00, PAGE_1K | PAGE_NORMAL, 0);
+	set_page(57, TINY_PAGES + 0x400, MEMORY + 0x124800, PAGE_1K | PAGE_NORMAL, 0);
+	set_page(56, TINY_PAGES + 0x800, MEMORY + 0x124400, PAGE_1K | PAGE_NORMAL, 0);
+	set_page(55, TINY_PAGES + 0xC00, MEMORY + 0x124000, PAGE_1K | PAGE_NORMAL, 0);
+	set_page(54, READ_ONLY_PAGE, MEMORY + 0x125000, PAGE_4K | PAGE_READ | PAGE_CHANGED, 0);
+	set_page(53, NEW_PAGE, MEMORY + 0x126000, PAGE_4K | PAGE_WRITE, 0);
+	set_page(52, PROCESS_PAGE, MEMORY + 0x127000, PAGE_4K | PAGE_NORMAL, 1);
+	set_page(51, PROCESS_PAGE, MEMORY + 0x128000, PAGE_4K | PAGE_NORMAL, 2);
+	set_page(50, USER_CODE_PAGE, MEMORY + 0x129000, PAGE_4K | PAGE_USER_WRITE | PAGE_CHANGED, 0);
+	set_page(49, HIGH_PAGE, MEMORY + 0x12A000, PAGE_4K | PAGE_NORMAL, 0);
+}
+
+static void run_tests(u32 seed, u32 new_table)
+{
+	u32 i, sum, value, count, errors;
+	test_count = 0;
+	good_tests = 0;
+	RESULTS[64 + (seed & 7)] = seed;
+
+	//0: without virtual memory (or with real addresses)
+	copy_words(0xAC000000 | (MEMORY + 0x130000), 0xAC200100, 8);
+	add_result(read_memory(MEMORY + 0x130000 + (seed & 7) * 4) == seed);
+
+	//1: the same function, with virtual addresses
+	set_fixed_pages(new_table ? TABLE_CLEAR : 0);
+	write32(BIG_PAGE + 0x4000, seed * 3);
+	copy_words(MEDIUM_PAGE + 0x8000, BIG_PAGE + 0x4000, 8);
+	add_result(read_memory(MEMORY + 0x4000) == seed * 3 && read_memory(MEMORY + 0x118000) == seed * 3);
+
+	//2: pages of all sizes
+	errors = 0;
+	for(i = 0; i < 0x1000; i += 0x3FC) {
+		write32(SMALL_PAGE + i, seed + i);
+		write32(TINY_PAGES + i, seed ^ i);
+	}
+	for(i = 0; i < 0x1000; i += 0x3FC) {
+		errors += read_memory(MEMORY + 0x123000 + i) != seed + i || read_memory(MEMORY + 0x124000 + (i ^ 0xC00)) != (seed ^ i);
+		errors += read32(SMALL_PAGE + i) != seed + i || read32(TINY_PAGES + i) != (seed ^ i);
+	}
+	add_result(errors == 0);
+
+	//3: the same address, then another page in the same entry, with LDTLB and with the memory of the table
+	write32(0xAC000000 | (MEMORY + 0x131000), seed + 1);
+	write32(0xAC000000 | (MEMORY + 0x132000), seed + 2);
+	value = read32(SMALL_PAGE) == seed;
+	set_page(59, SMALL_PAGE, MEMORY + 0x131000, PAGE_4K | PAGE_NORMAL, 0);
+	value += read32(SMALL_PAGE) == seed + 1;
+	TABLE_DATA(59) = (MEMORY + 0x132000) | PAGE_VALID | PAGE_4K | PAGE_NORMAL;
+	value += read32(SMALL_PAGE) == seed + 2;
+	add_result(value == 3);
+
+	//4: more missing pages than places in the table, two times. The fixed pages stay.
+	count = ADDED_PAGES;
+	sum = 0;
+	for(i = 0; i < MISSING_PAGE_COUNT * 2; i++) {
+		u32 address = MISSING_PAGES + (i % MISSING_PAGE_COUNT) * 0x1000 + (i & 0x3FF) * 4;
+		write32(address, seed + i);
+		sum += read_memory(get_missing_page(address) + (address & 0xFFF)) == seed + i && read32(address) == seed + i;
+	}
+	add_result(sum == MISSING_PAGE_COUNT * 2 && ADDED_PAGES == count + MISSING_PAGE_COUNT * 2 && read32(BIG_PAGE + 0x4000) == seed * 3);
+
+	//5, 6: no page
+	count = EXCEPTIONS;
+	add_result(read32(NOTHING + 0x10) == 0 && has_event(count, EVENT_MISS_READ, NOTHING + 0x10));
+	count = EXCEPTIONS;
+	write32(NOTHING + 0x20, 1);
+	add_result(has_event(count, EVENT_MISS_WRITE, NOTHING + 0x20));
+
+	//7: a page that can only be read. The first access is allowed, and must not allow the next ones.
+	write32(0xAC000000 | (MEMORY + 0x125040), seed);
+	count = EXCEPTIONS;
+	value = read32(READ_ONLY_PAGE + 0x40) == seed && EXCEPTIONS == count;
+	write32(READ_ONLY_PAGE + 0x40, 0);
+	add_result(value && has_event(count, EVENT_PROTECTION_WRITE, READ_ONLY_PAGE + 0x40) && read_memory(MEMORY + 0x125040) == seed);
+
+	//8: the first write to a page: one exception, then the page is normal
+	count = EXCEPTIONS;
+	value = read32(NEW_PAGE + 0x80) != seed + 5 && EXCEPTIONS == count;
+	write32(NEW_PAGE + 0x80, seed + 5);
+	value += has_event(count, EVENT_FIRST_WRITE, NEW_PAGE + 0x80);
+	write32(NEW_PAGE + 0x84, seed + 6);
+	add_result(value == 2 && EXCEPTIONS == count + 1 && read_memory(MEMORY + 0x126080) == seed + 5 && read_memory(MEMORY + 0x126084) == seed + 6);
+
+	//9 to 12: addresses that aren't a multiple of the size, with and without a page
+	count = EXCEPTIONS;
+	add_result(read32(BIG_PAGE + 0x4001) == 0 && has_event(count, EVENT_ADDRESS_READ, BIG_PAGE + 0x4001));
+	count = EXCEPTIONS;
+	add_result(read16(BIG_PAGE + 0x4003) == 0 && has_event(count, EVENT_ADDRESS_READ, BIG_PAGE + 0x4003));
+	count = EXCEPTIONS;
+	write32(BIG_PAGE + 0x4002, 0);
+	add_result(has_event(count, EVENT_ADDRESS_WRITE, BIG_PAGE + 0x4002) && read_memory(MEMORY + 0x4000) == seed * 3);
+	count = EXCEPTIONS;
+	write16(0xAC000001 | MEMORY, 0);
+	add_result(has_event(count, EVENT_ADDRESS_WRITE, 0xAC000001 | MEMORY));
+
+	//13: 2 processes with the same address
+	write32(0xAC000000 | (MEMORY + 0x127000), seed + 7);
+	write32(0xAC000000 | (MEMORY + 0x128000), seed + 8);
+	PTEH = 1;
+	value = read32(PROCESS_PAGE) == seed + 7;
+	PTEH = 2;
+	value += read32(PROCESS_PAGE) == seed + 8;
+	PTEH = 1;
+	value += read32(PROCESS_PAGE) == seed + 7;
+	PTEH = 0;
+	count = EXCEPTIONS;
+	add_result(value == 3 && read32(PROCESS_PAGE) == 0 && has_event(count, EVENT_MISS_READ, PROCESS_PAGE));
+
+	//14: a page after C0000000
+	write32(HIGH_PAGE + 0x100, seed + 9);
+	add_result(read_memory(MEMORY + 0x12A100) == seed + 9 && read32(HIGH_PAGE + 0x100) == seed + 9);
+
+	//15: without the privileged mode. The page has been used just before, but only the privileged mode can use it.
+	for(i = 0; user_code + i < user_code_end; i++) {
+		write16(USER_CODE_PAGE + i * 2, user_code[i]);
+	}
+	write32(USER_CODE_PAGE + 0x100, seed + 10);
+	value = read32(BIG_PAGE + 0x4000) == seed * 3;
+	count = EXCEPTIONS;
+	value += run_user(USER_CODE_PAGE, USER_CODE_PAGE + 0x100) == seed + 10 && has_event(count, EVENT_TRAPA, LAST_ADDRESS);
+	count = EXCEPTIONS;
+	value += run_user(USER_CODE_PAGE, BIG_PAGE + 0x4000) == 0 && EXCEPTIONS == count + 2 && LAST_ADDRESS == BIG_PAGE + 0x4000;
+	add_result(value == 3 && read32(BIG_PAGE + 0x4000) == seed * 3);
+
+	//16: off and on again: the pages are still in the table
+	if(new_table) {
+		MMUCR &= ~TABLE_ON;
+		MMUCR |= TABLE_ON;
+	}
+	write32(BIG_PAGE + 0x4004, seed + 11);
+	add_result(read_memory(MEMORY + 0x4004) == seed + 11);
+
+	//17: the target of the store queues changes 1000 times. Programs made with KallistiOS do this for each texture and each list.
+	errors = 0;
+	for(i = 0; i < 1000; i++) {
+		static const u32 targets[] = { MEMORY + 0x140000, 0x04600000, MEMORY + 0x250000, 0x05300000 };
+		errors += !send_queue(targets[i & 3] + (i & 0xFC) * 8, seed * 1000 + i);
+	}
+	RESULTS[3] += errors;
+	add_result(errors == 0);
+
+	//18: store queues without a target
+	count = EXCEPTIONS;
+	write32(0xE0300000, 1);
+	add_result(has_event(count, EVENT_MISS_WRITE, 0xE0300000));
+
+	//19: an empty table
+	if(new_table) {
+		MMUCR |= TABLE_CLEAR;
+		count = EXCEPTIONS;
+		add_result(read32(BIG_PAGE + 0x4000) == 0 && has_event(count, EVENT_MISS_READ, BIG_PAGE + 0x4000));
+		MMUCR = 0;
+	} else {
+		add_result(1);
+	}
+}
+
+int main(void)
+{
+	u32 frame = 0, all_good = 0xFFFFFFFF, i;
+	init_picture();
+	for(i = 0; i < 128; i++) {
+		RESULTS[i] = 0;
+	}
+	__asm__ volatile("ldc %0, vbr" : : "r"(tlb_vectors));
+	__asm__ volatile("ldc %0, sr" : : "r"(0x400000F0));
+	for(;;) {
+		//The tests take a part of the frame: they start at its beginning
+		wait_interrupt(INT_VBLANK_OUT);
+		run_tests(frame + 1, frame < FRAMES_WITH_NEW_TABLE);
+		all_good &= good_tests;
+		RESULTS[1] = test_count;
+		RESULTS[2] = all_good;
+		draw_results(test_count, all_good);
+		RESULTS[0] = ++frame;
+	}
+}
+
+#elif TEST == TEST_CODE
+
+//A very big program: 100000 small functions, all of them in each frame. RESULTS: [0] frames, [1] sum, [2] number of wrong sums
+#define FUNCTIONS 0x8C400000
+#define FUNCTION_COUNT 100000
+#define FUNCTION_SIZE 32
+
+int main(void)
+{
+	u32 frame = 0, i, sum;
+	init_picture();
+	RESULTS[2] = 0;
+	for(i = 0; i < FUNCTION_COUNT; i++) {
+		//mov.l @r5, r1; add r1, r4; add #i, r4; mov.l r4, @r5; rts; mov r4, r0
+		static const u16 code[] = { 0x6152, 0x341C, 0x7400, 0x2542, 0x000B, 0x6043 };
+		volatile u16* target = (volatile u16*)(FUNCTIONS | 0x20000000) + i * FUNCTION_SIZE / 2;
+		u32 j;
+		for(j = 0; j < sizeof(code) / 2; j++) {
+			target[j] = code[j] | (j == 2 ? i & 0x7F : 0);
+		}
+	}
+	for(;;) {
+		u32 expected = 0, previous = 0;
+		static volatile u32 value;
+		wait_interrupt(INT_VBLANK_IN);
+		value = 0;
+		sum = 0;
+		for(i = 0; i < FUNCTION_COUNT; i++) {
+			sum = ((u32 (*)(u32, volatile u32*))(FUNCTIONS + i * FUNCTION_SIZE))(sum & 0xFFFF, &value);
+			expected = (expected & 0xFFFF) + previous + (i & 0x7F);
+			previous = expected;
+		}
+		RESULTS[1] = sum;
+		RESULTS[2] += sum != expected;
+		draw_results(1, RESULTS[2] == 0);
 		RESULTS[0] = ++frame;
 	}
 }

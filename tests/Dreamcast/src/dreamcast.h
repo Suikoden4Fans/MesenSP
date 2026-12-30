@@ -15,9 +15,11 @@ typedef signed int s32;
 #define INTERRUPTS REG32(0xA05F6900)
 #define INT_RENDER_DONE (1 << 2)
 #define INT_VBLANK_IN (1 << 3)
+#define INT_VBLANK_OUT (1 << 4)
 #define INT_OPAQUE_DONE (1 << 7)
 #define INT_TRANSLUCENT_DONE (1 << 9)
 #define INT_MAPLE_DONE (1 << 12)
+#define INT_DISC_DMA_DONE (1 << 14)
 #define INT_PUNCHTHROUGH_DONE (1 << 21)
 
 //Video memory: the "32-bit" addresses are used for the picture and the lists, the "64-bit" ones for the textures

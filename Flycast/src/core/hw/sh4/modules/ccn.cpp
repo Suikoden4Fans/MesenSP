@@ -49,6 +49,8 @@ static void CCN_MMUCR_write(u32 addr, u32 value)
 
 		temp.TI = 0;
 	}
+	if (temp.SV != CCN_MMUCR.SV || temp.SQMD != CCN_MMUCR.SQMD)	// MesenSP
+		DreamcastMmu::ClearCache();
 	CCN_MMUCR = temp;
 
 	if (mmu_changed_state)

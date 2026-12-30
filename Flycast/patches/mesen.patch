@@ -107,6 +107,17 @@
  			arm_mainloop(arm_Reg, recompiler::EntryPoints);
  		}
  		timeStep();
+--- a/core/hw/arm7/arm7_rec_x64.cpp
++++ b/core/hw/arm7/arm7_rec_x64.cpp
+@@ -93,7 +93,7 @@
+ 	static const u32 C_FLAG = 1 << 29;
+ 	static const u32 V_FLAG = 1 << 28;
+ 
+-	Xbyak::util::Cpu cpu;
++	static inline const Xbyak::util::Cpu cpu;	// MesenSP: see rec_x64.cpp
+ 
+ 	Xbyak::Operand getOperand(const ArmOp::Operand& arg, Xbyak::Reg32 scratch_reg)
+ 	{
 --- a/core/hw/maple/maple_devs.cpp
 +++ b/core/hw/maple/maple_devs.cpp
 @@ -10,6 +10,7 @@
@@ -181,6 +192,17 @@
  void rescheduleSPG();
 +// MesenSP: line of the picture that is being drawn, number of cycles since its start, and length of a line
 +void spg_GetPosition(u32& line, u32& cycle, u32& lineCycles);
+--- a/core/hw/sh4/dyna/blockmanager.cpp
++++ b/core/hw/sh4/dyna/blockmanager.cpp
+@@ -61,7 +61,7 @@
+ 
+ 	if (addr & 1)
+ 	{
+-		switch (addr)
++		switch (DreamcastMmu::IsWindowsCe() ? addr : 1)	// MesenSP
+ 		{
+ #ifdef USE_WINCE_HACK
+ 		case 0xfffffde7: // GetTickCount
 --- a/core/hw/sh4/dyna/decoder.cpp
 +++ b/core/hw/sh4/dyna/decoder.cpp
 @@ -18,6 +18,7 @@
@@ -221,7 +243,7 @@
  					dec_End(state.cpu.rpc,BET_StaticJump,false);
 --- a/core/hw/sh4/dyna/driver.cpp
 +++ b/core/hw/sh4/dyna/driver.cpp
-@@ -12,6 +12,7 @@
+@@ -12,10 +12,11 @@
  #include "ngen.h"
  #include "decoder.h"
  #include "oslib/virtmem.h"
@@ -229,6 +251,11 @@
  
  #if FEAT_SHREC != DYNAREC_NONE
  
+-constexpr u32 CODE_SIZE = 10_MB;
++constexpr u32 CODE_SIZE = 64_MB;	// MesenSP: big programs need more than 10 MB, and are translated again each time that this is full
+ constexpr u32 TEMP_CODE_SIZE = 1_MB;
+ constexpr u32 FULL_SIZE = CODE_SIZE + TEMP_CODE_SIZE;
+ DECLARE_CODE_CACHE(SH4_TCB, FULL_SIZE)
 @@ -184,6 +185,7 @@
  	verify(rbi->code != nullptr);
  
@@ -265,9 +292,106 @@
  				UpdateSystem_INTC();
  			} catch (const SH4ThrownException& ex) {
  				Do_Exception(ex.epc, ex.expEvn);
+--- a/core/hw/sh4/interpr/sh4_opcodes.cpp
++++ b/core/hw/sh4/interpr/sh4_opcodes.cpp
+@@ -1116,6 +1116,7 @@
+ 	UTLB[CCN_MMUCR.URC].Assistance = CCN_PTEA;
+ 
+ 	UTLB_Sync(CCN_MMUCR.URC);
++	DreamcastMmu::SelectNextEntry();	// MesenSP
+ }
+ 
+ //ocbi @<REG_N>
+--- a/core/hw/sh4/modules/ccn.cpp
++++ b/core/hw/sh4/modules/ccn.cpp
+@@ -49,6 +49,8 @@
+ 
+ 		temp.TI = 0;
+ 	}
++	if (temp.SV != CCN_MMUCR.SV || temp.SQMD != CCN_MMUCR.SQMD)	// MesenSP
++		DreamcastMmu::ClearCache();
+ 	CCN_MMUCR = temp;
+ 
+ 	if (mmu_changed_state)
 --- a/core/hw/sh4/modules/fastmmu.cpp
 +++ b/core/hw/sh4/modules/fastmmu.cpp
-@@ -334,4 +334,39 @@
+@@ -178,6 +178,12 @@
+ 
+ bool UTLB_Sync(u32 entry)
+ {
++	// MesenSP: only for Windows CE
++	if (!DreamcastMmu::IsWindowsCe())
++	{
++		DreamcastMmu::ProcessTableChange(entry);
++		return true;
++	}
+ 	TLB_Entry& tlb_entry = UTLB[entry];
+ 	u32 sz = tlb_entry.Data.SZ1 * 2 + tlb_entry.Data.SZ0;
+ 
+@@ -189,24 +195,6 @@
+ 	lru_address = tlb_entry.Address.VPN << 10;
+ 
+ 	cache_entry(tlb_entry);
+-
+-	if (!mmu_enabled())
+-	{
+-		if ((tlb_entry.Address.VPN & (0xFC000000 >> 10)) == (0xE0000000 >> 10))
+-		{
+-			// Used when FullMMU is off
+-			u32 vpn_sq = ((tlb_entry.Address.VPN & 0x7FFFF) >> 10) & 0x3F;//upper bits are always known [0xE0/E1/E2/E3]
+-			sq_remap[vpn_sq] = tlb_entry.Data.PPN << 10;
+-		}
+-		else if (CCN_MMUCR.AT == 1 && tlb_entry.Address.VPN != 0x30040 && tlb_entry.Address.VPN != 0x30000 && tlb_entry.Data.V == 1)
+-		{
+-			// Enable Full MMU if not an expected store queue mapping
+-			// VPN checks to ignore many arcade and Visual Concepts games presumably bogus mappings
+-			mmuOn = true;
+-			NOTICE_LOG(SH4, "Enabling on-demand Full MMU support");
+-			mmu_set_state();
+-		}
+-	}
+ 	return true;
+ }
+ 
+@@ -217,6 +205,13 @@
+ //Do a full lookup on the UTLB entry's
+ MmuError mmu_full_lookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
+ {
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++	{
++		const TLB_Entry *entry = DreamcastMmu::Find(va, rv);
++		if (tlb_entry_ret != nullptr)
++			*tlb_entry_ret = entry;
++		return entry != nullptr ? MmuError::NONE : MmuError::TLB_MISS;
++	}
+ 	if (lru_entry != NULL)
+ 	{
+ 		if (/*lru_entry->Data.V == 1 && */
+@@ -280,6 +275,8 @@
+ template<u32 translation_type>
+ MmuError mmu_full_SQ(u32 va, u32& rv)
+ {
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++		return DreamcastMmu::TranslateStoreQueue(va, rv);
+ 	MmuError lookup = mmu_full_lookup(va, nullptr, rv);
+ 
+ 	if (lookup != MmuError::NONE)
+@@ -295,6 +292,8 @@
+ template<u32 translation_type>
+ MmuError mmu_data_translation(u32 va, u32& rv)
+ {
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++		return DreamcastMmu::TranslateData(va, translation_type == MMU_TT_DWRITE, rv);
+ 	if (fast_reg_lut[va >> 29] != 0)
+ 	{
+ 		rv = va;
+@@ -330,8 +329,48 @@
+ 
+ void mmu_flush_table()
+ {
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++		DreamcastMmu::ClearTable();
+ 	lru_entry = nullptr;
  	flush_cache();
  	mmuAddressLUTFlush(true);
  }
@@ -276,20 +400,23 @@
 +std::vector<TLB_Entry> mmu_get_table()
 +{
 +	std::vector<TLB_Entry> entries;
-+	for (u32 i = 0; i < full_table_size; i++)
++	for (u32 i = 0; i < full_table_size && DreamcastMmu::IsWindowsCe(); i++)
 +		entries.push_back(full_table[i].entry);
 +	return entries;
 +}
 +
 +void mmu_set_table(const std::vector<TLB_Entry>& entries)
 +{
-+	for (const TLB_Entry& entry : entries)
-+		cache_entry(entry);
++	if (DreamcastMmu::IsWindowsCe())
++		for (const TLB_Entry& entry : entries)
++			cache_entry(entry);
 +}
 +
 +// MesenSP: like mmu_full_lookup, but nothing changes in the console (for the debugger's windows)
 +bool mmu_find_address(u32 va, u32& rv)
 +{
++	if (!DreamcastMmu::IsWindowsCe())
++		return DreamcastMmu::Find(va, rv) != nullptr;
 +	const TLB_Entry *entry;
 +	TLB_Entry resolvedEntry;
 +	if (!find_entry(va, &entry))
@@ -307,17 +434,106 @@
 +	return true;
 +}
  #endif 	// FAST_MMU
+--- a/core/hw/sh4/modules/mmu.cpp
++++ b/core/hw/sh4/modules/mmu.cpp
+@@ -439,6 +439,8 @@
+ 
+ void mmu_set_state()
+ {
++	bool windowsCe = CCN_MMUCR.AT == 1 && DreamcastMmu::IsWindowsCe();	// MesenSP
++	bool newWindowsCe = false;
+ 	if (CCN_MMUCR.AT == 1)
+ 	{
+ 		// Detect if we're running Windows CE
+@@ -447,14 +449,26 @@
+ 				|| memcmp(GetMemPtr(0x8c011118, 4), magic, sizeof(magic)) == 0)
+ 		{
+ 			mmuOn = true;
++			newWindowsCe = !windowsCe;	// MesenSP
++			windowsCe = true;
+ 			NOTICE_LOG(SH4, "Enabling Full MMU support");
+ 		}
++		// MesenSP: the pages are still there when a program turns the MMU on again
++		else if (!windowsCe && DreamcastMmu::NeedsVirtualMemory())
++			mmuOn = true;
+ 	}
+ 	else
+ 	{
+ 		mmuOn = false;
+ 	}
+ 
++	// MesenSP: Windows CE uses the table of fastmmu.cpp
++	DreamcastMmu::SetState(mmuOn, windowsCe);
++	if (newWindowsCe)
++		for (u32 i = 0; i < std::size(UTLB); i++)
++			if (UTLB[i].Data.V == 1)
++				UTLB_Sync(i);
++
+ 	SetMemoryHandlers();
+ 	setSqwHandler();
+ }
+@@ -492,6 +506,7 @@
+ {
+ 	memset(UTLB, 0, sizeof(UTLB));
+ 	memset(ITLB, 0, sizeof(ITLB));
++	DreamcastMmu::Reset();	// MesenSP
+ 	mmu_set_state();
+ 	mmu_flush_table();
+ 	memset(sq_remap, 0, sizeof(sq_remap));
+@@ -590,6 +605,7 @@
+ 
+ 	deser >> UTLB;
+ 	deser >> ITLB;
++	DreamcastMmu::ProcessStateLoaded();	// MesenSP
+ 
+ 	deser >> sq_remap;
+ 	deser.skip(64 * 4, Deserializer::V23); // ITLB_LRU_USE
 --- a/core/hw/sh4/modules/mmu.h
 +++ b/core/hw/sh4/modules/mmu.h
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  #include "types.h"
  #include "hw/sh4/sh4_mmr.h"
  #include "hw/sh4/dyna/ngen.h"
++#include "DreamcastMmu.h"	// MesenSP
 +#include <vector>	// MesenSP
  
  //Translation Types
  //Opcode read
-@@ -167,3 +168,8 @@
+@@ -81,6 +83,8 @@
+ 		rv = va;
+ 		return MmuError::NONE;
+ 	}
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++		return DreamcastMmu::TranslateCode(va, rv);
+ 
+ 	return mmu_full_lookup(va, nullptr, rv);
+ }
+@@ -94,10 +98,9 @@
+ 
+ inline static bool mmu_is_translated(u32 va, u32 size)
+ {
+-#ifndef FAST_MMU
+-	if (va & (std::min(size, 4u) - 1))
++	// MesenSP: unaligned addresses are errors, and the store queues need a page, too
++	if (!DreamcastMmu::IsWindowsCe() && ((va & (std::min(size, 4u) - 1)) || (va & 0xFC000000) == 0xE0000000))
+ 		return true;
+-#endif
+ 
+ 	if (fast_reg_lut[va >> 29] != 0)
+ 		return false;
+@@ -122,6 +125,11 @@
+ 
+ static inline void mmuAddressLUTFlush(bool full)
+ {
++	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
++	{
++		DreamcastMmu::ClearCache();
++		return;
++	}
+ 	if (full)
+ 		memset(mmuAddressLUT, 0, sizeof(mmuAddressLUT) / 2);	// flush user memory
+ 	else
+@@ -167,3 +175,8 @@
  
  void mmu_serialize(Serializer& ser);
  void mmu_deserialize(Deserializer& deser);
@@ -345,6 +561,35 @@
  }
  
  static s64 read_TMU_TCNTch(u32 ch) {
+--- a/core/hw/sh4/sh4_core_regs.cpp
++++ b/core/hw/sh4/sh4_core_regs.cpp
+@@ -5,6 +5,7 @@
+ #include "types.h"
+ #include "sh4_core.h"
+ #include "sh4_interrupts.h"
++#include "DreamcastMmu.h"	// MesenSP
+ #if defined(__ANDROID__) && HOST_CPU == CPU_ARM
+ #include <fenv.h>
+ #endif
+@@ -29,6 +30,7 @@
+ 	{
+ 		if (Sh4cntx.old_sr.RB)
+ 			ChangeGPR();//switch
++		DreamcastMmu::ProcessUserMode();	// MesenSP
+ 	}
+ 
+ 	Sh4cntx.old_sr.status = Sh4cntx.sr.status;
+--- a/core/hw/sh4/sh4_cycles.cpp
++++ b/core/hw/sh4/sh4_cycles.cpp
+@@ -65,7 +65,7 @@
+ 	if (isMemOp[opcode->ex_type])
+ 	{
+ 		if (++memOps < 4)
+-			cycles = mmu_enabled() ? 5 : 2;
++			cycles = 2;	// MesenSP: not more with the MMU (as in newer versions of Flycast)
+ 	}
+ 	// TODO only for mem read?
+ #endif
 --- a/core/hw/sh4/sh4_cycles.h
 +++ b/core/hw/sh4/sh4_cycles.h
 @@ -21,6 +21,7 @@
@@ -410,6 +655,17 @@
  /*
  	Tick for *cycles*
  */
+--- a/core/oslib/virtmem.h
++++ b/core/oslib/virtmem.h
+@@ -3,7 +3,7 @@
+ 
+ #if defined(_WIN32) || defined(__APPLE__) || defined(__SWITCH2__)
+ #define DECLARE_CODE_CACHE(Name, Size) static u8 *Name;
+-#elif defined(__ANDROID__)
++#elif defined(__ANDROID__) || (defined(__linux__) && HOST_CPU == CPU_X64)	// MesenSP: the library doesn't need to contain it
+ #define DECLARE_CODE_CACHE(Name, Size) alignas(4096) static u8 Name[Size];
+ #elif defined(__OpenBSD__)
+ #define DECLARE_CODE_CACHE(Name, Size) alignas(4096) static u8 Name[Size] __attribute__((section(".openbsd.mutable")));
 --- a/core/rec-x64/rec_x64.cpp
 +++ b/core/rec-x64/rec_x64.cpp
 @@ -21,6 +21,8 @@
@@ -475,7 +731,36 @@
  		mov(dword[rax], ecx);
  		call(UpdateSystem_INTC);
  		jmp(run_loop);
-@@ -847,7 +866,7 @@
+@@ -817,7 +836,13 @@
+ #ifdef FAST_MMU
+ 			Xbyak::Label inCache;
+ 			Xbyak::Label done;
++			Xbyak::Label lookup;	// MesenSP
+ 
++			if (!DreamcastMmu::IsWindowsCe() && op.size > 1)	// MesenSP: unaligned addresses are errors, like on the console
++			{
++				test(call_regs[0], std::min<u32>(op.size, 4) - 1);
++				jne(lookup);
++			}
+ 			mov(eax, call_regs[0]);
+ 			shr(eax, 12);
+ 			if ((uintptr_t)mmuAddressLUT >> 32 != 0)
+@@ -831,10 +856,12 @@
+ 			}
+ 			test(eax, eax);
+ 			jne(inCache);
++			L(lookup);
+ #endif
+-			mov(call_regs[1], write);
++			// MesenSP
++			mov(call_regs[1], DreamcastMmu::IsWindowsCe() ? write : op.size | (write ? DreamcastMmu::WriteAccess : 0));
+ 			mov(call_regs[2], block->vaddr + op.guest_offs - (op.delay_slot ? 2 : 0));	// pc
+-			GenCall(mmuDynarecLookup);
++			GenCall(DreamcastMmu::IsWindowsCe() ? mmuDynarecLookup : DreamcastMmu::Lookup);
+ 			mov(call_regs[0], eax);
+ #ifdef FAST_MMU
+ 			jmp(done);
+@@ -847,7 +874,7 @@
  	}
  	bool GenReadMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
  	{
@@ -484,7 +769,7 @@
  			return false;
  		void *ptr;
  		bool isram;
-@@ -970,7 +989,7 @@
+@@ -970,7 +997,7 @@
  
  	bool GenWriteMemImmediate(const shil_opcode& op, RuntimeBlockInfo* block)
  	{
@@ -493,7 +778,7 @@
  			return false;
  		void *ptr;
  		bool isram;
-@@ -1181,6 +1200,21 @@
+@@ -1181,6 +1208,21 @@
  							jmp((const void *)addrspace::write64);	// tail call
  						continue;
  					}
@@ -515,6 +800,15 @@
  					else
  					{
  						// Slow path
+@@ -1288,7 +1330,7 @@
+ 	std::vector<CC_PS> CC_pars;
+ 
+ 	X64RegAlloc regalloc;
+-	Xbyak::util::Cpu cpu;
++	static inline const Xbyak::util::Cpu cpu;	// MesenSP: CPUID is slow in virtual machines, and for Windows with its protection of the memory
+ 	size_t current_opid;
+ 	Xbyak::Label exit_block;
+ };
 --- a/core/reios/gdrom_hle.cpp
 +++ b/core/reios/gdrom_hle.cpp
 @@ -8,6 +8,7 @@
@@ -525,6 +819,15 @@
  #include "hw/sh4/sh4_core.h"
  
  #include "gdrom_hle.h"
+@@ -42,7 +43,7 @@
+ 	u32 multi_callback = 0;
+ 	u32 multi_callback_arg = 0;
+ 	bool dma_trans_ended = false;
+-	u64 xfer_end_time = 0;
++	u64 xfer_end_time = 0;	// MesenSP: 1 after the end of a normal read
+ 
+ 	void Serialize(Serializer& ser)
+ 	{
 @@ -89,6 +90,8 @@
  static int getGdromTicks()
  {
@@ -534,6 +837,38 @@
  	if (len > 10240)
  		return 1000000;			// Large transfers: GD-ROM transfer rate 1.8 MB/s
  	else
+@@ -109,6 +112,9 @@
+ 		gd_hle_state.result[3] = GDC_WAIT_INTERNAL;
+ 		SecNumber.Status = GD_STANDBY;
+ 		gd_hle_state.status = GDC_COMPLETE;
++		// MesenSP: the end of a DMA is always an interrupt. Programs made with KallistiOS wait for it, or for the next frame.
++		gd_hle_state.xfer_end_time = 1;
++		asic_RaiseInterrupt(holly_GDROM_DMA);
+ 	}
+ 	gd_hle_state.result[2] = (gd_hle_state.multi_read_total - gd_hle_state.multi_read_count) * 2048;
+ 
+@@ -308,6 +314,7 @@
+ {
+ 	u32 dest = gd_hle_state.params[0];
+ 	u32 size = gd_hle_state.params[1];
++	gd_hle_state.xfer_end_time = 0;	// MesenSP
+ 
+ 	size = std::min(size, gd_hle_state.multi_read_count);
+ 	while (size > 0)
+@@ -878,6 +885,13 @@
+ 
+ 		case GDROM_G1_DMA_END:
+ 			DEBUG_LOG(REIOS, "GDROM: G1_DMA_END callback %x arg %x", r[4], r[5]);
++			if (gd_hle_state.xfer_end_time != 0)	// MesenSP: a normal read has ended, there is nothing to call
++			{
++				gd_hle_state.xfer_end_time = 0;
++				r[0] = GDC_OK;
++				asic_CancelInterrupt(holly_GDROM_DMA);
++				break;
++			}
+ 			gd_hle_state.multi_callback = r[4];
+ 			gd_hle_state.multi_callback_arg = r[5];
+ 			r[0] = GDC_OK;
 --- a/core/serialize.cpp
 +++ b/core/serialize.cpp
 @@ -153,6 +153,23 @@

@@ -43,7 +43,7 @@ struct gdrom_hle_state_t
 	u32 multi_callback = 0;
 	u32 multi_callback_arg = 0;
 	bool dma_trans_ended = false;
-	u64 xfer_end_time = 0;
+	u64 xfer_end_time = 0;	// MesenSP: 1 after the end of a normal read
 
 	void Serialize(Serializer& ser)
 	{
@@ -112,6 +112,9 @@ static int schedCallback(int tag, int cycles, int jitter, void *arg)
 		gd_hle_state.result[3] = GDC_WAIT_INTERNAL;
 		SecNumber.Status = GD_STANDBY;
 		gd_hle_state.status = GDC_COMPLETE;
+		// MesenSP: the end of a DMA is always an interrupt. Programs made with KallistiOS wait for it, or for the next frame.
+		gd_hle_state.xfer_end_time = 1;
+		asic_RaiseInterrupt(holly_GDROM_DMA);
 	}
 	gd_hle_state.result[2] = (gd_hle_state.multi_read_total - gd_hle_state.multi_read_count) * 2048;
 
@@ -311,6 +314,7 @@ static void multi_xfer()
 {
 	u32 dest = gd_hle_state.params[0];
 	u32 size = gd_hle_state.params[1];
+	gd_hle_state.xfer_end_time = 0;	// MesenSP
 
 	size = std::min(size, gd_hle_state.multi_read_count);
 	while (size > 0)
@@ -881,6 +885,13 @@ void gdrom_hle_op()
 
 		case GDROM_G1_DMA_END:
 			DEBUG_LOG(REIOS, "GDROM: G1_DMA_END callback %x arg %x", r[4], r[5]);
+			if (gd_hle_state.xfer_end_time != 0)	// MesenSP: a normal read has ended, there is nothing to call
+			{
+				gd_hle_state.xfer_end_time = 0;
+				r[0] = GDC_OK;
+				asic_CancelInterrupt(holly_GDROM_DMA);
+				break;
+			}
 			gd_hle_state.multi_callback = r[4];
 			gd_hle_state.multi_callback_arg = r[5];
 			r[0] = GDC_OK;

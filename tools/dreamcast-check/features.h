@@ -715,14 +715,14 @@ private:
 
 	void CheckFiles()
 	{
-		//The same disc in all the formats: 11 tests of the program (see test_disc in main.c), and the disc's music
+		//The same disc in all the formats: 12 tests of the program (see test_disc in main.c), and the disc's music
 		for(string name : { "game (Disc 1).gdi", "game.m3u", "redump.cue", "compressed.chd", "homebrew.cdi" }) {
 			TestConsole test;
 			if(!Load(test, name)) {
 				continue;
 			}
 			bool ok = test.RunUntilResult(6, 1, 300);
-			ok &= test.GetResult(1) == 11 && test.GetResult(2) == 0x7FF && test.Emu.GetRomInfo().Format == RomFormat::Dreamcast;
+			ok &= test.GetResult(1) == 12 && test.GetResult(2) == 0xFFF && test.Emu.GetRomInfo().Format == RomFormat::Dreamcast;
 			ok &= test.GetResult(4) == (name == "homebrew.cdi" ? 0x20 : 0x80) && test.GetResult(5) == '1';
 			test.Run(30);
 			SoundRecorder sound;
@@ -766,7 +766,7 @@ private:
 			}
 		}
 		TestConsole test;
-		ok &= Load(test, "game.m3u") && test.RunUntilResult(2, 0x7FF, 300);
+		ok &= Load(test, "game.m3u") && test.RunUntilResult(2, 0xFFF, 300);
 		Check("other files", ok);
 	}
 
@@ -806,7 +806,7 @@ private:
 		test.Console->ChangeDisc(list[1]);
 		ok &= fs::path(test.Console->GetCurrentDisc()).filename() == "game (Disc 2).gdi";
 		ok &= test.RunUntilResult(3, 6, 60);
-		ok &= test.RunUntilResult(6, 2, 400) && test.GetResult(2) == 0x7FF && test.GetResult(5) == '2';
+		ok &= test.RunUntilResult(6, 2, 400) && test.GetResult(2) == 0xFFF && test.GetResult(5) == '2';
 		ok &= fs::path(test.Console->GetCurrentDisc()).filename() == "game (Disc 2).gdi";
 
 		//A disc that doesn't exist: the drive stays open, then the first disc again
@@ -852,7 +852,7 @@ private:
 
 	void CheckSaveStates()
 	{
-		for(string name : { "polygons.elf", "picture.elf", "input.elf", "sound.elf", "memory.elf", "mmu.elf", "game (Disc 1).gdi", "homebrew.cdi" }) {
+		for(string name : { "polygons.elf", "picture.elf", "input.elf", "sound.elf", "memory.elf", "mmu.elf", "tlb.elf", "game (Disc 1).gdi", "homebrew.cdi" }) {
 			TestConsole test;
 			if(!Load(test, name)) {
 				return;
@@ -919,11 +919,67 @@ private:
 		Check("damaged save states", ok);
 	}
 
+	//Two programs with other pages at the same addresses, one after the other. The first one stops while its pages are in use.
+	void CheckVirtualMemoryOrder()
+	{
+		bool ok = true;
+		for(uint32_t frames : { 29, 30, 31, 32 }) {
+			for(string name : { "mmu.elf", "tlb.elf" }) {
+				TestConsole test;
+				if(!Load(test, name)) {
+					return;
+				}
+				test.Run(frames);
+				uint32_t count = test.GetResult(1);
+				bool isRight = name == "mmu.elf" ? test.GetResult(0) > 100 && test.GetResult(3) == 0 && test.GetResult(5) == 0 : count > 10 && test.GetResult(2) == (1u << count) - 1;
+				if(!isRight) {
+					std::cout << "  " << name << " after the other program: results " << HexUtilities::ToHex32(test.GetResult(2)) << ", " << test.GetResult(5) << "\n";
+				}
+				ok &= isRight;
+			}
+		}
+		Check("virtual memory: another program", ok);
+	}
+
+	//Before version 2.2.1.5, the engine used its table for Windows CE for all programs. Those made with KallistiOS fill it, and it's also in
+	//their states: the number of pages, then 12 bytes for each one.
+	void CheckOldPages()
+	{
+		TestConsole test;
+		if(!Load(test, "tlb.elf")) {
+			return;
+		}
+		test.Run(100);
+		vector<uint8_t> data;
+		bool ok = test.Console->GetCore()->SaveState(data) && memcmp(data.data() + data.size() - 4, "\0\0\0\0", 4) == 0;
+		data.resize(data.size() - 4);
+		auto write = [&](uint32_t value) {
+			for(int i = 0; i < 4; i++) {
+				data.push_back((uint8_t)(value >> (i * 8)));
+			}
+		};
+		write(65536);
+		for(uint32_t i = 0; i < 65536; i++) {
+			write(0xE0000000 | (i & 1) << 20);
+			write(0x0C000000 | (i % 60) << 18 | 0x1FC);
+			write(0);
+		}
+		ok &= test.Console->GetCore()->LoadState(data.data(), (uint32_t)data.size());
+		uint32_t frame = test.GetResult(0);
+		test.Run(50);
+		uint32_t count = test.GetResult(1);
+		if(test.GetResult(0) != frame + 50 || count < 10 || test.GetResult(2) != (1u << count) - 1 || test.GetResult(3) != 0) {
+			std::cout << "  " << test.GetResult(0) - frame << " frames, results: " << HexUtilities::ToHex32(test.GetResult(2)) << ", " << test.GetResult(3) << " store queues went to another address\n";
+			ok = false;
+		}
+		Check("states of older versions, with a full table of pages", ok);
+	}
+
 	//The states of the rewind function: only the differences are kept, and another thread compresses them
 	void CheckRewindStates()
 	{
 		double maxTime = 0;
-		for(string name : { "polygons.elf", "debug.elf", "mmu.elf" }) {
+		for(string name : { "polygons.elf", "debug.elf", "mmu.elf", "tlb.elf" }) {
 			TestConsole test;
 			if(!Load(test, name)) {
 				return;
@@ -998,6 +1054,34 @@ private:
 			std::cout << "  frames until the disc was read: " << frames[0] << ", fast disc: " << frames[1] << "\n";
 		}
 		Check("fast disc", ok);
+	}
+
+	//All the functions of this program are translated in its first frame, and never again: there must be enough memory for them
+	void CheckBigProgram()
+	{
+		TestConsole test;
+		if(!Load(test, "code.elf")) {
+			return;
+		}
+		Timer total;
+		double firstFrame = 0;
+		double nextFrames = 1000000;
+		while(test.GetResult(0) < 10 && total.GetElapsedMS() < 60000) {
+			bool isFirst = test.GetResult(0) == 0;
+			Timer timer;
+			test.Run(1);
+			double time = timer.GetElapsedMS();
+			if(isFirst) {
+				firstFrame = std::max(firstFrame, time);
+			} else {
+				nextFrames = std::min(nextFrames, time);
+			}
+		}
+		bool ok = test.GetResult(0) == 10 && test.GetResult(2) == 0 && nextFrames * 5 < firstFrame;
+		if(!ok) {
+			std::cout << "  " << test.GetResult(0) << " frames, " << test.GetResult(2) << " errors, first frame: " << firstFrame << " ms, next ones: " << nextFrames << " ms\n";
+		}
+		Check("big program", ok);
 	}
 
 	void CheckReset()
@@ -1200,13 +1284,15 @@ private:
 		}
 		DebuggerChecker checker([&](string name, bool ok) { Check(name, ok); });
 		checker.RunVirtualMemory(_folder);
+		DebuggerChecker tableChecker([&](string name, bool ok) { Check(name, ok); });
+		tableChecker.RunProcessorTable(_folder);
 	}
 
 	void CheckInstructionAddresses()
 	{
 		EffectiveAddressChecker checker;
 		bool ok = true;
-		for(string program : { "debug", "memory", "input", "sound", "mmu" }) {
+		for(string program : { "debug", "memory", "input", "sound", "mmu", "tlb" }) {
 			ok &= checker.Run(_folder / (program + ".elf"), 20);
 		}
 		string missing = checker.GetMissingInstructions();
@@ -1244,9 +1330,12 @@ public:
 		run("files", &FeatureChecks::CheckSound);
 		run("discs", &FeatureChecks::CheckDiscs);
 		run("states", &FeatureChecks::CheckSaveStates);
+		run("states", &FeatureChecks::CheckVirtualMemoryOrder);
+		run("states", &FeatureChecks::CheckOldPages);
 		run("states", &FeatureChecks::CheckRewindStates);
 		run("states", &FeatureChecks::CheckReset);
 		run("speed", &FeatureChecks::CheckSpeed);
+		run("speed", &FeatureChecks::CheckBigProgram);
 		run("video", &FeatureChecks::CheckVideoSettings);
 		run("thread", &FeatureChecks::CheckRunningGame);
 		run("debugger", &FeatureChecks::CheckDebugger);

@@ -10,9 +10,10 @@ the program that uses it.
 `mise run test:dreamcast`:
 
 1. The files in `Flycast/src` are Flycast's, plus the patch (`Flycast/vendor.py check`).
-2. Eight programs written for this (`tests/Dreamcast/src`): polygons with textures and the 3 kinds of transparency, a picture drawn by the
+2. Nine programs written for this (`tests/Dreamcast/src`): polygons with textures and the 3 kinds of transparency, a picture drawn by the
    processor, controllers with memory cards, clock and vibration, sound with a program for the sound processor, a disc, memory,
-   virtual memory (it also checks its own results, see D13), and the speed of the processor (D15). One of them is on discs in 5 formats: a GD-ROM with 5 tracks (`.gdi`,
+   virtual memory like in Windows CE and like in KallistiOS (they also check their own results, see D13 and D16), and the speed of the
+   processor (D15). One of them is on discs in 5 formats: a GD-ROM with 5 tracks (`.gdi`,
    `.m3u`, `.cue`, `.chd`) and a normal CD with 2 sessions (`.cdi`). The engine's own BIOS starts them: they contain no code from Sega.
    Each one runs for 90 frames with input. The memory and the sound must be the recorded ones: normally, with the memory viewer, with the
    debugger's windows, and one instruction at a time (10 frames). The graphics card draws the pictures, so that they can be a little
@@ -22,13 +23,15 @@ the program that uses it.
    devices connected while the game runs), clock of the console and of the memory card; cheats with conditions; bytes frozen
    in 6 places while the program writes to them; the memory viewer (values, addresses, changes of the data, of the program itself and
    of a texture); the 5 disc formats with the frequencies of the disc's music, 13 damaged or foreign files; a game with 2 discs; save
-   states of 8 programs in the same console, in a new one, and after another console has used the engine; damaged states; the states of the
-   rewind function (D14); the faster processor and disc (D15); 8 video settings; and a game that runs in its own thread while another thread pauses it, changes memory, saves, loads and rewinds.
-4. The debugger (`debugger` and `addresses` of the same command), with a ninth program (`debug.elf`) that runs in its own thread: steps
+   states of 9 programs in the same console, in a new one, and after another console has used the engine; damaged states, and those of
+   older versions (D16); the states of the rewind function (D14); the faster processor and disc (D15); a program with 100,000 functions
+   (`code.elf`, D18); 8 video settings; and a game that runs in its own thread while another thread pauses it, changes memory, saves,
+   loads and rewinds.
+4. The debugger (`debugger` and `addresses` of the same command), with another program (`debug.elf`) that runs in its own thread: steps
    into, over and out of functions (also one that calls itself, exceptions and interrupts), breakpoints on instructions and on
    accesses of both processors (single values, pairs, store queues, registers), conditions, steps of lines and frames, changed
    registers, program counter and code, states saved and loaded in the middle of a frame, windows opened and closed, trace logger,
-   disassembly, search, and a script. Then steps, breakpoints, addresses and states with the program that uses virtual memory.
+   disassembly, search, and a script. Then steps, breakpoints, addresses and states with the programs that use virtual memory.
    Another check runs the engine without this debugger, and compares the addresses that the
    debugger shows beside the instructions with the accesses and jumps that follow: all 84 types of instructions that use an address.
 5. `mise run test:ui-addresses`: the addresses that the application shows and the user types (all consoles).
@@ -36,7 +39,8 @@ the program that uses it.
    there), and a script opens the application's windows on one of GitHub's machines, uses them, and takes pictures, which are then
    looked at.
 
-There are no commercial games in the tests, and no BIOS: the console's own BIOS couldn't be tried during the development.
+There are no commercial games in the tests, and no BIOS: the console's own BIOS couldn't be tried during the development. A user's own disc
+was used once, to find D16 to D18. Nothing from it is in this project.
 
 ## Findings
 
@@ -167,6 +171,8 @@ the processor calls the game, which adds the page, and then the instruction runs
   conditions and in the watch window, `[r8]` and `[$00120000]` use the table, too. When an instruction reads a constant of the program
   from the next page, the disassembly shows a wrong address for it.
 - No game made with Windows CE was tried.
+- The engine recognizes Windows CE by a text in its kernel ("SH-4 Kernel" at `$8C0110A8` or `$8C011118`). The first version of `mmu.elf` didn't
+  have it. Since D16, only programs with this text use the engine's functions for Windows CE: `mmu.elf` has it now.
 
 ### D14. With rewind on, every game stopped for 65 ms, 2 times each second
 
@@ -198,8 +204,11 @@ the processor calls the game, which adds the page, and then the instruction runs
 
 ### D15. Games that are slow on the console: faster processor and disc
 
-A port made by fans was slow while an event started, and its music stopped, although the emulator ran at full speed (59.8 FPS): the game
-itself needs more time than the console has. Two options help (Settings → Dreamcast → Speed), both off by default:
+**Retracted:** version 2.2.1.4 said that a port made by fans was slow, and that its music stopped, because the game itself needs more time
+than the console has: the emulator showed 59.8 FPS. This wasn't measured with the game, and it was wrong. The causes were D16, D17
+and D18, and the game now runs well without these options.
+
+Other games are really slow on the console. Two options help (Settings → Dreamcast → Speed), both off by default:
 
 - **Processor:** the engine runs the SH-4 for 448 cycles, then all the other chips for the same time. The option makes the first number
   bigger (560 for 125%, up to 1344 for 300%). Flycast has another way (`Sh4Clock`), which divides the time of each translated block and
@@ -215,6 +224,60 @@ itself needs more time than the console has. Two options help (Settings → Drea
   the same time for each frame and never goes back, and the waiting loops run as often as before. With the fast disc, the program on the
   disc reads the same data 5 frames sooner or more. The Windows version gave the same numbers.
 - The options are a part of the movies and of the rewind function's states, like those of the other consoles.
+
+### D16. Programs made with KallistiOS: after some minutes, wrong letters, 10 pictures per second, and a music that stops all the time
+
+- **Reproduction:** a port made by fans with KallistiOS 2.2.1 (the user's video and disc). After 2.5 minutes, the texts have wrong letters.
+  When the player then takes the lift, the screen stays black for more than 30 s, and the music has 4 to 6 holes per second (65% of the
+  time is silent). The window still shows 60 FPS: this is the number of frames of the console, and not of the game's pictures. The same
+  scene has no problem when it is loaded from a state soon after the start.
+- **Cause:** the store queues send data to the graphics chip. With virtual memory, their target is in the processor's table (UTLB, 64
+  entries). KallistiOS changes 2 of these entries for each texture and each list. The engine's functions (`fastmmu.cpp`) are made for
+  Windows CE: they keep every entry that a program has ever used, in a table with 65,536 places. When it is full, new entries are
+  lost. From then on, the data goes to old addresses: letters replace other textures, and the graphics chip never gets the end of a list.
+  The game waits for it for 100 ms, for each picture.
+- **Fix:** programs that aren't made with Windows CE have their own functions now (`DreamcastMmu`), which only use the 64 entries of the
+  processor, like the console. The recompiled programs still find the address of a page with one read (`mmuAddressLUT`), and only the
+  pages that change are removed from there. Newer versions of Flycast also have other functions for these programs (`fe4caeeff`, November
+  2026). This project doesn't use them: they came with 150 other changed files, and they search the table for each access.
+- **Also wrong before, and right now:** the entry that the next `LDTLB` uses (MMUCR.URC and URB: entries that must stay in the table were
+  replaced), read-only pages, the first write to a page, pages of 1 KB, pages that only the privileged mode can use, store queues without a
+  page, and addresses that aren't a multiple of the size (no exception). The virtual memory stayed off when a program turned it off and
+  on again, and instructions that were translated before it was turned on still used real addresses after this.
+- **Time of an access:** the engine counted 5 cycles instead of 2 for each access to memory with virtual memory, for all games. This is
+  corrected like in newer versions of Flycast (`ec56b5f26`).
+- **Test** (`tlb.elf`): 20 checks in each frame, after `ldtlb`, writes to the memory of the table, 200 missing pages, 11 kinds of exceptions
+  and 1000 other targets for the store queues. Version 2.2.1.4 passes 6 of them, its table is full in frame 41, and then the data of the
+  store queues is at other addresses. Now all of them are right in all frames, also one instruction at a time, with the debugger, and
+  after loading states. The debugger also shows the target of the store queues with virtual memory.
+- **Two games one after the other** ("virtual memory: another program"): the first version of this correction kept the pages of a Windows CE
+  program for the next program, which then used wrong addresses. The tests found it when the first program stopped while its pages were in
+  use.
+- **States of the older versions** contain the full table: it's left out ("states of older versions, with a full table of pages"), and the
+  game goes on normally. A state that was saved while the screen was already black doesn't get better: the game itself waits.
+- **With the game:** the same scene is black for 2.3 s, which is the time that it needs to load, and the music plays. The text and
+  pictures are right after 7.5 minutes, too.
+
+### D17. The built-in BIOS didn't tell the program that the disc drive has finished
+
+- **Reproduction:** in the same game, each read of the disc took up to 17 ms longer than the drive needs.
+- **Cause:** the end of a DMA transfer is an interrupt (bit 14 of `$A05F6900`). The engine's own BIOS (`gdrom_hle.cpp`) only raised it for reads in
+  several parts. KallistiOS waits for this interrupt, or for the next frame.
+- **Fix:** the interrupt comes at the end of each DMA read.
+- **Test:** the program on the disc reads 7 sectors, and only looks at the interrupt. Version 2.2.1.4 waits forever.
+
+### D18. The recompiler: short stops while a game runs
+
+- **Reproduction:** the time that each frame of the same game takes: 1.1 to 1.6 s for some of them, and more than a frame when something new
+  happens in the game.
+- **Cause 1:** the recompiler has 10 MB for its translated instructions. The game needs 28 MB with virtual memory. Each time that they were
+  full, everything was deleted and translated again. **Fix:** 64 MB.
+- **Cause 2:** for each small part of a program (block), the recompiler asked the PC's processor what it can do (`CPUID`). This is fast on most
+  PCs, but slow in virtual machines, which Windows also uses to protect its own memory: 70% of the time of the translation on the computer
+  of this test. **Fix:** it only asks once. A block now takes 0.01 ms (0.2 before).
+- **Result:** the longest frame of the game takes 30 to 46 ms, and 100 to 150 ms right after a state was loaded.
+- **Test** (`code.elf`): 100,000 functions, which are called in each frame. The first frame translates them (0.6 s), and the next ones must be
+  at least 5 times faster (12 ms). Version 2.2.1.4 needs 16 s for each frame.
 
 ## Judgment calls
 

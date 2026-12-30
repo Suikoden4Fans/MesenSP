@@ -1220,7 +1220,7 @@ private:
 			} else {
 				_debugger->Run();
 				WaitForBreak();
-				Expect(GetPc(Main) < 0x0C011000, string(test.Name) + ": at " + HexUtilities::ToHex32(GetPc(Main)));
+				Expect((GetPc(Main) & 0xFFFFE000) == 0x0C020000, string(test.Name) + ": at " + HexUtilities::ToHex32(GetPc(Main)));
 			}
 			SetBreakpoints({});
 			MemoryOperationInfo operation = _debugger->GetInstructionProgress(Main).LastMemOperation;
@@ -1303,6 +1303,49 @@ public:
 		CheckVirtualCode();
 		CheckVirtualAccesses();
 		CheckVirtualStates();
+		_debugger->Run();
+		_test.Emu.StopDebugger();
+		_test.Emu.Stop(false);
+	}
+
+	//Virtual addresses, like in the programs made with KallistiOS (tests/Dreamcast/src/main.c, run_tests): the processor's table also has the
+	//target of the store queues
+	void RunProcessorTable(fs::path folder)
+	{
+		_test.Emu._isRunAheadFrame = false;
+		if(!_test.Load(folder / "tlb.elf", true)) {
+			_check("tlb.elf", false);
+			return;
+		}
+		_debugger = _test.InitDebugger();
+		_test.OpenDebuggerWindows(true);
+		WaitFor([&]() { return _test.GetResult(0) > 10; });
+
+		struct Case
+		{
+			const char* Name;
+			uint32_t Offset; //In the work RAM
+			uint16_t OpCode;
+			uint16_t OpCodeMask;
+		};
+		for(const Case& test : { Case { "page of 1 MB", 0x404000, 0x2002, 0xF00F }, Case { "page of 4 KB that was missing", 0x605000, 0x2002, 0xF00F }, Case { "store queue", 0x540000, 0x0083, 0xF0FF }, Case { "store queue, other page", 0x650000, 0x0083, 0xF0FF } }) {
+			RunTo(CreateBreakpoint(Main, BreakpointTypeFlags::Write, MemoryType::DreamcastWorkRam, test.Offset + 2, test.Offset + 2));
+			MemoryOperationInfo operation = _debugger->GetInstructionProgress(Main).LastMemOperation;
+			Expect(operation.Type == MemoryOperationType::Write && operation.Address == Base + test.Offset, string(test.Name) + ": address " + HexUtilities::ToHex32(operation.Address));
+			uint32_t pc = GetPc(Main);
+			uint16_t opCode = (uint16_t)(ReadRam((pc - Base) & ~3) >> ((pc & 2) * 8));
+			Expect((opCode & test.OpCodeMask) == test.OpCode, string(test.Name) + ": instruction " + HexUtilities::ToHex(opCode) + " at " + HexUtilities::ToHex32(pc));
+			uint32_t value = (uint32_t)operation.Value;
+			Step(Main, 1, StepType::Step);
+			Expect(ReadRam(test.Offset) == value, string(test.Name) + ": value " + std::to_string(ReadRam(test.Offset)) + ", expected " + std::to_string(value));
+		}
+		Done("processor's table: accesses");
+
+		//The program checks its own results
+		Step(Main, 5, StepType::PpuFrame);
+		uint32_t count = _test.GetResult(1);
+		Expect(count > 10 && _test.GetResult(2) == (1u << count) - 1, "results: " + HexUtilities::ToHex32(_test.GetResult(2)));
+		Done("processor's table: results of the program");
 		_debugger->Run();
 		_test.Emu.StopDebugger();
 		_test.Emu.Stop(false);

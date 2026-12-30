@@ -178,6 +178,12 @@ int main(int argc, char *argv[])
 
 bool UTLB_Sync(u32 entry)
 {
+	// MesenSP: only for Windows CE
+	if (!DreamcastMmu::IsWindowsCe())
+	{
+		DreamcastMmu::ProcessTableChange(entry);
+		return true;
+	}
 	TLB_Entry& tlb_entry = UTLB[entry];
 	u32 sz = tlb_entry.Data.SZ1 * 2 + tlb_entry.Data.SZ0;
 
@@ -189,24 +195,6 @@ bool UTLB_Sync(u32 entry)
 	lru_address = tlb_entry.Address.VPN << 10;
 
 	cache_entry(tlb_entry);
-
-	if (!mmu_enabled())
-	{
-		if ((tlb_entry.Address.VPN & (0xFC000000 >> 10)) == (0xE0000000 >> 10))
-		{
-			// Used when FullMMU is off
-			u32 vpn_sq = ((tlb_entry.Address.VPN & 0x7FFFF) >> 10) & 0x3F;//upper bits are always known [0xE0/E1/E2/E3]
-			sq_remap[vpn_sq] = tlb_entry.Data.PPN << 10;
-		}
-		else if (CCN_MMUCR.AT == 1 && tlb_entry.Address.VPN != 0x30040 && tlb_entry.Address.VPN != 0x30000 && tlb_entry.Data.V == 1)
-		{
-			// Enable Full MMU if not an expected store queue mapping
-			// VPN checks to ignore many arcade and Visual Concepts games presumably bogus mappings
-			mmuOn = true;
-			NOTICE_LOG(SH4, "Enabling on-demand Full MMU support");
-			mmu_set_state();
-		}
-	}
 	return true;
 }
 
@@ -217,6 +205,13 @@ void ITLB_Sync(u32 entry)
 //Do a full lookup on the UTLB entry's
 MmuError mmu_full_lookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
 {
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+	{
+		const TLB_Entry *entry = DreamcastMmu::Find(va, rv);
+		if (tlb_entry_ret != nullptr)
+			*tlb_entry_ret = entry;
+		return entry != nullptr ? MmuError::NONE : MmuError::TLB_MISS;
+	}
 	if (lru_entry != NULL)
 	{
 		if (/*lru_entry->Data.V == 1 && */
@@ -280,6 +275,8 @@ MmuError mmu_full_lookup(u32 va, const TLB_Entry** tlb_entry_ret, u32& rv)
 template<u32 translation_type>
 MmuError mmu_full_SQ(u32 va, u32& rv)
 {
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+		return DreamcastMmu::TranslateStoreQueue(va, rv);
 	MmuError lookup = mmu_full_lookup(va, nullptr, rv);
 
 	if (lookup != MmuError::NONE)
@@ -295,6 +292,8 @@ template MmuError mmu_full_SQ<MMU_TT_DWRITE>(u32 va, u32& rv);
 template<u32 translation_type>
 MmuError mmu_data_translation(u32 va, u32& rv)
 {
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+		return DreamcastMmu::TranslateData(va, translation_type == MMU_TT_DWRITE, rv);
 	if (fast_reg_lut[va >> 29] != 0)
 	{
 		rv = va;
@@ -330,6 +329,8 @@ template MmuError mmu_data_translation<MMU_TT_DWRITE>(u32 va, u32& rv);
 
 void mmu_flush_table()
 {
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+		DreamcastMmu::ClearTable();
 	lru_entry = nullptr;
 	flush_cache();
 	mmuAddressLUTFlush(true);
@@ -339,20 +340,23 @@ void mmu_flush_table()
 std::vector<TLB_Entry> mmu_get_table()
 {
 	std::vector<TLB_Entry> entries;
-	for (u32 i = 0; i < full_table_size; i++)
+	for (u32 i = 0; i < full_table_size && DreamcastMmu::IsWindowsCe(); i++)
 		entries.push_back(full_table[i].entry);
 	return entries;
 }
 
 void mmu_set_table(const std::vector<TLB_Entry>& entries)
 {
-	for (const TLB_Entry& entry : entries)
-		cache_entry(entry);
+	if (DreamcastMmu::IsWindowsCe())
+		for (const TLB_Entry& entry : entries)
+			cache_entry(entry);
 }
 
 // MesenSP: like mmu_full_lookup, but nothing changes in the console (for the debugger's windows)
 bool mmu_find_address(u32 va, u32& rv)
 {
+	if (!DreamcastMmu::IsWindowsCe())
+		return DreamcastMmu::Find(va, rv) != nullptr;
 	const TLB_Entry *entry;
 	TLB_Entry resolvedEntry;
 	if (!find_entry(va, &entry))

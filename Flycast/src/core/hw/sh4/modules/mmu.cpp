@@ -439,6 +439,8 @@ retry_ITLB_Match:
 
 void mmu_set_state()
 {
+	bool windowsCe = CCN_MMUCR.AT == 1 && DreamcastMmu::IsWindowsCe();	// MesenSP
+	bool newWindowsCe = false;
 	if (CCN_MMUCR.AT == 1)
 	{
 		// Detect if we're running Windows CE
@@ -447,13 +449,25 @@ void mmu_set_state()
 				|| memcmp(GetMemPtr(0x8c011118, 4), magic, sizeof(magic)) == 0)
 		{
 			mmuOn = true;
+			newWindowsCe = !windowsCe;	// MesenSP
+			windowsCe = true;
 			NOTICE_LOG(SH4, "Enabling Full MMU support");
 		}
+		// MesenSP: the pages are still there when a program turns the MMU on again
+		else if (!windowsCe && DreamcastMmu::NeedsVirtualMemory())
+			mmuOn = true;
 	}
 	else
 	{
 		mmuOn = false;
 	}
+
+	// MesenSP: Windows CE uses the table of fastmmu.cpp
+	DreamcastMmu::SetState(mmuOn, windowsCe);
+	if (newWindowsCe)
+		for (u32 i = 0; i < std::size(UTLB); i++)
+			if (UTLB[i].Data.V == 1)
+				UTLB_Sync(i);
 
 	SetMemoryHandlers();
 	setSqwHandler();
@@ -492,6 +506,7 @@ void MMU_reset()
 {
 	memset(UTLB, 0, sizeof(UTLB));
 	memset(ITLB, 0, sizeof(ITLB));
+	DreamcastMmu::Reset();	// MesenSP
 	mmu_set_state();
 	mmu_flush_table();
 	memset(sq_remap, 0, sizeof(sq_remap));
@@ -590,6 +605,7 @@ void mmu_deserialize(Deserializer& deser)
 
 	deser >> UTLB;
 	deser >> ITLB;
+	DreamcastMmu::ProcessStateLoaded();	// MesenSP
 
 	deser >> sq_remap;
 	deser.skip(64 * 4, Deserializer::V23); // ITLB_LRU_USE

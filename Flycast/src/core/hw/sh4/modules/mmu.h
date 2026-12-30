@@ -2,6 +2,7 @@
 #include "types.h"
 #include "hw/sh4/sh4_mmr.h"
 #include "hw/sh4/dyna/ngen.h"
+#include "DreamcastMmu.h"	// MesenSP
 #include <vector>	// MesenSP
 
 //Translation Types
@@ -82,6 +83,8 @@ static inline MmuError mmu_instruction_translation(u32 va, u32& rv)
 		rv = va;
 		return MmuError::NONE;
 	}
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+		return DreamcastMmu::TranslateCode(va, rv);
 
 	return mmu_full_lookup(va, nullptr, rv);
 }
@@ -95,10 +98,9 @@ void DoMMUException(u32 addr, MmuError mmu_error, u32 access_type);
 
 inline static bool mmu_is_translated(u32 va, u32 size)
 {
-#ifndef FAST_MMU
-	if (va & (std::min(size, 4u) - 1))
+	// MesenSP: unaligned addresses are errors, and the store queues need a page, too
+	if (!DreamcastMmu::IsWindowsCe() && ((va & (std::min(size, 4u) - 1)) || (va & 0xFC000000) == 0xE0000000))
 		return true;
-#endif
 
 	if (fast_reg_lut[va >> 29] != 0)
 		return false;
@@ -123,6 +125,11 @@ extern u32 mmuAddressLUT[0x100000];
 
 static inline void mmuAddressLUTFlush(bool full)
 {
+	if (!DreamcastMmu::IsWindowsCe())	// MesenSP
+	{
+		DreamcastMmu::ClearCache();
+		return;
+	}
 	if (full)
 		memset(mmuAddressLUT, 0, sizeof(mmuAddressLUT) / 2);	// flush user memory
 	else

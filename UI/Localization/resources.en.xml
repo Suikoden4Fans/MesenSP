@@ -840,7 +840,7 @@
 			<Control ID="chkDreamcastAccuratePicture">Complete emulation of the picture memory (slower, for the few games with a missing picture)</Control>
 
 			<Control ID="tpgSpeed">Speed</Control>
-			<Control ID="lblDreamcastSpeedNote">For games that are also slow on the real Dreamcast, or that stop the music while they load (e.g. ports made by fans). You can change these options while the game is running. If a game has a problem with them, go back to the normal values.</Control>
+			<Control ID="lblDreamcastSpeedNote">For games that are also slow on the real Dreamcast, or that stop the music while they load. You can change these options while the game is running. If a game has a problem with them, go back to the normal values.</Control>
 			<Control ID="lblDreamcastCpuSpeed">Processor (SH-4):</Control>
 			<Control ID="chkDreamcastFastDisc">Fast disc (shorter loading times)</Control>
 		</Form>

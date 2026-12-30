@@ -5,6 +5,26 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.5
+
+### Fixed
+
+- Sega Dreamcast: programs made with KallistiOS (games and ports made by fans) had wrong letters and pictures after some minutes, then a black
+  screen for 30 seconds or more, 10 pictures per second, and holes in the music. The engine kept every page of the virtual memory that a
+  program had ever used, and lost the new ones when its table was full. Programs that aren't made with Windows CE now use the processor's
+  own 64 entries, like on the console ([D16](docs/research/dreamcast-verification-findings.md)). Version 2.2.1.4 said that such a game was
+  slow by itself: this was wrong.
+- Sega Dreamcast: the built-in BIOS tells the program when the disc drive has finished. KallistiOS waited up to one frame longer for each
+  read ([D17](docs/research/dreamcast-verification-findings.md)).
+- Sega Dreamcast: exceptions for addresses that aren't a multiple of the size, read-only pages, and the first write to a page, for the
+  programs that use virtual memory.
+- Sega Dreamcast: the debugger also shows the accesses of the store queues when a program uses virtual memory.
+
+### Faster
+
+- Sega Dreamcast: big programs were translated again each time that 10 MB were full, which stopped the game for more than a second. There
+  are 64 MB now, and a part of a program is translated up to 20 times faster ([D18](docs/research/dreamcast-verification-findings.md)).
+
 ## 2.2.1.4
 
 ### Faster

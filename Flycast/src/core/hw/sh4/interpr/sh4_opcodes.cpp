@@ -1116,6 +1116,7 @@ sh4op(i0000_0000_0011_1000)
 	UTLB[CCN_MMUCR.URC].Assistance = CCN_PTEA;
 
 	UTLB_Sync(CCN_MMUCR.URC);
+	DreamcastMmu::SelectNextEntry();	// MesenSP
 }
 
 //ocbi @<REG_N>

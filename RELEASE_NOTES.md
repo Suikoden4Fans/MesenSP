@@ -1,22 +1,19 @@
-# Super Mesen Plus 2.2.1.4
+# Super Mesen Plus 2.2.1.5
 
 By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
-## Dreamcast games are smooth now
+## Fixed: Dreamcast games made by fans
 
-- With rewind on, every Dreamcast game stopped for a very short time, 2 times each second: the picture was jerky, and the music could stop. This is corrected. Saturn and Nintendo DS games are smoother too.
-- The automatic save state (every 5 minutes) doesn't stop the game anymore.
-- Rewind needs less memory, for all consoles.
-- Tools → History Viewer has its normal speed with Dreamcast and Saturn games.
+Some games that fans made or converted for the Dreamcast became slow after a few minutes. This was a mistake of the emulator, and not of the games. It is corrected:
 
-## New: faster processor and faster disc for the Dreamcast
+- No more black screens for a long time, and no more cuts in the music.
+- The texts and pictures stay correct. Before, some letters were wrong after a few minutes.
+- These games load faster.
+- No more short stops when something new happens in the game (all Dreamcast games).
 
-Some games are also slow on a real Dreamcast, or they stop the music while they load (for example ports made by fans). Settings → Dreamcast → **Speed** has two options for them:
+Save states of older versions work. If a state was saved while the screen was already black, use an older state, or the game's own save.
 
-- **Processor (SH-4):** 125% to 300% of the real speed.
-- **Fast disc:** shorter loading times.
-
-You can change them while the game is running. If a game has a problem, go back to the normal values.
+The options in Settings → Dreamcast → **Speed** are not needed for these games anymore: you can set the processor back to 100%.
 
 ## Not yet
 

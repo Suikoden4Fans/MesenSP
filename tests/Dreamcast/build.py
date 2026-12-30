@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 spec.loader.exec_module(saturn)
 
 #Values of TEST in main.c
-PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory", "debug", "mmu", "speed"]
+PROGRAMS = ["polygons", "picture", "input", "sound", "disc", "memory", "debug", "mmu", "speed", "tlb", "code"]
 
 FILE_SECTORS = 400 #DATA.BIN
 MUSIC_SECTORS = 225 #3 seconds
@@ -48,7 +48,10 @@ def build_sound_program(name, folder):
 def build_program(name, folder):
 	path = os.path.join(folder, "program.elf")
 	flags = ["-ml", "-m4-single-only", "-O2", "-ffreestanding", "-nostdlib", "-fno-builtin", "-Wall", "-Wextra", "-Wno-main", "-Wno-unused-function"]
-	sources = ["start.s", "main.c"] + ([name + ".s"] if name in ("debug", "mmu") else [])
+	sources = ["start.s", "main.c"] + ([name + ".s"] if name in ("debug", "mmu", "tlb") else [])
+	if name == "mmu":
+		#See main.c: the memory at 8C0110A8 must be free
+		flags += ["-Wl,--defsym=START=0x8C020000"]
 	run("sh-elf-gcc", *flags, "-DTEST=%d" % PROGRAMS.index(name), "-I", folder, "-T", os.path.join(SRC, "test.ld"), *[os.path.join(SRC, source) for source in sources], "-lgcc", "-o", path)
 	run("sh-elf-strip", path)
 	run("sh-elf-objcopy", "-O", "binary", path, path + ".bin")

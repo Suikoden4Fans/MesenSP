@@ -5,6 +5,7 @@
 #include "types.h"
 #include "sh4_core.h"
 #include "sh4_interrupts.h"
+#include "DreamcastMmu.h"	// MesenSP
 #if defined(__ANDROID__) && HOST_CPU == CPU_ARM
 #include <fenv.h>
 #endif
@@ -29,6 +30,7 @@ bool UpdateSR()
 	{
 		if (Sh4cntx.old_sr.RB)
 			ChangeGPR();//switch
+		DreamcastMmu::ProcessUserMode();	// MesenSP
 	}
 
 	Sh4cntx.old_sr.status = Sh4cntx.sr.status;
