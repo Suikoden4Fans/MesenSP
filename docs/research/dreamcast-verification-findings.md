@@ -253,6 +253,8 @@ Other games are really slow on the console. Two options help (Settings → Dream
 - **Two games one after the other** ("virtual memory: another program"): the first version of this correction kept the pages of a Windows CE
   program for the next program, which then used wrong addresses. The tests found it when the first program stopped while its pages were in
   use.
+- **On Windows,** the `.exe` gives the same numbers as Linux for `tlb.elf`, `mmu.elf` and the disc. With version 2.2.1.4, 37,092 store queues of
+  `tlb.elf` had gone to another address after 90 frames.
 - **States of the older versions** contain the full table: it's left out ("states of older versions, with a full table of pages"), and the
   game goes on normally. A state that was saved while the screen was already black doesn't get better: the game itself waits.
 - **With the game:** the same scene is black for 2.3 s, which is the time that it needs to load, and the music plays. The text and
@@ -277,7 +279,7 @@ Other games are really slow on the console. Two options help (Settings → Dream
   of this test. **Fix:** it only asks once. A block now takes 0.01 ms (0.2 before).
 - **Result:** the longest frame of the game takes 30 to 46 ms, and 100 to 150 ms right after a state was loaded.
 - **Test** (`code.elf`): 100,000 functions, which are called in each frame. The first frame translates them (0.6 s), and the next ones must be
-  at least 5 times faster (12 ms). Version 2.2.1.4 needs 16 s for each frame.
+  at least 5 times faster (12 ms). Version 2.2.1.4 needs 16 s for each frame. On Windows: 10 ms (8 s before).
 
 ## Judgment calls
 
