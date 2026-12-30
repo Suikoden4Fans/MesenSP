@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-MesenCE is a community fork of Mesen2: a multi-system emulator (NES, SNES, GB/SGB/GBC, GBA, PC Engine, SMS/Game Gear, WonderSwan, and in this fork Mega Drive/Genesis with the Sega CD and 32X add-ons, Atari 2600, 7800 and Lynx, the Nintendo DS, and the Sega Saturn) with a C++17 emulation core and a C#/.NET 10 Avalonia UI.
+MesenCE is a community fork of Mesen2: a multi-system emulator (NES, SNES, GB/SGB/GBC, GBA, PC Engine, SMS/Game Gear, WonderSwan, and in this fork Mega Drive/Genesis with the Sega CD and 32X add-ons, Atari 2600, 7800 and Lynx, the Nintendo DS, the Sega Saturn, and the Sega Dreamcast) with a C++17 emulation core and a C#/.NET 10 Avalonia UI.
 
 **This repository is an independent fork of MesenCE.** It's run as its own project, as an example of LLM-assisted development backed by testing and formal verification. Fixes are applied here directly. Upstream branches are prepared only when the user asks (the Mega Drive core: `docs/upstream/`); upstream requires MIT-compatible code and currently prohibits AI-generated code, so such branches are proposals that disclose how they were made.
 
@@ -75,10 +75,15 @@ This fork's addition, not upstream.
     - Like for the DS, the debugger is only called before each instruction while a window needs it (`SaturnConsole::NeedInstructionHooks`): the engine then uses other loops (`SaturnDebugSteps.inc`), and games are 2 to 8 times slower.
     - The engine only has one console (global variables): `SaturnCore` (`BeetleSaturn/Interface`) keeps the state of the consoles that aren't in use. Only `SaturnCore.h` is used by `Core/Saturn`.
     - `BeetleSaturn/src` is Beetle Saturn's code plus `BeetleSaturn/patches/mesen.patch` (checked by `test:saturn`): see `BeetleSaturn/README.md` before changing it. On Windows, `BeetleSaturn.vcxproj` is built with ClangCL.
+  - Sega Dreamcast (`Core/Dreamcast`, Flycast's core in `Flycast`, findings in `docs/research/dreamcast-verification-findings.md`):
+    - `mise run test:dreamcast`: 6 programs (`tests/Dreamcast`, no BIOS needed, built by `tests/Dreamcast/build.py` with sh-elf-gcc and arm-none-eabi-gcc), one of them on discs in 5 formats, vs the recorded RAM, sound and pictures (with a margin: the graphics card draws them), then controllers, memory cards, clock, cheats, frozen memory, memory viewer, disc formats, change of disc, save states, rewind, video settings and 2 consoles at the same time (`tools/dreamcast-check`). Linux only: it needs EGL (Mesa's software driver is enough). Windows uses DirectX 11.
+    - The engine only has one console (global variables), like the Saturn's: `DreamcastCore` (`Flycast/Interface`) keeps the state of the consoles that aren't in use. Only `DreamcastCore.h` is used by `Core/Dreamcast`.
+    - `Flycast/src` is Flycast's code plus `Flycast/patches/mesen.patch` (checked by `test:dreamcast`): see `Flycast/README.md` before changing it. On Windows, `Flycast.vcxproj` is built with ClangCL, and linked completely (`/WHOLEARCHIVE`).
+    - Flycast and MesenCE have different classes with the same names: the linker mixes them without a message. The build options rename those of Flycast (`Emulator=FlycastEmulator`..., in `makefile` and `Flycast.vcxproj`).
   - `mise run test:ui-assets`: the pictures used by the UI's code exist (Avalonia only finds out when a window opens).
   - `mise run test:ui-firmware`: a console's BIOS chosen by the user (file, zip file, wrong files), with stubs like `test:ui-number-box`.
   - `mise run test:ui-number-box`: `MesenNumericTextBox` with every type and limit, and the memory search window's values and list. It compiles the UI's files with a few stubs instead of Avalonia (`tools/ui-check/number-box`), so it needs no packages.
-  - Findings from these tools are logged in `docs/research/{nes,gb,snes,sms,gba,pce,md,atari,nds,saturn}-verification-findings.md`.
+  - Findings from these tools are logged in `docs/research/{nes,gb,snes,sms,gba,pce,md,atari,nds,saturn,dreamcast}-verification-findings.md`.
   - Sega CD (`Core/MD/Mcd`; S1-S5 done (S5: 31 commercial discs qualified, findings S5): Mode 1 unit behind `mesen-headless --md-mcd [--md-mcd-disc X.cue]`, disc boot from a Sega CD `.cue` with the BIOS from firmware or `--md-mcd-bios`; S4: sub CPU debugger `CpuType::McdM68k`, memory types `McdMemory`/`McdPrgRam`/`McdWordRam`/`McdBackupRam`/`McdPcmRam`/`McdCdcRam`/`McdBios`, checked by `tests/MD/mcd/debugger.lua` in `test:md-synthetic`). A new CPU address-space memory type must also move `DebugUtilities::GetLastCpuMemoryType()`. `mise run test:mcd-bios` boots the synthetic disc with each BIOS dump found locally (`MESEN_MCD_BIOS_DIR`, default `~/mame/roms/segacd`) and checks the disc region from the security code. Sub CPU writes to main-visible gate array registers that land past the catch-up target are deferred (`McdUnit::_deferred`, `tests/MD/mcd/swap_race.py`). `mesen-headless --snap-every N` writes screenshots during a run. Plan in `docs/research/sega-cd-feasibility.md`, findings in `docs/research/mcd-verification-findings.md`.
   - The makefile doesn't track `#include` dependencies. The dummy CPUs (`Debugger/Dummy*.cpp`) `#include` the real CPU `.cpp` files, so `touch` them after editing a CPU, or the debugger keeps stale code. **If you change a class layout in a header** (add or remove a member), touch every `.cpp` that includes it (e.g. `find Core/SMS -name '*.cpp' -exec touch {} +`). Otherwise objects compiled against the old layout corrupt memory: a stale `SmsCpu.h` made `test:ci` hang in `SmsPsg::Run`.
   - `mise run test:snes-irq` / `mise run test:z80-irq`: interrupt scenarios for the 65816 (SNES CPU and SA-1) and the Z80, on the real CPU sources against a flat test bus.
@@ -149,9 +154,9 @@ There is no unit-test suite. Testing is ROM-based:
   - It owns the active `IConsole`, settings, sound mixer, video decoder/renderer, rewind, save states, movies, cheats, notifications and the debugger.
   - Emulation runs on its own `_emuThread` (`Emulator::Run`), which calls `IConsole::RunFrame()`.
   - The UI thread interacts through `EmulatorLock` / pause, plus notifications.
-- **Console selection:** `Emulator::TryLoadRom<T>` tries each console type in turn (`NesConsole`, `SnesConsole`, `Gameboy`, `PceConsole`, `SmsConsole`, `GbaConsole`, `WsConsole`, `MdConsole`, `AtariConsole`, `LynxConsole`, `NdsConsole`, `SaturnConsole`), first by file extension and then by file signature.
+- **Console selection:** `Emulator::TryLoadRom<T>` tries each console type in turn (`NesConsole`, `SnesConsole`, `Gameboy`, `PceConsole`, `SmsConsole`, `GbaConsole`, `WsConsole`, `MdConsole`, `AtariConsole`, `LynxConsole`, `NdsConsole`, `DreamcastConsole`, `SaturnConsole`), first by file extension and then by file signature.
 - **`IConsole` (`Core/Shared/Interfaces/IConsole.h`):** the per-system contract (load, reset, frame execution, timing, CPU types, serialization).
-- **One directory per system** (`Core/NES`, `SNES`, `Gameboy`, `GBA`, `PCE`, `SMS`, `WS`, `MD`, `Atari`, `Lynx`, `NDS`, `Saturn`). Each has:
+- **One directory per system** (`Core/NES`, `SNES`, `Gameboy`, `GBA`, `PCE`, `SMS`, `WS`, `MD`, `Atari`, `Lynx`, `NDS`, `Saturn`, `Dreamcast`). Each has:
   - Its own CPU, PPU, APU, memory manager, control manager and cart/mapper code.
   - A `Debugger/` subfolder.
   - SNES also contains the coprocessors (SA-1, SuperFX/GSU, Cx4, DSP, SPC700, etc.), and the Game Boy core is reused for SGB.

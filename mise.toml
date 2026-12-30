@@ -701,6 +701,25 @@ MALLOC_PERTURB_=170 MallocPreScribble=1 bin/saturn-check programs bin/saturn tes
 bin/saturn-check features bin/saturn
 '''
 
+[tasks."test:dreamcast"]
+description = "Sega Dreamcast (Flycast's core, with the changes of Flycast/patches): 6 programs (tests/Dreamcast: polygons, picture, controllers, sound, disc, memory), one of them on discs in 5 formats, vs the recorded RAM, sound and pictures, also with the memory viewer; then controllers, memory cards, clock, cheats, frozen memory, memory viewer, disc formats, change of disc, save states, rewind, video settings and 2 consoles at the same time. No BIOS needed. Linux only: needs EGL (Mesa's software driver is enough)."
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I Flycast/vendor.py check
+rm -rf bin/dreamcast && mkdir -p bin/dreamcast
+python3 -I -m zipfile -e tests/Dreamcast/programs.zip bin/dreamcast
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/dreamcast-check/check.cpp "$lib" -pthread -o bin/dreamcast-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt
+# New memory isn't always filled with zeros
+MALLOC_PERTURB_=170 bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt
+bin/dreamcast-check features bin/dreamcast
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]

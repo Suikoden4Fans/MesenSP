@@ -42,6 +42,10 @@ that the tests don't need an ARM compiler. After a change in `src/`: `python3 te
 the console's BIOS. After a change in `src/`: `python3 tests/Saturn/build.py bin/saturn` (needs `sh-elf-gcc`), then
 `bin/saturn-check programs bin/saturn tests/Saturn/expected.txt --record`.
 
+`Dreamcast/` has 6 programs for the Dreamcast (`mise run test:dreamcast`), in C and assembly, stored in `programs.zip` with the discs that contain
+one of them. They need no BIOS. After a change in `src/`: `python3 tests/Dreamcast/build.py bin/dreamcast` (needs `sh-elf-gcc`,
+`arm-none-eabi-gcc` and `chdman`), then `bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt --record`.
+
 ## Working with the tests
 
 | Task | What it does |

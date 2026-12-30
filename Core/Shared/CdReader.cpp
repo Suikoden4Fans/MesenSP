@@ -182,6 +182,11 @@ bool CdReader::LoadCue(VirtualFile& cueFile, DiscInfo& disc)
 		}
 	}
 
+	if(files.empty() || std::any_of(files.begin(), files.end(), [](CueFileEntry& file) { return file.Tracks.empty(); })) {
+		MessageManager::Log("[CUE] No tracks");
+		return false;
+	}
+
 	for(size_t i = 0; i < files.size(); i++) {
 		VirtualFile physicalFile = files[i].Filename;
 		if(!physicalFile.IsValid()) {

@@ -5,6 +5,24 @@ Changes in this project (Suikoden4Fans/MesenCE) since upstream MesenCE 2.2.1. Ve
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.3
+
+### New: Sega Dreamcast
+
+- The core of Flycast (in `Flycast/`): discs as `.gdi`, `.cdi`, `.chd`, `.cue` and `.m3u`, and programs as `.elf`. No BIOS is needed for
+  most games (`dc_boot.bin` is used when it is there). Controllers, arcade sticks, mice and light guns for 4 players, with the analog stick
+  and triggers of the gamepads and the vibration, one memory card for each controller, games with several discs, save states, rewind,
+  movies, cheats (decoded CodeBreaker codes), resolutions up to 3840x2880 and widescreen.
+- Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$8C000000`...). The debugger doesn't
+  work with the Dreamcast yet.
+- Checked with programs written for it, on Linux and Windows:
+  [dreamcast-verification-findings.md](docs/research/dreamcast-verification-findings.md).
+
+### Fixed
+
+- An empty `.cue` file, or one without tracks, doesn't stop the application anymore (all consoles with discs).
+- Memory search: the window uses the same memory again at each refresh, instead of asking for new one (up to 700 MB less with a Dreamcast game).
+
 ## 2.2.1.2
 
 ### New: Sega Saturn

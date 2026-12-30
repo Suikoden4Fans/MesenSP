@@ -173,7 +173,7 @@ namespace Mesen.Debugger.Utilities
 
 			string addressField = "";
 			if(seg.Data.HasAddress) {
-				addressField += "$" + address.ToString("X" + cpuType.GetAddressSize()) + " (" + memType.GetShortName() + ")";
+				addressField += "$" + memType.GetAddressText(address, "X" + cpuType.GetAddressSize()) + " (" + memType.GetShortName() + ")";
 			}
 
 			AddressInfo absAddr = seg.Data.AbsoluteAddress;
@@ -321,7 +321,7 @@ namespace Mesen.Debugger.Utilities
 		{
 			StackPanel panel = new StackPanel() { Spacing = -4, Margin = new Avalonia.Thickness(0, -1, 0, 0) };
 			if(relAddress >= 0) {
-				panel.Children.Add(new TextBlock() { Text = "$" + relAddress.ToString("X" + cpuType.GetAddressSize()) + " (CPU)", FontFamily = font, FontSize = fontSize });
+				panel.Children.Add(new TextBlock() { Text = "$" + cpuType.ToMemoryType().GetAddressText(relAddress, "X" + cpuType.GetAddressSize()) + " (CPU)", FontFamily = font, FontSize = fontSize });
 			}
 			if(absAddr?.Address >= 0) {
 				panel.Children.Add(new TextBlock() { Text = "$" + absAddr.Value.Type.GetAddressText(absAddr.Value.Address, "X" + cpuType.GetAddressSize()) + " (" + absAddr.Value.Type.GetShortName() + ")", FontFamily = font, FontSize = fontSize });

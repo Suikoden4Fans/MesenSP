@@ -37,7 +37,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 
 	public MemoryAddressList ListData { get; }
 
-	[ObservableProperty] public partial int SpecificAddress { get; set; } = 0;
+	[ObservableProperty] public partial UInt32 SpecificAddress { get; set; } = 0;
 	[ObservableProperty] public partial long SpecificValue { get; set; } = 0;
 
 	[ObservableProperty] public partial bool IsValueHex { get; set; }
@@ -45,7 +45,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	[ObservableProperty] public partial string MinValue { get; set; } = "";
 	[ObservableProperty] public partial string MaxValue { get; set; } = "";
 
-	[ObservableProperty] public partial int MaxAddress { get; set; } = 0;
+	[ObservableProperty] public partial UInt32 MaxAddress { get; set; } = 0;
 	[ObservableProperty] public partial int AddressDigits { get; set; } = 0;
 
 	[ObservableProperty] public partial bool IsUndoEnabled { get; set; } = false;
@@ -63,13 +63,13 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	private const int MaxRefreshedRomSize = 0x800000;
 
 	//The addresses found by the search, in ascending order and in the order of the list - null: all the addresses, in ascending order
-	//These arrays (and the copies of the memory) are only replaced, never modified: the undo history and the thread that sorts use them
+	//These arrays (and the searches' copies of the memory) are only replaced, never modified: the undo history and the thread that sorts use them
 	private int[]? _addresses = null;
 	private int[]? _sortedAddresses = null;
 	private int _searchId = 0;
 
-	//Address of the first byte of the memory (see MemoryTypeExtensions.GetBaseAddress)
-	private int _baseAddress = 0;
+	//Memory that contains the "specific address"
+	private MemoryType _addressMemoryType;
 
 	private byte[] _lastSearchSnapshot = Array.Empty<byte>();
 
@@ -78,8 +78,11 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	private byte[] _memoryState = Array.Empty<byte>();
 	private byte[] _prevMemoryState = Array.Empty<byte>();
 
-	private bool _isSorting;
+	private volatile bool _isSorting;
 	private bool _refreshAfterSort;
+
+	private readonly byte[][] _refreshBuffers = [Array.Empty<byte>(), Array.Empty<byte>(), Array.Empty<byte>()];
+	private int _refreshBufferIndex;
 
 	public MemorySearchViewModel()
 	{
@@ -200,12 +203,26 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	{
 		if(!MemoryType.IsRomMemory() || _memoryState.Length <= MaxRefreshedRomSize) {
 			_prevMemoryState = _memoryState;
-			_memoryState = DebugApi.GetMemoryState(MemoryType);
+			_memoryState = GetMemoryState();
 		}
 
 		Dispatcher.UIThread.Post(() => {
 			RefreshList();
 		});
+	}
+
+	/// <summary>Uses the same 3 arrays again and again (16 MB for some consoles). The arrays kept by the searches are never one of these.</summary>
+	private byte[] GetMemoryState()
+	{
+		if(_isSorting) {
+			//The sort needs the values it started with
+			return DebugApi.GetMemoryState(MemoryType);
+		}
+
+		//The current values and the last ones are in the other 2 arrays
+		_refreshBufferIndex = (_refreshBufferIndex + 1) % _refreshBuffers.Length;
+		DebugApi.GetMemoryState(MemoryType, ref _refreshBuffers[_refreshBufferIndex]);
+		return _refreshBuffers[_refreshBufferIndex];
 	}
 
 	private void RefreshList()
@@ -344,7 +361,7 @@ public partial class MemorySearchViewModel : DisposableViewModel
 	/// <summary>Returns the position of the "specific address": the user can type the address or the position</summary>
 	private int GetSpecificPosition()
 	{
-		return SpecificAddress >= _baseAddress ? SpecificAddress - _baseAddress : SpecificAddress;
+		return (int)Math.Min(_addressMemoryType.GetPosition(SpecificAddress), int.MaxValue);
 	}
 
 	public string GetAddressText(int address)
@@ -405,10 +422,10 @@ public partial class MemorySearchViewModel : DisposableViewModel
 		//The new limit also changes the text box's value
 		int lastPosition = Math.Max(0, memoryState.Length - 1);
 		int specificPosition = Math.Min(GetSpecificPosition(), lastPosition);
-		_baseAddress = MemoryType.GetBaseAddress();
-		MaxAddress = _baseAddress + lastPosition;
+		_addressMemoryType = MemoryType;
+		MaxAddress = MemoryType.GetBaseAddress() + (UInt32)lastPosition;
 		AddressDigits = GetAddressText(lastPosition).Length;
-		SpecificAddress = _baseAddress + specificPosition;
+		SpecificAddress = MemoryType.GetBaseAddress() + (UInt32)specificPosition;
 
 		SetMemoryState(memoryState);
 		SetSearch(null, memoryState);
