@@ -309,8 +309,8 @@ void SaturnDebugger::Step(int32_t stepCount, StepType type)
 		case StepType::SpecificScanline:
 			step.BreakScanline = stepCount;
 			if(_console->GetState().Ppu.Scanline == (uint32_t)stepCount) {
-				//Already on this line: stop on the one of the next frame
-				_stepClock = _core->GetClock() + SaturnCore::ClocksPerLine;
+				//Already on this line: stop on the one of the next frame (the position can be a few clocks away from the exact one)
+				_stepClock = _core->GetClock() + SaturnCore::ClocksPerLine * 3 / 2;
 			}
 			break;
 

@@ -5,6 +5,13 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## Next version
+
+### Fixed
+
+- Debugger of the Dreamcast, Saturn and Nintendo DS: "run to line" stopped at the end of the same line in some cases, when the game was already
+  stopped on this line, instead of on the line of the next frame.
+
 ## 2.2.1.6
 
 ### Fixed

@@ -247,8 +247,8 @@ void NdsDebugger::Step(int32_t stepCount, StepType type)
 		case StepType::SpecificScanline:
 			step.BreakScanline = stepCount;
 			if(_core->GetScanline() == (uint32_t)stepCount) {
-				//Already on this line: stop on the one of the next frame
-				_stepClock = _core->GetClock() + NdsConsole::ClocksPerLine;
+				//Already on this line: stop on the one of the next frame (the position can be a few clocks away from the exact one)
+				_stepClock = _core->GetClock() + NdsConsole::ClocksPerLine * 3 / 2;
 			}
 			break;
 

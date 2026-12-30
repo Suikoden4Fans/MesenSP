@@ -403,8 +403,8 @@ void DreamcastDebugger::Step(int32_t stepCount, StepType type)
 		case StepType::SpecificScanline:
 			step.BreakScanline = stepCount;
 			if(_console->GetPpuState().Scanline == (uint32_t)stepCount) {
-				//Already on this line: stop on the one of the next frame
-				_stepClock = _core->GetCycleCount(DreamcastCpuId::Main) + _console->GetClocksPerLine();
+				//Already on this line: stop on the one of the next frame (the position can be a few clocks away from the exact one)
+				_stepClock = _core->GetCycleCount(DreamcastCpuId::Main) + _console->GetClocksPerLine() * 3 / 2;
 			}
 			break;
 
