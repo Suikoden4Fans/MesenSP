@@ -85,7 +85,8 @@ void MemoryAccessCounter::GetAccessCounts(uint32_t offset, uint32_t length, Memo
 		for(uint32_t i = 0; i < length; i++) {
 			addr.Address = offset + i;
 			AddressInfo info = _debugger->GetAbsoluteAddress(addr);
-			if(info.Address >= 0) {
+			if(info.Address >= 0 && (size_t)info.Address < _counters[(int)info.Type].size()) {
+				//(Some memories don't have counters, see DebugUtilities::SupportsAccessInfo)
 				counts[i] = _counters[(int)info.Type][info.Address];
 			}
 		}

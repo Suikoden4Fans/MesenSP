@@ -5,6 +5,16 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.6
+
+### Fixed
+
+- Sega Dreamcast and Sega Saturn: the program closed when the memory viewer showed the memory of a processor instead of one of the
+  console's memories, for example after "View in Memory Viewer" in the debugger. On the Saturn, this only happened at the addresses of the
+  saved data and of the VDP1's picture ([D19](docs/research/dreamcast-verification-findings.md)).
+- Sega Dreamcast: the menus of the debugger and of the trace logger, and "Add to Watch", use the console's addresses (`$8C31B2B6` instead of
+  `$0C31B2B6`). The tooltip of an address also shows its 32-bit value.
+
 ## 2.2.1.5
 
 ### Fixed

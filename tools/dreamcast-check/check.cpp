@@ -59,6 +59,7 @@
 #include "Utilities/HexUtilities.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
+#include "tools/debugger-windows/memory-window.h"
 #include "tools/savestate-roundtrip/rewind.h"
 
 namespace fs = std::filesystem;

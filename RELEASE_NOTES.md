@@ -1,8 +1,12 @@
-# Super Mesen Plus 2.2.1.5
+# Super Mesen Plus 2.2.1.6
 
 By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
-## Fixed: Dreamcast games made by fans
+## Fixed: "View in Memory Viewer" closed the program
+
+In the debugger of the Dreamcast and the Saturn, a right-click on an instruction → **View in Memory Viewer** closed the program. This is corrected. The menus of the debugger also show the complete addresses of the Dreamcast now (`$8C31B2B6`).
+
+## Fixed: Dreamcast games made by fans (since 2.2.1.5)
 
 Some games that fans made or converted for the Dreamcast became slow after a few minutes. This was a mistake of the emulator, and not of the games. It is corrected:
 

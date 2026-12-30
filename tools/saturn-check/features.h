@@ -475,6 +475,7 @@ private:
 		Debugger* debugger = test.InitDebugger();
 		MemoryDumper* memory = debugger->GetMemoryDumper();
 		test.Run(20);
+		Check("memory viewer: all the memories", MemoryWindowCheck::Run(test.Emu));
 
 		//Sizes, and the same values in the memories of the processors
 		bool ok = memory->GetMemorySize(MemoryType::SaturnWorkRamHigh) == 0x100000 && memory->GetMemorySize(MemoryType::SaturnWorkRamLow) == 0x100000;

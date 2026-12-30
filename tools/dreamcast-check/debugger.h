@@ -1154,12 +1154,18 @@ private:
 		Step(Main, 1, StepType::Step);
 		ExpectPc(Main, GetReal(CodeNextPage), "after the jump");
 
+		//When the page of the function isn't in the processor's table, the program first adds it: try again with the next call
+		uint32_t missHandler = (GetState().VBR & 0x1FFFFFFF) + 0x400;
 		for(int i = 0; i < 4; i++) {
 			//(This function has two copies: at 00113100, and in the pages that the engine finds in the tables of Windows CE)
-			RunTo(Main, GetReal(CodeCall));
-			size_t count = GetCallstack(Main).size();
-			Step(Main, 2, StepType::Step);
-			uint32_t target = GetPc(Main);
+			size_t count = 0;
+			uint32_t target = missHandler;
+			for(int j = 0; j < 20 && target == missHandler; j++) {
+				RunTo(Main, GetReal(CodeCall));
+				count = GetCallstack(Main).size();
+				Step(Main, 2, StepType::Step);
+				target = GetPc(Main);
+			}
 			Expect(target == GetReal(CodeFunction) || target == 0x0C2FB100, "step into the function: " + HexUtilities::ToHex32(target));
 			vector<StackFrameInfo> frames = GetCallstack(Main);
 			Expect(frames.size() == count + 1 && IsFrame(frames.back(), GetReal(CodeCall), target, GetReal(AfterCodeCall)), "call stack");
@@ -1335,6 +1341,7 @@ public:
 			uint32_t pc = GetPc(Main);
 			uint16_t opCode = (uint16_t)(ReadRam((pc - Base) & ~3) >> ((pc & 2) * 8));
 			Expect((opCode & test.OpCodeMask) == test.OpCode, string(test.Name) + ": instruction " + HexUtilities::ToHex(opCode) + " at " + HexUtilities::ToHex32(pc));
+			Expect(MemoryWindowCheck::Run(_test.Emu), string(test.Name) + ": memory viewer at the breakpoint");
 			uint32_t value = (uint32_t)operation.Value;
 			Step(Main, 1, StepType::Step);
 			Expect(ReadRam(test.Offset) == value, string(test.Name) + ": value " + std::to_string(ReadRam(test.Offset)) + ", expected " + std::to_string(value));

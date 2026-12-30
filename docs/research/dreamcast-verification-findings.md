@@ -281,6 +281,20 @@ Other games are really slow on the console. Two options help (Settings → Dream
 - **Test** (`code.elf`): 100,000 functions, which are called in each frame. The first frame translates them (0.6 s), and the next ones must be
   at least 5 times faster (12 ms). Version 2.2.1.4 needs 16 s for each frame. On Windows: 10 ms (8 s before).
 
+### D19. "View in Memory Viewer" closed the application
+
+- **Reproduction** (a user's video): stop at a breakpoint, then right-click on an instruction → View in Memory Viewer. The window stays white,
+  and the application closes. It also happens without a breakpoint.
+- **Cause:** the memory viewer asks for the number of reads and writes of each byte. The Dreamcast doesn't count them
+  (`DebugUtilities::SupportsAccessInfo`): its memories are too big for that. For the memory of a processor, `GetAccessCounts` looked for the
+  counters of the memory behind each address without a check, and read from address 0. "Work RAM", which the window shows by itself, had
+  this check. The tests and the script that uses the windows had only tried that one.
+- **The Saturn had the same error** at the addresses of the saved data and of the VDP1's picture.
+- **Fix:** `MemoryAccessCounter::GetAccessCounts` only reads counters that exist.
+- **Test** (`tools/debugger-windows/memory-window.h`, in `test:dreamcast`, `test:saturn` and `test:nds`): asks for everything that the memory
+  viewer shows, for all the memories, from the first to the last byte, also at a breakpoint. The memory of a processor must have the same
+  values and counters as the memory behind it. Version 2.2.1.5 crashes with it, for the Dreamcast and the Saturn.
+
 ## Judgment calls
 
 - **Addresses:** the same memory has several addresses. The debugger shows the ones that most games use (`$8C000000` for the work RAM,

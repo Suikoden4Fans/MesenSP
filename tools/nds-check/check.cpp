@@ -55,6 +55,7 @@
 #include "Utilities/HexUtilities.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
+#include "tools/debugger-windows/memory-window.h"
 
 namespace fs = std::filesystem;
 
@@ -738,6 +739,7 @@ private:
 		ok &= memory->GetMemorySize(MemoryType::NdsMainRam) == 0x400000 && memory->GetMemorySize(MemoryType::NdsPrgRom) == 0x20000;
 		ok &= memory->GetMemoryValue(MemoryType::NdsPrgRom, 0) == 'M';
 		Check("memory viewer: values", ok);
+		Check("memory viewer: all the memories", MemoryWindowCheck::Run(test.Emu));
 
 		//Changes to the palette, the tiles and the sprites can be seen, at once
 		auto isChanged = [&](MemoryType type, uint32_t offset, uint8_t value) {

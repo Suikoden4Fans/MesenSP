@@ -132,7 +132,7 @@ namespace Mesen.Debugger.Views
 								WatchManager.GetWatchManager(CpuType).AddWatch("[" + loc.Label.Label + "]");
 							}
 						} else if(loc.RelAddress != null) {
-							WatchManager.GetWatchManager(CpuType).AddWatch("[$" + loc.RelAddress.Value.Address.ToString(GetFormatString()) + "]");
+							WatchManager.GetWatchManager(CpuType).AddWatch("[$" + loc.RelAddress.Value.Type.GetAddressText(loc.RelAddress.Value.Address, GetFormatString()) + "]");
 						}
 					}
 				},
@@ -396,7 +396,7 @@ namespace Mesen.Debugger.Views
 			if(loc?.Label != null) {
 				return loc.Label.Label + (loc.LabelAddressOffset > 0 ? ("+" + loc.LabelAddressOffset) : "");
 			} else if(loc?.RelAddress != null) {
-				return "$" + loc.RelAddress.Value.Address.ToString(GetFormatString());
+				return "$" + loc.RelAddress.Value.Type.GetAddressText(loc.RelAddress.Value.Address, GetFormatString());
 			} else if(loc?.AbsAddress != null) {
 				return "[$" + loc.AbsAddress.Value.Type.GetAddressText(loc.AbsAddress.Value.Address, GetFormatString()) + "]";
 			}

@@ -155,7 +155,7 @@ namespace Mesen.Debugger.Windows
 			}
 
 			if(codeLoc?.RelAddress != null) {
-				return "$" + codeLoc.RelAddress.Value.Address.ToString(GetFormatString());
+				return "$" + codeLoc.RelAddress.Value.Type.GetAddressText(codeLoc.RelAddress.Value.Address, GetFormatString());
 			}
 
 			return string.Empty;

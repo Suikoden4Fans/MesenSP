@@ -619,6 +619,7 @@ private:
 		Debugger* debugger = test.InitDebugger();
 		MemoryDumper* memory = debugger->GetMemoryDumper();
 		test.Run(20);
+		Check("memory viewer: all the memories", MemoryWindowCheck::Run(test.Emu));
 
 		bool ok = memory->GetMemorySize(MemoryType::DreamcastWorkRam) == 0x1000000 && memory->GetMemorySize(MemoryType::DreamcastVideoRam) == 0x800000;
 		ok &= memory->GetMemorySize(MemoryType::DreamcastSoundRam) == 0x200000 && memory->GetMemorySize(MemoryType::DreamcastBootRom) == 0x200000;
