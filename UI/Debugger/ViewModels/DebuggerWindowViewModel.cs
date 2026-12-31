@@ -142,6 +142,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.SaturnM68k => new MdStatusViewModel(CpuType),
 				CpuType.DreamcastSh4 => new Sh4StatusViewModel(),
 				CpuType.DreamcastArm7 => new GbaStatusViewModel(CpuType),
+				CpuType.Psx => new PsxStatusViewModel(),
 				_ => null
 			};
 

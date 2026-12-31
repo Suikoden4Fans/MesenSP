@@ -272,6 +272,7 @@ bool PsxCore::ReadDiscInfo(const std::string& path, bool& isPsxDisc, PsxDiscInfo
 		const std::string text((const char*)&file[0x4C], 0x80);
 		isPsxDisc = true;
 		info.IsProgram = true;
+		info.EntryPoint = MDFN_de32lsb(&file[0x10]);
 		info.Region = text.find("Europe") != std::string::npos ? PsxRegion::Europe : (text.find("Japan") != std::string::npos ? PsxRegion::Japan : PsxRegion::NorthAmerica);
 		return true;
 	}
@@ -597,10 +598,12 @@ void PsxEngine::GetScreenPosition(uint32_t& line, uint32_t& clock)
 {
 	const uint32 firstLine = (GPU.DisplayMode & 0x08) ? 20 : 16;
 	line = GPU.scanline >= firstLine ? GPU.scanline - firstLine : GPU.scanline + GPU.LinesPerField - firstLine;
-	//A line starts with 200 clocks for the return of the beam
+	//The number of the line changes after the return of the beam, which is the last part of a line (200 clocks)
 	const uint32 length = (GPU.DisplayMode & 0x08) ? 3405 : 3412;
-	const uint32 remaining = GPU.LineClockCounter + (GPU.LinePhase ? length - 200 : 0);
-	clock = remaining < length ? length - remaining : 0;
+	const uint32 remaining = GPU.LineClockCounter + (GPU.LinePhase ? 0 : 200);
+	//The graphics chip only does its work when something needs it: add the time since the last one
+	const int64_t elapsed = isInStep && stepTimestamp > GPU.lastts ? (int64_t)((GPU.GPUClockCounter + (uint64_t)(stepTimestamp - GPU.lastts) * GPU.GPUClockRatio) >> 16) : 0;
+	clock = (uint32_t)std::min<int64_t>(length - 1, (remaining < length ? length - remaining : 0) + elapsed);
 }
 
 void PsxEngine::GetVideoMode(bool& isPalSignal, bool& isInterlaced)
@@ -612,6 +615,8 @@ void PsxEngine::GetVideoMode(bool& isPalSignal, bool& isInterlaced)
 bool PsxEngine::RunFrame(Frame& frame, uint32_t buttons)
 {
 	if(!isMidFrame) {
+		instructionClock = -1;
+		instructionIndex = 0;
 		frameClocks = 0;
 		isPictureStarted = false;
 		ApplyCheats(buttons);
@@ -708,6 +713,7 @@ bool PsxEngine::SaveState(std::vector<uint8_t>& out, Position& position)
 		position.IsInFrame = 1;
 		position.IsPictureStarted = isPictureStarted;
 		position.FrameClocks = frameClocks;
+		position.InstructionIndex = instructionIndex;
 	}
 
 	StateMem state;
@@ -733,6 +739,8 @@ bool PsxEngine::LoadState(const uint8_t* data, uint32_t size, const Position& po
 	isPictureStarted = position.IsPictureStarted != 0;
 	isStepProcessed = isMidFrame;
 	frameClocks = position.FrameClocks;
+	instructionClock = frameClocks;
+	instructionIndex = position.InstructionIndex;
 	//The state of the DualShock's sticks (see WriteDeviceData in PsxCore.cpp)
 	FIO->UpdateOutput();
 	return !state.HasError;

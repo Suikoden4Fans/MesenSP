@@ -2,12 +2,13 @@
 //
 // psx-check programs DIR EXPECTED [--record]
 //   Runs every program listed in EXPECTED and compares the checksums of what it showed (picture), stored (RAM) and
-//   played (sound) with the ones in the list: normally, and with the memory viewer. --record writes a new list from the files in DIR.
+//   played (sound) with the ones in the list: normally, with the memory viewer, and with the debugger. --record writes a new list from
+//   the files in DIR.
 //
 // psx-check features DIR [PART...]
 //   Controllers, mouse, light guns, vibration, cheats, frozen memory, memory viewer, memory cards, files, discs, save states, several
-//   consoles, and a game that runs in its own thread.
-//   Only runs the given parts: input, pictures, cheats, freeze, memory, cards, files, discs, states, thread, addresses.
+//   consoles, a game that runs in its own thread, and the debugger.
+//   Only runs the given parts: input, pictures, cheats, freeze, memory, cards, files, discs, states, thread, debugger, addresses.
 //
 // The programs and the disc are those of tests/PSX (programs.zip). They run with the BIOS that is a part of the core (OpenBIOS).
 
@@ -161,6 +162,9 @@ public:
 		return Emu.InternalGetDebugger();
 	}
 
+	//The application does this when it opens or closes the window
+	void OpenDebuggerWindow(bool isOpen) { Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::PsxDebuggerEnabled, isOpen); }
+
 	vector<uint32_t> GetPicture()
 	{
 		PpuFrameInfo frame = Console->GetPpuFrame();
@@ -256,7 +260,8 @@ static uint32_t GetFrameCount(string program)
 enum class RunMode
 {
 	Normal,
-	MemoryViewer
+	MemoryViewer,
+	Debugger
 };
 
 static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunMode::Normal)
@@ -272,6 +277,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunM
 
 	if(mode != RunMode::Normal) {
 		test.InitDebugger();
+		test.OpenDebuggerWindow(mode == RunMode::Debugger);
 	}
 
 	TestInput input;
@@ -347,9 +353,9 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		}
 		size_t separator = line.find(' ');
 		string name = line.substr(0, separator);
-		static constexpr const char* modes[] = { "", " (with the memory viewer)" };
+		static constexpr const char* modes[] = { "", " (with the memory viewer)", " (with the debugger)" };
 		string expected = line.substr(separator);
-		for(int i = 0; i < 2; i++) {
+		for(int i = 0; i < 3; i++) {
 			ProgramResult result;
 			count++;
 			if(!RunProgram(fs::path(folder) / name, result, (RunMode)i)) {
@@ -392,6 +398,7 @@ public:
 	}
 };
 
+#include "debugger.h"
 #include "features.h"
 
 int main(int argc, char** argv)

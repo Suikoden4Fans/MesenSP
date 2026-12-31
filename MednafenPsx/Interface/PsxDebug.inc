@@ -296,6 +296,10 @@ static bool isPictureStarted = false;
 static int64_t frameClocks = 0; //Since the start of the frame, already removed from the clock
 static bool isStepProcessed = false; //After loading a state: the debugger already knows the next instruction
 
+//While the processor waits for a value from the memory, it runs the next instructions, which don't need more time then
+static int64_t instructionClock = -1; //Of the last instruction, since the start of the frame
+static uint8_t instructionIndex = 0; //Among those that have the same clock
+
 pscpu_timestamp_t PsxDebug::GetTimestamp(pscpu_timestamp_t timestamp)
 {
 	return stepTimestamp;
@@ -325,6 +329,10 @@ static void ProcessStep(const pscpu_timestamp_t timestamp, uint32 pc)
 		return;
 	}
 
+	const int64_t clock = frameClocks + timestamp;
+	instructionIndex = clock == instructionClock ? instructionIndex + 1 : 0;
+	instructionClock = clock;
+
 	isInStep = true;
 	host.ProcessInstruction(host.Context, addr, instruction);
 	isInStep = false;
@@ -332,9 +340,10 @@ static void ProcessStep(const pscpu_timestamp_t timestamp, uint32 pc)
 
 static void ProcessJump(uint32 from, uint32 to, bool exception)
 {
+	//EPC: the address where the BIOS continues after the exception. It's the one of the jump when its delay slot was interrupted.
 	uint32 returnAddress;
 	uint32 target;
-	if(exception && ToDebuggerAddress(from, returnAddress) && ToDebuggerAddress(to, target)) {
+	if(exception && ToDebuggerAddress(CPU->GetRegister(PS_CPU::GSREG_EPC, nullptr, 0), returnAddress) && ToDebuggerAddress(to, target)) {
 		host.ProcessInterrupt(host.Context, returnAddress, target);
 	}
 }
@@ -393,7 +402,22 @@ int64_t PsxEngine::GetFrameClocks()
 	return frameClocks + (isInStep ? stepTimestamp : 0);
 }
 
-PsxRegisters PsxEngine::GetRegisters()
+uint32_t PsxEngine::GetRegister(int id)
+{
+	return CPU ? CPU->GetRegister(PS_CPU::GSREG_GPR + (id & 0x1F), nullptr, 0) : 0;
+}
+
+uint8_t PsxEngine::GetInstructionIndex()
+{
+	return instructionIndex;
+}
+
+uint32_t PsxEngine::GetProgramCounter()
+{
+	return CPU ? CPU->GetRegister(PS_CPU::GSREG_PC, nullptr, 0) : 0;
+}
+
+PsxRegisters PsxEngine::GetRegisters(bool withGte)
 {
 	PsxRegisters regs;
 	if(!CPU) {
@@ -428,7 +452,7 @@ PsxRegisters PsxEngine::GetRegisters()
 	regs.DCIC = get(PS_CPU::GSREG_DCIC);
 	regs.BDAM = get(PS_CPU::GSREG_BDAM);
 	regs.BPCM = get(PS_CPU::GSREG_BPCM);
-	for(int i = 0; i < 32; i++) {
+	for(int i = 0; i < 32 && withGte; i++) {
 		regs.GteData[i] = GTE_ReadDR(i);
 		regs.GteControl[i] = GTE_ReadCR(i);
 	}

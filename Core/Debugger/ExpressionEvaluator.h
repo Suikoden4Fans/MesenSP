@@ -217,6 +217,17 @@ enum EvalValues : int64_t
 	FR0,
 	FR15 = FR0 + 15,
 
+	Mips0,
+	Mips31 = Mips0 + 31,
+	RegHI,
+	RegLO,
+	RegCAUSE,
+	RegEPC,
+	GteData0,
+	GteData31 = GteData0 + 31,
+	GteControl0,
+	GteControl31 = GteControl0 + 31,
+
 	FirstLabelIndex,
 };
 
@@ -320,8 +331,11 @@ private:
 	int64_t GetDreamcastTokenValue(int64_t token, EvalResultType& resultType);
 	uint32_t GetDreamcastRealAddress(uint32_t address);
 
+	unordered_map<string, int64_t>& GetPsxTokens();
+	int64_t GetPsxTokenValue(int64_t token, EvalResultType& resultType);
+
 	//Address in a register of the processor -> address in _cpuMemory
-	uint32_t GetRealAddress(int64_t address) { return _cpuType == CpuType::DreamcastSh4 ? GetDreamcastRealAddress((uint32_t)address) : (uint32_t)address; }
+	uint32_t GetRealAddress(int64_t address);
 
 	unordered_map<string, int64_t>& GetMdM68kTokens();
 	int64_t GetMdM68kTokenValue(int64_t token, EvalResultType& resultType);

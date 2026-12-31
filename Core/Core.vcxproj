@@ -231,7 +231,9 @@
     <ClInclude Include="Saturn\SaturnTypes.h" />
     <ClInclude Include="Dreamcast\Debugger\DreamcastDebugger.h" />
     <ClInclude Include="Dreamcast\Debugger\DreamcastTraceLogger.h" />
+    <ClInclude Include="PSX\Debugger\PsxTraceLogger.h" />
     <ClInclude Include="Dreamcast\Debugger\Sh4DisUtils.h" />
+    <ClInclude Include="PSX\Debugger\PsxDisUtils.h" />
     <ClInclude Include="Dreamcast\DreamcastConsole.h" />
     <ClInclude Include="Dreamcast\DreamcastControlManager.h" />
     <ClInclude Include="Dreamcast\DreamcastDefaultVideoFilter.h" />
@@ -1194,7 +1196,9 @@
     <ClCompile Include="Saturn\SaturnControlManager.cpp" />
     <ClCompile Include="Dreamcast\Debugger\DreamcastDebugger.cpp" />
     <ClCompile Include="Dreamcast\Debugger\DreamcastTraceLogger.cpp" />
+    <ClCompile Include="PSX\Debugger\PsxTraceLogger.cpp" />
     <ClCompile Include="Dreamcast\Debugger\Sh4DisUtils.cpp" />
+    <ClCompile Include="PSX\Debugger\PsxDisUtils.cpp" />
     <ClCompile Include="Dreamcast\DreamcastConsole.cpp" />
     <ClCompile Include="Dreamcast\DreamcastControlManager.cpp" />
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp" />
@@ -1204,6 +1208,7 @@
     <ClCompile Include="PSX\PsxControlManager.cpp" />
     <ClCompile Include="Shared\AnalogKey.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Dreamcast.cpp" />
+    <ClCompile Include="Debugger\ExpressionEvaluator.Psx.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />
     <None Include="Shared\Processors\Z80\Z80Engine.inl" />
     <ClCompile Include="SMS\SmsFmAudio.cpp" />

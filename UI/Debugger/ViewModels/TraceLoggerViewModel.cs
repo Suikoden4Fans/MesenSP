@@ -522,7 +522,7 @@ namespace Mesen.Debugger.ViewModels
 			int alignValue = cpuType switch {
 				CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastArm7 => 42,
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => 42,
-				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.DreamcastSh4 => 32,
+				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.DreamcastSh4 or CpuType.Psx => 32,
 				CpuType.Ws => 36,
 				_ => 24
 			};
@@ -645,6 +645,11 @@ namespace Mesen.Debugger.ViewModels
 					});
 					break;
 
+				case CpuType.Psx:
+					addTag(cfg.ShowRegisters, "AT:[AT,8h] V0:[V0,8h] V1:[V1,8h] A0:[A0,8h] A1:[A1,8h] A2:[A2,8h] A3:[A3,8h] T0:[T0,8h] T1:[T1,8h] T2:[T2,8h] T3:[T3,8h] T4:[T4,8h] T5:[T5,8h] T6:[T6,8h] T7:[T7,8h] S0:[S0,8h] S1:[S1,8h] S2:[S2,8h] S3:[S3,8h] S4:[S4,8h] S5:[S5,8h] S6:[S6,8h] S7:[S7,8h] T8:[T8,8h] T9:[T9,8h] K0:[K0,8h] K1:[K1,8h] GP:[GP,8h] SP:[SP,8h] FP:[FP,8h] RA:[RA,8h] HI:[HI,8h] LO:[LO,8h] ");
+					addTag(cfg.ShowStatusFlags, "SR:[SR,8h] ");
+					break;
+
 				case CpuType.Ws:
 					addTag(cfg.ShowRegisters, "AX:[AX,4h] BX:[BX,4h] CX:[CX,4h] DX:[DX,4h] DS:[DS,4h] ES:[ES,4h] SS:[SS,4h] SP:[SP,4h] BP:[BP,4h] SI:[SI,4h] DI:[DI,4h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
@@ -711,13 +716,14 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => new string[] { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "PS", "SP", "SR" },
 				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PS", "SP", "SR" },
 				CpuType.DreamcastSh4 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PR", "PS", "SP", "SR", "FPUL", "FR0", "FR1", "FR2", "FR3", "FR4", "FR5", "FR6", "FR7", "FR8", "FR9", "FR10", "FR11", "FR12", "FR13", "FR14", "FR15" },
+				CpuType.Psx => new string[] { "AT", "V0", "V1", "A0", "A1", "A2", "A3", "T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "T8", "T9", "K0", "K1", "GP", "SP", "FP", "RA", "HI", "LO", "SR", "CAUSE", "EPC" },
 				_ => throw new Exception("unsupported cpu type")
 			};
 
 			Array.Sort(tokens);
 
 			Grid tokenGrid = new Grid() {
-				ColumnDefinitions = new("40, 40, 40, 40"),
+				ColumnDefinitions = new(tokens.Any(token => token.Length > 4) ? "55, 55, 55, 55" : "40, 40, 40, 40"),
 				RowDefinitions = new(string.Join(",", Enumerable.Repeat("Auto", (tokens.Length / 4) + 1))),
 				Margin = new Thickness(5, 0, 0, 0)
 			};

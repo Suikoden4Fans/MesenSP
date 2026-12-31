@@ -242,7 +242,7 @@ namespace Mesen.Interop
 		public static ByteCodeFormat GetByteCodeFormat(this CpuType type)
 		{
 			return type switch {
-				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 => ByteCodeFormat.HexValue,
+				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastSh4 or CpuType.DreamcastArm7 or CpuType.Psx => ByteCodeFormat.HexValue,
 				_ => ByteCodeFormat.Bytes
 			};
 		}

@@ -205,9 +205,10 @@ bool PsxDisc::Identify(PsxDiscInfo& info)
 		}
 	}
 
+	std::string name;
 	uint8_t systemFile[SectorSize + 1] = {};
 	if(ReadFile("SYSTEM.CNF;1", systemFile, SectorSize)) {
-		std::string name = GetProgramName((const char*)systemFile);
+		name = GetProgramName((const char*)systemFile);
 		//4 letters and 5 digits: SLUS_005.94
 		std::string letters;
 		std::string digits;
@@ -233,6 +234,11 @@ bool PsxDisc::Identify(PsxDiscInfo& info)
 				}
 			}
 		}
+	}
+
+	uint8_t programHeader[0x80];
+	if(ReadFile((name.empty() ? "PSX.EXE" : name) + ";1", programHeader, sizeof(programHeader)) && memcmp(programHeader, "PS-X EXE", 8) == 0) {
+		info.EntryPoint = MDFN_de32lsb(programHeader + 0x10);
 	}
 	return isPsxDisc;
 }

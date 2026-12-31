@@ -691,9 +691,24 @@ void PsxCore::SetHooks(bool instructions, bool accesses)
 	}
 }
 
-PsxRegisters PsxCore::GetRegisters()
+PsxRegisters PsxCore::GetRegisters(bool withGte)
 {
-	return activeCore == _impl.get() ? PsxEngine::GetRegisters() : PsxRegisters();
+	return activeCore == _impl.get() ? PsxEngine::GetRegisters(withGte) : PsxRegisters();
+}
+
+uint32_t PsxCore::GetRegister(int id)
+{
+	return activeCore == _impl.get() ? PsxEngine::GetRegister(id) : 0;
+}
+
+uint8_t PsxCore::GetInstructionIndex()
+{
+	return activeCore == _impl.get() ? PsxEngine::GetInstructionIndex() : 0;
+}
+
+uint32_t PsxCore::GetProgramCounter()
+{
+	return activeCore == _impl.get() ? PsxEngine::GetProgramCounter() : 0;
 }
 
 void PsxCore::SetRegisters(const PsxRegisters& regs)
@@ -781,7 +796,7 @@ void PsxCore::SetCheats(const std::vector<Cheat>& cheats)
 
 //---- States: a header with what isn't in the engine's state, then the engine's state ----
 
-static constexpr uint32_t StateVersion = 1;
+static constexpr uint32_t StateVersion = 2; //2: InstructionIndex
 
 bool PsxCore::Impl::WriteState(std::vector<uint8_t>& out)
 {
@@ -807,6 +822,7 @@ bool PsxCore::Impl::WriteState(std::vector<uint8_t>& out)
 	write(position.IsInFrame, 1);
 	write(position.IsPictureStarted, 1);
 	write(position.FrameClocks, 8);
+	write(position.InstructionIndex, 1);
 	for(PsxDeviceType device : Devices) {
 		write((uint64_t)device, 1);
 	}
@@ -859,6 +875,7 @@ bool PsxCore::Impl::ReadState(const uint8_t* data, uint32_t size)
 	position.IsInFrame = (uint8_t)read(1);
 	position.IsPictureStarted = (uint8_t)read(1);
 	position.FrameClocks = read(8);
+	position.InstructionIndex = version >= 2 ? (uint8_t)read(1) : 0;
 	PsxDeviceType devices[PsxInput::DeviceCount];
 	for(PsxDeviceType& device : devices) {
 		device = (PsxDeviceType)std::min<uint64_t>(read(1), (uint64_t)PsxDeviceType::Justifier);

@@ -124,7 +124,15 @@ enum class RowDataType
 	PR,
 	FPUL,
 	FR0,
-	FR15 = FR0 + 15
+	FR15 = FR0 + 15,
+
+	//PlayStation: 32 registers
+	Mips0,
+	Mips31 = Mips0 + 31,
+	HI,
+	LO,
+	CAUSE,
+	EPC
 };
 
 struct TraceLogPpuState

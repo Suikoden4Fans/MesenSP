@@ -27,6 +27,7 @@
 #include "Lynx/LynxTypes.h"
 #include "NDS/NdsTypes.h"
 #include "Dreamcast/DreamcastTypes.h"
+#include "PSX/PsxTypes.h"
 #include "Shared/EmuSettings.h"
 #include "Utilities/FastString.h"
 #include "Utilities/HexUtilities.h"
@@ -51,7 +52,8 @@ void Disassembler::InitSource(MemoryType type)
 	bool isNdsRam = type >= MemoryType::NdsMainRam && type <= MemoryType::NdsVideoRam;
 	bool isSaturnRam = type >= MemoryType::SaturnWorkRamHigh && type <= MemoryType::SaturnSoundRam;
 	bool isDreamcastRam = type >= MemoryType::DreamcastWorkRam && type <= MemoryType::DreamcastSoundRam;
-	const uint8_t* content = (isNdsRam || isSaturnRam || isDreamcastRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
+	bool isPsxRam = type == MemoryType::PsxWorkRam;
+	const uint8_t* content = (isNdsRam || isSaturnRam || isDreamcastRam || isPsxRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
 	_sources[(int)type] = { decltype(DisassemblerSource::Cache)(size), size, content, isSaturnRam ? 1u : 0u };
 }
 
@@ -68,7 +70,15 @@ bool DisassemblerSource::IsOutdated(uint32_t address)
 	}
 
 	const uint8_t* byteCode = disInfo.GetByteCode();
-	for(uint32_t i = 0, size = std::min<uint32_t>(disInfo.GetOpSize(), Size - address); i < size; i++) {
+	const uint32_t size = std::min<uint32_t>(disInfo.GetOpSize(), Size - address);
+	if(size == 4 && ContentXor == 0) {
+		uint32_t cached, current;
+		memcpy(&cached, byteCode, 4);
+		memcpy(&current, Content + address, 4);
+		return cached != current;
+	}
+
+	for(uint32_t i = 0; i < size; i++) {
 		if(byteCode[i] != Content[(address + i) ^ ContentXor]) {
 			return true;
 		}
@@ -91,16 +101,28 @@ DisassemblyInfo Disassembler::GetCachedInstruction(AddressInfo& info)
 	return disInfo;
 }
 
+bool Disassembler::IsCached(DisassemblerSource& src, int32_t address, uint8_t cpuFlags)
+{
+	DisassemblyInfo& disInfo = src.Cache[address];
+	return disInfo.IsInitialized() && disInfo.IsValid(cpuFlags) && !src.IsOutdated(address);
+}
+
 uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuType type)
 {
 	DisassemblerSource& src = GetSource(addrInfo.Type);
 
 	int returnSize = 0;
 	int32_t address = addrInfo.Address;
-	bool isLastInstruction = address >= 2 && src.Cache[address - 2].HasFinalDelaySlot();
+	if(IsCached(src, address, cpuFlags)) {
+		//Nearly always: this is called before each instruction
+		return src.Cache[address].GetOpSize();
+	}
+
+	int32_t jumpSize = type == CpuType::Psx ? 4 : 2; //Size of the jumps that have a delay slot
+	bool isLastInstruction = address >= jumpSize && src.Cache[address - jumpSize].HasFinalDelaySlot();
 	do {
 		DisassemblyInfo& disInfo = src.Cache[address];
-		if(!disInfo.IsInitialized() || !disInfo.IsValid(cpuFlags) || src.IsOutdated(address)) {
+		if(!IsCached(src, address, cpuFlags)) {
 			disInfo.Initialize(address, cpuFlags, type, addrInfo.Type, _memoryDumper);
 			for(int i = 1; i < disInfo.GetOpSize() && address + i < src.Cache.size(); i++) {
 				//Clear any instructions that start in the middle of this one
@@ -215,7 +237,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 	}
 
 	if(cpuType >= CpuType::NdsArm9 && _debugger->IsExecutionStopped()) {
-		//The DS, the Saturn and the Dreamcast only tell the debugger about the instructions of a processor while a window needs them:
+		//The DS and the consoles after it only tell the debugger about the instructions of a processor while a window needs them:
 		//the next instruction can still be unknown when the window has just been opened
 		relAddress.Address = (int32_t)_debugger->GetProgramCounter(cpuType, true);
 		if((relAddress.Address >> 16) == bank) {
@@ -322,7 +344,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 			bool isEndOfFunction = disassemblyInfo.IsReturnInstruction();
 			if(disassemblyInfo.HasFinalDelaySlot()) {
 				//The delay slot is also a part of the function
-				delaySlotAddress = isEndOfFunction ? i + 2 : -1;
+				delaySlotAddress = isEndOfFunction ? i + opSize : -1;
 				isEndOfFunction = false;
 			} else if(delaySlotAddress == i) {
 				isEndOfFunction = true;
@@ -684,6 +706,21 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 						state.R[15] = (uint32_t)row.CpuAddress;
 						data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
 					}
+					if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
+						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
+					}
+					break;
+				}
+
+				case CpuType::Psx: {
+					if(!disInfo.IsInitialized()) {
+						disInfo = DisassemblyInfo(row.Address.Address, 0, lineCpuType, row.Address.Type, _memoryDumper);
+					} else {
+						data.Flags |= LineFlags::VerifiedCode;
+					}
+
+					data.OpSize = disInfo.GetOpSize();
+					data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &_debugger->GetCpuStateRef(lineCpuType), lineCpuType);
 					if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
 						data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
 					}

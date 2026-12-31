@@ -45,6 +45,10 @@ private:
 	bool _hasDiscRequest = false;
 	string _currentDisc;
 
+	//Next instruction, for the debugger
+	PsxInstruction _instruction = {};
+	bool _instructionHooks = false;
+
 	void LogDiscInfo(VirtualFile& romFile, const PsxDiscInfo& info);
 	bool LoadBios(PsxSettings& settings, PsxRegion region);
 	void LoadMemoryCards();
@@ -57,6 +61,8 @@ private:
 	void ProcessDiscChange();
 	void UpdateCurrentDisc();
 	PsxDebugger* GetDebugger();
+	bool NeedInstructionHooks();
+	void ProcessDebuggerEndOfFrame();
 
 public:
 	static vector<string> GetSupportedExtensions() { return { ".cue", ".ccd", ".chd", ".m3u", ".toc", ".exe", ".psx", ".psexe" }; }
@@ -112,8 +118,12 @@ public:
 	uint8_t ReadMemory(MemoryType type, uint32_t offset);
 	void WriteMemory(MemoryType type, uint32_t offset, uint8_t value);
 
-	PsxCpuState GetCpuState();
+	PsxCpuState GetCpuState(bool withGte);
+	void SetCpuState(PsxCpuState& state);
+	PsxPpuState GetPpuState();
 	PsxState GetState();
+	const PsxInstruction& GetInstruction() { return _instruction; }
+	void UpdateInstruction();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
 
 	void ProcessNotification(ConsoleNotificationType type, void* parameter) override;

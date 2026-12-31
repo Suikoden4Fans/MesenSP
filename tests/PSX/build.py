@@ -26,17 +26,20 @@ spec.loader.exec_module(saturn)
 # Values of TEST in main.c
 PROGRAMS = ["polygons", "modes", "input", "cards", "disc", "sound", "processor", "writes", "memory", "movie"]
 
+# Programs in assembly: src/NAME.s
+ASSEMBLY = ["debug"]
+
 DATA_SECTORS = 400
 FIRST_PATTERN = 200  # sectors with the values that the disc's program checks
 SILENCE = 150  # sectors between the tracks, and before the first one
 BOOT_FILE = "SLUS_999.99"
 
 
-def build_program(index, folder):
+def build_program(sources, folder, options=()):
 	base = os.path.join(folder, "program")
 	flags = "-march=mips1 -mabi=32 -mno-abicalls -fno-pic -msoft-float -G0 -mno-shared -EL -O2 -ffreestanding -nostdlib -fno-builtin -fno-stack-protector -fno-strict-aliasing -Wall -Wextra -Wno-unused-function -Wno-unused-const-variable -Wno-main".split()
-	sources = [os.path.join(SRC, name) for name in ("start.s", "main.c")]
-	subprocess.run([GCC, *flags, "-DTEST=%d" % index, "-Wl,-T," + os.path.join(SRC, "test.ld"), "-Wl,--build-id=none", *sources, "-lgcc", "-o", base + ".elf"], check=True)
+	sources = [os.path.join(SRC, name) for name in sources]
+	subprocess.run([GCC, *flags, *options, "-Wl,-T," + os.path.join(SRC, "test.ld"), "-Wl,--build-id=none", *sources, "-lgcc", "-o", base + ".elf"], check=True)
 	subprocess.run([PREFIX + "objcopy", "-O", "binary", base + ".elf", base + ".bin"], check=True)
 	with open(base + ".bin", "rb") as f:
 		program = f.read()
@@ -135,7 +138,9 @@ def main():
 	assert saturn.DATA_SECTORS == DATA_SECTORS and saturn.SILENCE == SILENCE
 	with tempfile.TemporaryDirectory() as temp:
 		for index, name in enumerate(PROGRAMS):
-			files[name + ".exe"] = build_program(index, temp)
+			files[name + ".exe"] = build_program(("start.s", "main.c"), temp, ["-DTEST=%d" % index])
+		for name in ASSEMBLY:
+			files[name + ".exe"] = build_program((name + ".s",), temp)
 
 		data = build_data(files["disc.exe"])
 		track = b"".join(build_raw_sector(data[i * 2048:(i + 1) * 2048], i + 150, i == DATA_SECTORS - 1) for i in range(DATA_SECTORS))
@@ -159,7 +164,7 @@ def main():
 				os.makedirs(folder, exist_ok=True)
 				with open(os.path.join(folder, name), "wb") as f:
 					f.write(content)
-	print(len(PROGRAMS), "programs,", os.path.getsize(os.path.join(HERE, "programs.zip")), "bytes")
+	print(len(PROGRAMS) + len(ASSEMBLY), "programs,", os.path.getsize(os.path.join(HERE, "programs.zip")), "bytes")
 
 
 if __name__ == "__main__":

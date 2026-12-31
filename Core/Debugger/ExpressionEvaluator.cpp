@@ -86,9 +86,19 @@ unordered_map<string, int64_t>* ExpressionEvaluator::GetAvailableTokens()
 		case CpuType::SaturnM68k: return &GetSaturnTokens();
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: return &GetDreamcastTokens();
+		case CpuType::Psx: return &GetPsxTokens();
 	}
 
 	return nullptr;
+}
+
+uint32_t ExpressionEvaluator::GetRealAddress(int64_t address)
+{
+	switch(_cpuType) {
+		case CpuType::DreamcastSh4: return GetDreamcastRealAddress((uint32_t)address);
+		case CpuType::Psx: return DebugUtilities::GetPsxPosition((uint32_t)address);
+		default: return (uint32_t)address;
+	}
 }
 
 bool ExpressionEvaluator::CheckSpecialTokens(string expression, size_t& pos, string& output, ExpressionData& data)
@@ -405,6 +415,10 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 				int64_t labelIndex = token - EvalValues::FirstLabelIndex;
 				if((size_t)labelIndex < data.Labels.size()) {
 					token = _labelManager->GetLabelRelativeAddress(data.Labels[(uint32_t)labelIndex], _cpuType);
+					if(token >= 0) {
+						//The address that games use, to compare it with registers
+						token = DebugUtilities::GetDisplayAddress(_cpuType, (uint32_t)token);
+					}
 				} else {
 					token = -2;
 				}
@@ -422,7 +436,7 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 					case EvalValues::IsRead: token = operationInfo.Type != MemoryOperationType::Write && operationInfo.Type != MemoryOperationType::DmaWrite && operationInfo.Type != MemoryOperationType::DummyWrite; break;
 					case EvalValues::IsDma: token = operationInfo.Type == MemoryOperationType::DmaRead || operationInfo.Type == MemoryOperationType::DmaWrite; break;
 					case EvalValues::IsDummy: token = operationInfo.Type == MemoryOperationType::DummyRead || operationInfo.Type == MemoryOperationType::DummyWrite; break;
-					case EvalValues::OpProgramCounter: token = _cpuDebugger->GetProgramCounter(true); break;
+					case EvalValues::OpProgramCounter: token = DebugUtilities::GetDisplayAddress(_cpuType, _cpuDebugger->GetProgramCounter(true)); break;
 
 					default:
 						if(!_cpuDebugger) {
@@ -456,6 +470,7 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 								case CpuType::SaturnM68k: token = GetSaturnTokenValue(token, resultType); break;
 								case CpuType::DreamcastSh4:
 								case CpuType::DreamcastArm7: token = GetDreamcastTokenValue(token, resultType); break;
+								case CpuType::Psx: token = GetPsxTokenValue(token, resultType); break;
 							}
 						}
 						break;

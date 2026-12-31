@@ -70,6 +70,7 @@ private:
 	void InitSource(MemoryType type);
 	DisassemblerSource& GetSource(MemoryType type);
 	DisassemblyInfo GetCachedInstruction(AddressInfo& info);
+	bool IsCached(DisassemblerSource& src, int32_t address, uint8_t cpuFlags);
 
 	void GetLineData(DisassemblyResult& result, CpuType type, MemoryType memType, CodeLineData& data);
 	int32_t GetMatchingRow(vector<DisassemblyResult>& rows, uint32_t address, bool returnFirstRow);

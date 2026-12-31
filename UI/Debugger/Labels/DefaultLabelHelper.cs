@@ -44,6 +44,8 @@ namespace Mesen.Debugger.Labels
 				SetSaturnDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.DreamcastSh4)) {
 				SetDreamcastDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.Psx)) {
+				SetPsxDefaultLabels();
 			}
 		}
 
@@ -1787,6 +1789,119 @@ namespace Mesen.Debugger.Labels
 			addLabel(0x4500, 0x80, "DSP_MIXS", "DSP Channel Mix");
 			addLabel(0x4580, 0x40, "DSP_EFREG", "DSP Output");
 			addLabel(0x45C0, 0x08, "DSP_EXTS", "DSP Disc Sound Input");
+		}
+
+		private static void SetPsxDefaultLabels()
+		{
+			//Work RAM: used by the BIOS
+			LabelManager.SetLabel(0x80, MemoryType.PsxWorkRam, "EXCEPTION_HANDLER", "Exceptions and Interrupts");
+			LabelManager.SetLabel(0xA0, MemoryType.PsxWorkRam, "BIOS_A", "BIOS Functions A (T1: number)");
+			LabelManager.SetLabel(0xB0, MemoryType.PsxWorkRam, "BIOS_B", "BIOS Functions B (T1: number)");
+			LabelManager.SetLabel(0xC0, MemoryType.PsxWorkRam, "BIOS_C", "BIOS Functions C (T1: number)");
+
+			//Registers: $1F801000 to $1F802FFF
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddLabel(MemoryType.PsxMemory, PsxMemoryMap.GetPosition(addr), length, label, desc);
+			Action<uint, uint, string, (uint offset, string label, string desc)[]> addLabels = (start, length, prefix, labels) => {
+				foreach((uint offset, string label, string desc) in labels) {
+					addLabel(start + offset, length, label, prefix + desc);
+				}
+			};
+
+			addLabels(0x1F801000, 4, "Memory: ", [
+				(0x00, "EXP1_BASE", "Expansion 1 Address"),
+				(0x04, "EXP2_BASE", "Expansion 2 Address"),
+				(0x08, "EXP1_DELAY", "Expansion 1 Timing and Size"),
+				(0x0C, "EXP3_DELAY", "Expansion 3 Timing and Size"),
+				(0x10, "BIOS_DELAY", "BIOS Timing and Size"),
+				(0x14, "SPU_DELAY", "Sound Chip Timing and Size"),
+				(0x18, "CDROM_DELAY", "Disc Drive Timing and Size"),
+				(0x1C, "EXP2_DELAY", "Expansion 2 Timing and Size"),
+				(0x20, "COM_DELAY", "Common Timing"),
+				(0x60, "RAM_SIZE", "Work RAM Size")
+			]);
+
+			//Controllers, memory cards and link cable
+			addLabel(0x1F801040, 4, "JOY_DATA", "Controllers: Data");
+			addLabel(0x1F801044, 4, "JOY_STAT", "Controllers: Status");
+			addLabel(0x1F801048, 2, "JOY_MODE", "Controllers: Mode");
+			addLabel(0x1F80104A, 2, "JOY_CTRL", "Controllers: Control");
+			addLabel(0x1F80104E, 2, "JOY_BAUD", "Controllers: Speed");
+			addLabel(0x1F801050, 4, "SIO_DATA", "Serial Port: Data");
+			addLabel(0x1F801054, 4, "SIO_STAT", "Serial Port: Status");
+			addLabel(0x1F801058, 2, "SIO_MODE", "Serial Port: Mode");
+			addLabel(0x1F80105A, 2, "SIO_CTRL", "Serial Port: Control");
+			addLabel(0x1F80105C, 2, "SIO_MISC", "Serial Port: Internal");
+			addLabel(0x1F80105E, 2, "SIO_BAUD", "Serial Port: Speed");
+
+			addLabel(0x1F801070, 4, "I_STAT", "Interrupts: Status");
+			addLabel(0x1F801074, 4, "I_MASK", "Interrupts: Mask");
+
+			string[] dma = ["Video Decoder, In", "Video Decoder, Out", "Graphics", "Disc Drive", "Sound", "Expansion", "Empty List for the Graphics"];
+			for(uint i = 0; i < dma.Length; i++) {
+				addLabels(0x1F801080 + i * 0x10, 4, $"DMA {i} ({dma[i]}): ", [
+					(0x00, $"DMA{i}_MADR", "Address"),
+					(0x04, $"DMA{i}_BCR", "Block Size and Count"),
+					(0x08, $"DMA{i}_CHCR", "Control")
+				]);
+			}
+			addLabel(0x1F8010F0, 4, "DPCR", "DMA: Control");
+			addLabel(0x1F8010F4, 4, "DICR", "DMA: Interrupts");
+
+			string[] timers = ["Pixels", "Lines", "System Clock / 8"];
+			for(uint i = 0; i < timers.Length; i++) {
+				addLabels(0x1F801100 + i * 0x10, 4, $"Timer {i} ({timers[i]}): ", [
+					(0x00, $"TIMER{i}_COUNT", "Counter"),
+					(0x04, $"TIMER{i}_MODE", "Mode"),
+					(0x08, $"TIMER{i}_TARGET", "Target")
+				]);
+			}
+
+			addLabels(0x1F801800, 1, "Disc Drive: ", [
+				(0, "CDROM_REG0", "Status (read), Index of the Registers (write)"),
+				(1, "CDROM_REG1", "Response (read), Command (write)"),
+				(2, "CDROM_REG2", "Data (read), Parameter (write)"),
+				(3, "CDROM_REG3", "Interrupt (read), Request (write)")
+			]);
+
+			addLabel(0x1F801810, 4, "GPU_GP0", "Graphics: Command and Data (write), Response (read)");
+			addLabel(0x1F801814, 4, "GPU_GP1", "Graphics: Display Control (write), Status (read)");
+			addLabel(0x1F801820, 4, "MDEC0", "Video Decoder: Command and Data (write), Result (read)");
+			addLabel(0x1F801824, 4, "MDEC1", "Video Decoder: Control (write), Status (read)");
+
+			for(uint i = 0; i < 24; i++) {
+				addLabel(0x1F801C00 + i * 0x10, 0x10, $"SPU_VOICE{i}", $"Sound: Voice {i}");
+				addLabel(0x1F801E00 + i * 4, 4, $"SPU_VOICE{i}_VOLUME", $"Sound: Voice {i}, Current Volume");
+			}
+			addLabels(0x1F801D80, 4, "Sound: ", [
+				(0x08, "SPU_KON", "Voice Start"),
+				(0x0C, "SPU_KOFF", "Voice Stop"),
+				(0x10, "SPU_PMON", "Voice Pitch Modulation"),
+				(0x14, "SPU_NON", "Voice Noise"),
+				(0x18, "SPU_EON", "Voice Reverb"),
+				(0x1C, "SPU_ENDX", "Voice End Status")
+			]);
+			addLabels(0x1F801D80, 2, "Sound: ", [
+				(0x00, "SPU_MVOL_L", "Main Volume (left)"),
+				(0x02, "SPU_MVOL_R", "Main Volume (right)"),
+				(0x04, "SPU_EVOL_L", "Reverb Volume (left)"),
+				(0x06, "SPU_EVOL_R", "Reverb Volume (right)"),
+				(0x22, "SPU_ESA", "Reverb Memory Address"),
+				(0x24, "SPU_IRQA", "Interrupt Address"),
+				(0x26, "SPU_TSA", "Transfer Address"),
+				(0x28, "SPU_TRANSFER_DATA", "Transfer Data"),
+				(0x2A, "SPU_CTRL", "Control"),
+				(0x2C, "SPU_TRANSFER_CTRL", "Transfer Control"),
+				(0x2E, "SPU_STAT", "Status"),
+				(0x30, "SPU_CDVOL_L", "Disc Volume (left)"),
+				(0x32, "SPU_CDVOL_R", "Disc Volume (right)"),
+				(0x34, "SPU_EXTVOL_L", "External Volume (left)"),
+				(0x36, "SPU_EXTVOL_R", "External Volume (right)"),
+				(0x38, "SPU_CURRENT_MVOL_L", "Current Main Volume (left)"),
+				(0x3A, "SPU_CURRENT_MVOL_R", "Current Main Volume (right)")
+			]);
+			addLabel(0x1F801DC0, 0x40, "SPU_REVERB", "Sound: Reverb Settings");
+
+			addLabel(0x1F802041, 1, "EXP2_POST", "Expansion 2: Step of the BIOS (display of test consoles)");
 		}
 
 		private static void SetAtariRiotLabels()

@@ -7,6 +7,8 @@
 #include "PSX/Debugger/PsxDebugger.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/DebugUtilities.h"
+#include "Debugger/ITraceLogger.h"
+#include "Debugger/ScriptManager.h"
 #include "Shared/BatteryManager.h"
 #include "Shared/CheatManager.h"
 #include "Shared/CpuType.h"
@@ -216,6 +218,16 @@ void PsxConsole::UpdateSettings()
 	_core->SetVideoOptions((PsxDeinterlaceMode)cfg.DeinterlaceMode);
 	_core->SetMemoryCardConnected(0, cfg.MemoryCard1);
 	_core->SetMemoryCardConnected(1, cfg.MemoryCard2);
+
+	_instructionHooks = NeedInstructionHooks();
+	_core->SetHooks(_instructionHooks, _emu->IsDebugging());
+}
+
+bool PsxConsole::NeedInstructionHooks()
+{
+	//Games are slower when the debugger is called before each instruction: only do it for the tools that need it
+	Debugger* debugger = _emu->InternalGetDebugger();
+	return debugger && (_emu->GetSettings()->CheckDebuggerFlag(DebuggerFlags::PsxDebuggerEnabled) || _emu->GetSettings()->CheckDebuggerFlag(DebuggerFlags::ProcessorToolsEnabled) || debugger->GetTraceLogger(CpuType::Psx)->IsEnabled() || debugger->GetCpuDebugger(CpuType::Psx)->IsStepBackRequested() || debugger->GetScriptManager()->HasCpuMemoryCallbacks());
 }
 
 void PsxConsole::ProcessDiscChange()
@@ -301,14 +313,20 @@ void PsxConsole::RunFrame()
 	bool rewinding = _emu->GetRewindManager()->IsRewinding();
 	_emu->GetVideoDecoder()->UpdateFrame(renderedFrame, rewinding, rewinding);
 
-	if(_emu->InternalGetDebugger()) {
-		//The debugger's windows can always stop the console here
-		GetDebugger()->ProcessEndOfFrame();
-	}
+	ProcessDebuggerEndOfFrame();
 
 	_emu->ProcessEndOfFrame();
 	_controlManager->UpdateControlDevices();
 	_controlManager->UpdateInputState();
+}
+
+void PsxConsole::ProcessDebuggerEndOfFrame()
+{
+	if(_emu->InternalGetDebugger()) {
+		//The debugger's windows can always stop the console here, also when the debugger isn't called for each instruction
+		UpdateInstruction();
+		GetDebugger()->ProcessEndOfFrame(_instructionHooks);
+	}
 }
 
 PsxDebugger* PsxConsole::GetDebugger()
@@ -546,9 +564,9 @@ void PsxConsole::WriteMemory(MemoryType type, uint32_t offset, uint8_t value)
 	_core->WriteMemory(GetMemoryId(type), offset, value);
 }
 
-PsxCpuState PsxConsole::GetCpuState()
+PsxCpuState PsxConsole::GetCpuState(bool withGte)
 {
-	PsxRegisters regs = _core->GetRegisters();
+	PsxRegisters regs = _core->GetRegisters(withGte);
 	PsxCpuState state = {};
 	state.CycleCount = _core->GetClock();
 	memcpy(state.R, regs.R, sizeof(state.R));
@@ -574,12 +592,44 @@ PsxCpuState PsxConsole::GetCpuState()
 	return state;
 }
 
+void PsxConsole::SetCpuState(PsxCpuState& state)
+{
+	PsxRegisters regs = _core->GetRegisters();
+	uint32_t pc = regs.PC;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	regs.HI = state.HI;
+	regs.LO = state.LO;
+	regs.SR = state.SR;
+	regs.CAUSE = state.CAUSE;
+	regs.EPC = state.EPC;
+	memcpy(regs.GteData, state.GteData, sizeof(regs.GteData));
+	memcpy(regs.GteControl, state.GteControl, sizeof(regs.GteControl));
+	_core->SetRegisters(regs);
+	if(state.PC != pc) {
+		_core->SetProgramCounter(state.PC);
+	}
+	UpdateInstruction();
+}
+
+void PsxConsole::UpdateInstruction()
+{
+	PsxRegisters regs = _core->GetRegisters(false);
+	_instruction = { DebugUtilities::GetPsxPosition(regs.PC), regs.OpCode };
+}
+
+PsxPpuState PsxConsole::GetPpuState()
+{
+	PsxPpuState state = {};
+	state.FrameCount = _frameCount;
+	_core->GetScreenPosition(state.Scanline, state.Cycle);
+	return state;
+}
+
 PsxState PsxConsole::GetState()
 {
 	PsxState state = {};
-	state.Cpu = GetCpuState();
-	state.Ppu.FrameCount = _frameCount;
-	_core->GetScreenPosition(state.Ppu.Scanline, state.Ppu.Cycle);
+	state.Cpu = GetCpuState(true);
+	state.Ppu = GetPpuState();
 	return state;
 }
 
@@ -599,18 +649,46 @@ void PsxConsole::ProcessLogMessage(bool isError, const char* message)
 
 void PsxConsole::ProcessInstruction(uint32_t pc, uint32_t opCode)
 {
+	uint32_t position = DebugUtilities::GetPsxPosition(pc);
+	if(position < DebugUtilities::PsxMemorySize) {
+		//(The programs that are opened without a disc start in the memory of the parallel port, which the debugger doesn't show)
+		_instruction = { position, opCode };
+		_emu->ProcessInstruction<CpuType::Psx>();
+	}
 }
 
 void PsxConsole::ProcessInterrupt(uint32_t returnAddress, uint32_t address)
 {
+	uint32_t position = DebugUtilities::GetPsxPosition(returnAddress);
+	if(position < DebugUtilities::PsxMemorySize) {
+		_emu->ProcessInterrupt<CpuType::Psx>(position, DebugUtilities::GetPsxPosition(address), false);
+	}
 }
 
 void PsxConsole::ProcessRead(uint32_t addr, uint32_t& value, uint8_t size, bool isDma)
 {
+	MemoryOperationType type = isDma ? MemoryOperationType::DmaRead : MemoryOperationType::Read;
+	uint32_t position = DebugUtilities::GetPsxPosition(addr);
+	if(position < DebugUtilities::PsxMemorySize) {
+		switch(size) {
+			case 1: _emu->ProcessMemoryRead<CpuType::Psx, 1>(position, value, type); break;
+			case 2: _emu->ProcessMemoryRead<CpuType::Psx, 2>(position, value, type); break;
+			case 4: _emu->ProcessMemoryRead<CpuType::Psx, 4>(position, value, type); break;
+		}
+	}
 }
 
 void PsxConsole::ProcessWrite(uint32_t addr, uint32_t& value, uint8_t size, bool isDma)
 {
+	MemoryOperationType type = isDma ? MemoryOperationType::DmaWrite : MemoryOperationType::Write;
+	uint32_t position = DebugUtilities::GetPsxPosition(addr);
+	if(position < DebugUtilities::PsxMemorySize) {
+		switch(size) {
+			case 1: _emu->ProcessMemoryWrite<CpuType::Psx, 1>(position, value, type); break;
+			case 2: _emu->ProcessMemoryWrite<CpuType::Psx, 2>(position, value, type); break;
+			case 4: _emu->ProcessMemoryWrite<CpuType::Psx, 4>(position, value, type); break;
+		}
+	}
 }
 
 void PsxConsole::Serialize(Serializer& s)
@@ -647,6 +725,10 @@ void PsxConsole::Serialize(Serializer& s)
 		uint8_t* stateData = s.ReadArray("stateData.data()", stateSize);
 		if(!stateData || !_core->LoadState(stateData, stateSize)) {
 			s.SetErrorFlag();
+		}
+
+		if(_emu->InternalGetDebugger()) {
+			GetDebugger()->UpdatePreviousInstruction();
 		}
 
 		_nextDisc.clear();

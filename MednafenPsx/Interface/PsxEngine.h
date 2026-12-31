@@ -48,6 +48,7 @@ namespace PsxEngine
 		uint8_t IsInFrame; //In the middle of a frame: stopped by the debugger before an instruction, which the debugger already knows
 		uint8_t IsPictureStarted;
 		uint64_t FrameClocks; //Since the start of the frame
+		uint8_t InstructionIndex; //See GetInstructionIndex
 	};
 
 	void SetHost(const Host& host);
@@ -105,8 +106,11 @@ namespace PsxEngine
 	//Nothing is frozen, no hooks
 	void ClearDebugger();
 
-	PsxRegisters GetRegisters();
+	PsxRegisters GetRegisters(bool withGte = true);
 	void SetRegisters(const PsxRegisters& regs);
+	uint32_t GetRegister(int id);
+	uint32_t GetProgramCounter();
+	uint8_t GetInstructionIndex();
 	void SetProgramCounter(uint32_t addr);
 	bool IsFrameAborted();
 }

@@ -573,7 +573,8 @@
 		{ "name": "saturnSlave", "description": "Saturn - Second CPU - SH-2" },
 		{ "name": "saturnM68k", "description": "Saturn - Sound CPU - 68000" },
 		{ "name": "dreamcastSh4", "description": "Dreamcast - Main CPU - SH-4" },
-		{ "name": "dreamcastArm7", "description": "Dreamcast - Sound CPU - ARM7" }
+		{ "name": "dreamcastArm7", "description": "Dreamcast - Sound CPU - ARM7" },
+		{ "name": "psx", "description": "PlayStation - Main CPU - R3000A" }
 	]
 },
 {
@@ -635,6 +636,7 @@
 		{ "name": "saturnM68kMemory", "description": "Saturn - 68000 memory" },
 		{ "name": "dreamcastSh4Memory", "description": "Dreamcast - SH-4 memory" },
 		{ "name": "dreamcastArm7Memory", "description": "Dreamcast - ARM7 memory" },
+		{ "name": "psxMemory", "description": "PlayStation - CPU memory" },
 
 		{ "name": "snesDebug", "description": "SNES - S-CPU memory (no read/write side-effects)" },
 		{ "name": "spcDebug", "description": "SNES - SPC memory (no read/write side-effects)" },
@@ -664,6 +666,7 @@
 		{ "name": "saturnM68kDebug", "description": "Saturn - 68000 memory (no read/write side-effects)" },
 		{ "name": "dreamcastSh4Debug", "description": "Dreamcast - SH-4 memory (no read/write side-effects)" },
 		{ "name": "dreamcastArm7Debug", "description": "Dreamcast - ARM7 memory (no read/write side-effects)" },
+		{ "name": "psxDebug", "description": "PlayStation - CPU memory (no read/write side-effects)" },
 
 		{ "name": "snesPrgRom", "description": "SNES - PRG ROM" },
 		{ "name": "snesWorkRam", "description": "SNES - Work RAM" },
@@ -798,7 +801,14 @@
 		{ "name": "dreamcastVideoRam", "description": "Dreamcast - Video RAM: $A4000000" },
 		{ "name": "dreamcastSoundRam", "description": "Dreamcast - Sound RAM: $A0800000 (ARM7: $00000000)" },
 		{ "name": "dreamcastBootRom", "description": "Dreamcast - BIOS: $A0000000" },
-		{ "name": "dreamcastFlash", "description": "Dreamcast - Settings of the console (flash): $A0200000" }
+		{ "name": "dreamcastFlash", "description": "Dreamcast - Settings of the console (flash): $A0200000" },
+		{ "name": "psxWorkRam", "description": "PlayStation - Work RAM: $80000000" },
+		{ "name": "psxScratchpad", "description": "PlayStation - Scratchpad: $1F800000" },
+		{ "name": "psxVideoRam", "description": "PlayStation - Video RAM" },
+		{ "name": "psxSoundRam", "description": "PlayStation - Sound RAM" },
+		{ "name": "psxMemoryCard1", "description": "PlayStation - Memory card in slot 1" },
+		{ "name": "psxMemoryCard2", "description": "PlayStation - Memory card in slot 2" },
+		{ "name": "psxBootRom", "description": "PlayStation - BIOS: $BFC00000" }
 	]
 },
 {

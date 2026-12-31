@@ -3279,8 +3279,14 @@
     <ClInclude Include="Dreamcast\Debugger\DreamcastTraceLogger.h">
       <Filter>Dreamcast\Debugger</Filter>
     </ClInclude>
+    <ClInclude Include="PSX\Debugger\PsxTraceLogger.h">
+      <Filter>PSX\Debugger</Filter>
+    </ClInclude>
     <ClInclude Include="Dreamcast\Debugger\Sh4DisUtils.h">
       <Filter>Dreamcast\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\Debugger\PsxDisUtils.h">
+      <Filter>PSX\Debugger</Filter>
     </ClInclude>
     <ClInclude Include="Dreamcast\DreamcastConsole.h">
       <Filter>Dreamcast</Filter>
@@ -3890,8 +3896,14 @@
     <ClCompile Include="Dreamcast\Debugger\DreamcastTraceLogger.cpp">
       <Filter>Dreamcast\Debugger</Filter>
     </ClCompile>
+    <ClCompile Include="PSX\Debugger\PsxTraceLogger.cpp">
+      <Filter>PSX\Debugger</Filter>
+    </ClCompile>
     <ClCompile Include="Dreamcast\Debugger\Sh4DisUtils.cpp">
       <Filter>Dreamcast\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="PSX\Debugger\PsxDisUtils.cpp">
+      <Filter>PSX\Debugger</Filter>
     </ClCompile>
     <ClCompile Include="Dreamcast\DreamcastConsole.cpp">
       <Filter>Dreamcast</Filter>
@@ -3918,6 +3930,9 @@
       <Filter>Shared</Filter>
     </ClCompile>
     <ClCompile Include="Debugger\ExpressionEvaluator.Dreamcast.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Psx.cpp">
       <Filter>Debugger</Filter>
     </ClCompile>
   </ItemGroup>

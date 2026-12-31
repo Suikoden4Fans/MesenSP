@@ -53,6 +53,7 @@ struct PsxDiscInfo
 	bool IsProgram = false; //PS-X EXE
 	std::string ProductId; //SLUS-00594
 	std::string Title; //Name in the disc's header, often empty
+	uint32_t EntryPoint = 0; //First instruction of the game's program, 0: unknown
 	PsxRegion Region = PsxRegion::NorthAmerica;
 };
 
@@ -232,6 +233,7 @@ public:
 	static constexpr int MaxHeight = 576;
 	static constexpr uint32_t AudioRate = 44100;
 	static constexpr uint32_t ClockRate = 33868800;
+	static constexpr uint32_t ClocksPerLine = 2172; //Of the picture, rounded
 	static constexpr uint32_t BiosSize = 0x80000;
 	static constexpr uint32_t MemoryCardSize = 0x20000;
 
@@ -287,8 +289,13 @@ public:
 	//Debugger: what the engine gives to its host. The console is slower with the instructions.
 	void SetHooks(bool instructions, bool accesses);
 
-	PsxRegisters GetRegisters();
+	//The registers of the coprocessor for 3D calculations need more time than all the others
+	PsxRegisters GetRegisters(bool withGte = true);
 	void SetRegisters(const PsxRegisters& regs); //Not the program counter
+	uint32_t GetRegister(int id); //One of the 32 registers of the processor
+	uint32_t GetProgramCounter();
+	//Several instructions can run at the same clock: number of the one where the debugger is (0: the first one)
+	uint8_t GetInstructionIndex();
 	void SetProgramCounter(uint32_t addr);
 
 	//The debugger has loaded a state while a frame was running: the current instruction won't be run
