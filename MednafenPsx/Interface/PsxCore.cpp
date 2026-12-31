@@ -102,9 +102,14 @@ static void LogMessage(void* context, bool isError, const char* message)
 	((PsxCore::Impl*)context)->Host->ProcessLogMessage(isError, message);
 }
 
-static void ProcessInstruction(void* context, uint32_t pc, uint32_t opCode)
+static uint8_t ProcessInstruction(void* context, uint32_t pc, uint32_t opCode)
 {
-	((PsxCore::Impl*)context)->Host->ProcessInstruction(pc, opCode);
+	return ((PsxCore::Impl*)context)->Host->ProcessInstruction(pc, opCode);
+}
+
+static void ProcessInstructionCount(void* context, uint32_t pc, uint32_t count)
+{
+	((PsxCore::Impl*)context)->Host->ProcessInstructionCount(pc, count);
 }
 
 static void ProcessInterrupt(void* context, uint32_t returnAddress, uint32_t address)
@@ -194,6 +199,7 @@ void PsxCore::Impl::SetEngineHost()
 	host.Context = this;
 	host.Log = LogMessage;
 	host.ProcessInstruction = ::ProcessInstruction;
+	host.ProcessInstructionCount = ::ProcessInstructionCount;
 	host.ProcessInterrupt = ::ProcessInterrupt;
 	host.ProcessRead = ::ProcessRead;
 	host.ProcessWrite = ::ProcessWrite;
@@ -704,6 +710,25 @@ uint32_t PsxCore::GetRegister(int id)
 uint8_t PsxCore::GetInstructionIndex()
 {
 	return activeCore == _impl.get() ? PsxEngine::GetInstructionIndex() : 0;
+}
+
+uint32_t PsxCore::GetInstructionAddress()
+{
+	return activeCore == _impl.get() ? PsxEngine::GetInstructionAddress() : 0;
+}
+
+void PsxCore::NeedInstructions()
+{
+	if(activeCore == _impl.get()) {
+		PsxEngine::NeedInstructions();
+	}
+}
+
+void PsxCore::ForgetInstructions()
+{
+	if(activeCore == _impl.get()) {
+		PsxEngine::ForgetInstructions();
+	}
 }
 
 uint32_t PsxCore::GetProgramCounter()

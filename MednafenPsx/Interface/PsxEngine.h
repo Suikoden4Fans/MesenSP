@@ -11,7 +11,8 @@ namespace PsxEngine
 		void (*Log)(void* context, bool isError, const char* message);
 
 		//Debugger. The addresses are those of ToDebuggerAddress. ProcessRead and ProcessWrite return the value to use.
-		void (*ProcessInstruction)(void* context, uint32_t pc, uint32_t opCode);
+		uint8_t (*ProcessInstruction)(void* context, uint32_t pc, uint32_t opCode);
+		void (*ProcessInstructionCount)(void* context, uint32_t pc, uint32_t count);
 		void (*ProcessInterrupt)(void* context, uint32_t returnAddress, uint32_t address);
 		uint32_t (*ProcessRead)(void* context, uint32_t addr, uint32_t value, uint8_t size, bool isDma);
 		uint32_t (*ProcessWrite)(void* context, uint32_t addr, uint32_t value, uint8_t size, bool isDma);
@@ -111,6 +112,9 @@ namespace PsxEngine
 	uint32_t GetRegister(int id);
 	uint32_t GetProgramCounter();
 	uint8_t GetInstructionIndex();
+	uint32_t GetInstructionAddress();
+	void NeedInstructions();
+	void ForgetInstructions();
 	void SetProgramCounter(uint32_t addr);
 	bool IsFrameAborted();
 }

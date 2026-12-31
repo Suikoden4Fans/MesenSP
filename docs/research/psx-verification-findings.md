@@ -10,11 +10,12 @@ recordings of a real console.
 `mise run test:psx`:
 
 1. The files in `MednafenPsx/src` are Mednafen's, plus the patch (`MednafenPsx/vendor.py check`).
-2. Ten programs written for this (`tests/PSX/src`): polygons with textures and transparency, video modes (all the widths, 240, 256
+2. Eleven programs written for this (`tests/PSX/src`): polygons with textures and transparency, video modes (all the widths, 240, 256
    and 480 lines, 24-bit colors, NTSC and PAL), controllers, memory cards, a disc, sound, the processor with its geometry unit,
-   memory, and movie blocks. One of them is on a disc too, with a track of data and one of music (`.cue`, `.ccd`, `.chd`). They start with
-   the built-in BIOS (OpenBIOS) and contain no code from Sony. Each one runs for 90 frames with input (the disc: 600). The pictures, the
-   memory and the sound must be the recorded ones, also with garbage in new memory.
+   memory, movie blocks, and functions, exceptions and interrupts for the debugger. One of them is on a disc too, with a track of data
+   and one of music (`.cue`, `.ccd`, `.chd`). They start with the built-in BIOS (OpenBIOS) and contain no code from Sony. Each one runs for
+   90 frames with input (the disc: 600). The pictures, the memory and the sound must be the recorded ones, also with the memory viewer,
+   with the debugger (which sees each instruction and each access), and with garbage in new memory.
 3. `psx-check features`: buttons, sticks and vibration of 2 controllers (digital, DualShock), keyboard, mouse, neGcon, GunCon and
    Justifier (position of the beam) in both ports; pictures of all the video modes with 3 settings; cheats of all types; bytes frozen in the
    work RAM, the scratchpad, the video RAM and the sound RAM, while the processor, the DMA and the graphics chip write to them; the
@@ -22,6 +23,12 @@ recordings of a real console.
    card, games with 2 discs); disc formats, damaged and foreign files; discs of other consoles; a BIOS of each region; a change of disc,
    with a disc that is missing; save states of 9 programs in the same console, in a new one, and after another console has used the
    engine; damaged states; and a game that runs in its own thread while another thread pauses it, changes memory, saves, loads and rewinds.
+   The debugger, with `debug.exe`: the place, the registers and the call stack after steps into, over and out of functions (`JAL`, `JALR`,
+   `BLTZAL`, a function that calls itself, from the delay slot), exceptions, 3,000 interrupts at each place of a call; breakpoints for each
+   size of access, also those of the DMA; conditions; steps of frames and lines; changed registers, program counter and program; states saved
+   between two instructions; steps back, which must give all the registers and the position on the screen of the moment before; the trace
+   logger; the disassembly and its search in the complete memory map; the profiler; Lua. For all the programs, the address that the
+   debugger shows for each instruction must be the one that the processor uses then.
 4. `mise run test:ui-addresses`: the addresses that the application shows and the user types.
 
 There are no commercial games in the tests, and no BIOS from Sony.
@@ -124,3 +131,56 @@ while it draws; transfers to the movie decoder with less than 32 words, and the 
 
 - The disc program waited for the answer to its command, and took the "end of the track" of the music for it. A real console would have
   done the same. The program now waits for the right type of answer.
+
+### P13. The debugger: the end of an instruction
+
+- The processor runs the instruction after a jump before it jumps, and a value from the memory goes into its register after the next
+  instruction (delay slots). `PsxDebugger` completes calls and returns one instruction later, the registers show the value that is still on
+  its way ("Loading"), and changing the program counter forgets a jump that isn't complete.
+- An interrupt can come between a jump and its delay slot. The BIOS then runs the jump again: a call must not be twice in the call stack
+  (test "interrupts between a call and its function").
+
+### P14. What the tests of the debugger found
+
+- **Step back** went one instruction too far: while the processor waits for a value from the memory, the next instructions take no time, and
+  the debugger only knew the clock. It now also counts the instructions with the same clock, and the save states contain this number.
+  **Fixed** (test "step back").
+- The position in the line was sometimes 1 pixel different after loading a state: the engine keeps a fraction of a pixel. **Fixed** (same
+  test).
+- The number of the line changed before the position went back to 0: the engine counts a line from the end of the last one. **Fixed**
+  (test "frame and line steps").
+- **Step over** `BLTZAL` or `BGEZAL` (calls with a condition) ran until the next call when the condition was false. The test only looked at
+  the place where the debugger stopped, which was right, one loop later. Found by reading the code again. **Fixed**, and the test
+  now also looks at the counter of the loop (test "steps over calls").
+- `SW` showed an address while the cache is isolated. The BIOS clears the cache of the instructions like this, and the memory isn't used.
+  **Fixed** (test "addresses used by the instructions").
+- The **profiler** showed times that were longer than the time that had passed: at an exception, the debugger got the clock of the start of the
+  frame. Found in the profiler's window on Windows, the test only looked at the number of calls. **Fixed**, and the clocks of all the
+  functions together must now be the clocks that have passed (test "profiler").
+- The **trace logger** showed no addresses on the left side: they are above `$7FFFFFFF`, which is a negative number in the application. It
+  now gets the debugger's own address. The Dreamcast had the same problem. Found on Windows. **Fixed** (test "trace logger", for both).
+- Not a bug: `debug.exe` stopped in its first version, because it used the coprocessor 2 without turning it on. The console does the same.
+- After a memory breakpoint, **step back** went to the start of the frame: the clock didn't contain the time since then while the debugger was
+  stopped by an access, only when it was stopped before an instruction. Found by reading the code. **Fixed** (test "step back").
+- Not a bug: in 8,000 interrupts, none ever came at the call inside a function. The timer and the loop of the first version of `debug.exe` were
+  always in step there. With one instruction more in the loop, each place has its interrupts.
+
+### P15. The disassembler
+
+- 400,000 random instructions give the same text as GNU `objdump`, except for the names of a few short forms (`LI`, `MOVE`, `B`). This was
+  checked once, it isn't one of the automatic tests. `objdump` doesn't know the commands of the GTE: their numbers are the ones of
+  Mednafen's table. Instructions that the processor doesn't have are shown as `.word`.
+
+### P16. Speed with the debugger
+
+- Every instruction called the debugger while one of its windows was open: 315,000 in a frame of `polygons.exe`, which ran at 26 frames per
+  second on the machine of the tests (321 without the debugger).
+- `Disassembler::BuildCache` (all consoles) looked for the instruction in its list, and for the one before, each time. It now returns at once
+  when the instruction is already known: 41 frames per second.
+- A game runs the same instructions again and again, and the debugger only needs some of them each time: calls, returns, exceptions,
+  breakpoints, and all of them during steps, with the trace logger and with scripts (`PsxInstructionNeeds`). The engine now shows it each of
+  the others once in a frame, or again when it was written, and only counts them. The debugger adds the numbers to its counters at the end of the frame.
+  Every 256 instructions at the latest, it's called anyway: it may want to stop. **118 frames per second.**
+- **Test:** "instructions that it already knows" compares 25 frames of 10 programs with the trace logger, which sees everything: the same call
+  stack after each frame, the same calls and clocks in the profiler, the same number of executions, reads and writes for each byte, and the
+  same disassembly. "Breakpoints on memory accesses" adds breakpoints and starts steps while the debugger is stopped by an access.

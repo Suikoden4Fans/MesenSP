@@ -647,13 +647,23 @@ void PsxConsole::ProcessLogMessage(bool isError, const char* message)
 	}
 }
 
-void PsxConsole::ProcessInstruction(uint32_t pc, uint32_t opCode)
+uint8_t PsxConsole::ProcessInstruction(uint32_t pc, uint32_t opCode)
 {
+	_instructionNeeds = PsxInstructionNeeds::SeeAgain | PsxInstructionNeeds::SeeNext;
 	uint32_t position = DebugUtilities::GetPsxPosition(pc);
 	if(position < DebugUtilities::PsxMemorySize) {
 		//(The programs that are opened without a disc start in the memory of the parallel port, which the debugger doesn't show)
 		_instruction = { position, opCode };
 		_emu->ProcessInstruction<CpuType::Psx>();
+	}
+	return _instructionNeeds;
+}
+
+void PsxConsole::ProcessInstructionCount(uint32_t pc, uint32_t count)
+{
+	Debugger* debugger = _emu->InternalGetDebugger();
+	if(debugger) {
+		((PsxDebugger*)debugger->GetCpuDebugger(CpuType::Psx))->ProcessInstructionCount(DebugUtilities::GetPsxPosition(pc), count);
 	}
 }
 

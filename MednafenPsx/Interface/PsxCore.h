@@ -199,6 +199,13 @@ struct PsxRegisters
 	bool Halted = false; //The DMA uses the memory
 };
 
+//A game runs the same instructions again and again. The debugger sees each one once in a frame, and all the ones that it asks for.
+enum PsxInstructionNeeds : uint8_t
+{
+	SeeAgain = 1, //This instruction, each time that it runs
+	SeeNext = 2 //The next instructions, until it says something else
+};
+
 //What the engine calls
 class IPsxCoreHost
 {
@@ -210,7 +217,10 @@ public:
 	virtual void ProcessLogMessage(bool isError, const char* message) = 0;
 
 	//Debugger (see SetHooks). The addresses only have 29 bits: those that select the use of the cache are removed.
-	virtual void ProcessInstruction(uint32_t pc, uint32_t opCode) = 0;
+	//Returns what the debugger needs next (PsxInstructionNeeds)
+	virtual uint8_t ProcessInstruction(uint32_t pc, uint32_t opCode) = 0;
+	//At the end of a frame: how many times more this instruction ran, without calling ProcessInstruction
+	virtual void ProcessInstructionCount(uint32_t pc, uint32_t count) = 0;
 	virtual void ProcessInterrupt(uint32_t returnAddress, uint32_t address) = 0;
 	virtual void ProcessRead(uint32_t addr, uint32_t& value, uint8_t size, bool isDma) = 0;
 	virtual void ProcessWrite(uint32_t addr, uint32_t& value, uint8_t size, bool isDma) = 0;
@@ -296,6 +306,12 @@ public:
 	uint32_t GetProgramCounter();
 	//Several instructions can run at the same clock: number of the one where the debugger is (0: the first one)
 	uint8_t GetInstructionIndex();
+	//The instruction that runs, in ProcessInstruction, ProcessRead and ProcessWrite
+	uint32_t GetInstructionAddress();
+	//The debugger must see the next instructions (PsxInstructionNeeds::SeeNext)
+	void NeedInstructions();
+	//The debugger must see all the instructions again: what it needs has changed
+	void ForgetInstructions();
 	void SetProgramCounter(uint32_t addr);
 
 	//The debugger has loaded a state while a frame was running: the current instruction won't be run

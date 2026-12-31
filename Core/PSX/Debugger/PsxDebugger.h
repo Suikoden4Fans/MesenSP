@@ -51,10 +51,17 @@ private:
 	uint64_t _stepClock = 0;
 	int32_t _stepFrameCount = 0;
 
+	uint32_t _breakpointVersion = 0;
+
 	void PushCall(uint32_t source, AddressInfo& destAddr, uint32_t destPc, uint32_t returnStackPointer);
 	void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp);
 	void ProcessTimeSteps();
 	void SetPreviousInstruction(uint32_t addr, uint32_t opCode);
+
+	//Which instructions the engine must show (see PsxInstructionNeeds)
+	bool NeedAllInstructions();
+	bool NeedInstruction(uint32_t addr, uint32_t opCode, AddressInfo& addressInfo);
+	void ProcessChanges();
 
 	//Splits an address used by the "freeze" functions of the memory viewer
 	bool GetFrozenRange(uint32_t start, uint32_t end, MemoryType& type, uint32_t& offset, uint32_t& count);
@@ -66,6 +73,7 @@ public:
 	void Reset() override;
 
 	void ProcessInstruction();
+	void ProcessInstructionCount(uint32_t addr, uint32_t count);
 	void UpdatePreviousInstruction();
 	template<uint8_t accessWidth> void ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType type);
 	template<uint8_t accessWidth> void ProcessWrite(uint32_t addr, uint32_t value, MemoryOperationType type);

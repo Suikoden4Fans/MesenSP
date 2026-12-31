@@ -551,7 +551,8 @@ public:
 		row.Type = _cpuType;
 		_disassemblyCache[index].GetByteCode(row.ByteCode);
 		row.ByteCodeSize = _disassemblyCache[index].GetOpSize();
-		row.ProgramCounter = ((TraceLoggerType*)this)->GetProgramCounter(state);
+		//The debugger's address (Dreamcast, PlayStation: it isn't the one that games use)
+		row.ProgramCounter = DebugUtilities::GetMemoryAddress(DebugUtilities::GetCpuMemoryType(_cpuType), ((TraceLoggerType*)this)->GetProgramCounter(state));
 		row.LogSize = std::min<uint32_t>(499, (uint32_t)logOutput.size());
 		memcpy(row.LogOutput, logOutput.c_str(), row.LogSize);
 		row.LogOutput[row.LogSize] = 0;

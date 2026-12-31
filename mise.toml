@@ -725,7 +725,7 @@ bin/dreamcast-check features bin/dreamcast
 '''
 
 [tasks."test:psx"]
-description = "PlayStation (Mednafen's core, with the changes of MednafenPsx/patches): 10 programs (tests/PSX: polygons, video modes, controllers, memory cards, disc, sound, movie, processor, memory), one of them on a disc, vs the recorded pictures, RAM and sound, also with garbage in new memory; then controllers, mouse, light guns, pictures of all the video modes, cheats, frozen memory, memory viewer, memory cards, disc formats, change of disc, BIOS, save states, rewind and 2 consoles at the same time. No BIOS needed (OpenBIOS)."
+description = "PlayStation (Mednafen's core, with the changes of MednafenPsx/patches): 11 programs (tests/PSX: polygons, video modes, controllers, memory cards, disc, sound, movie, processor, memory, debugger), one of them on a disc, vs the recorded pictures, RAM and sound, also with the memory viewer, with the debugger and with garbage in new memory; then controllers, mouse, light guns, pictures of all the video modes, cheats, frozen memory, memory viewer, memory cards, disc formats, change of disc, BIOS, save states, rewind, 2 consoles at the same time and the debugger. No BIOS needed (OpenBIOS)."
 depends = ["core"]
 run = '''
 #!/usr/bin/env bash

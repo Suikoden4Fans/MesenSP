@@ -85,6 +85,9 @@ namespace PsxDebug
 
 static bool hookInstructions = false;
 static bool hookAccesses = false;
+static bool isRunning = false; //In RunFrame
+
+static void ForgetInstruction(uint32 address);
 
 struct FrozenMemory
 {
@@ -242,6 +245,7 @@ uint32 PsxDebug::ProcessWrite(uint32 address, uint32 value, unsigned size)
 	}
 	if(hookAccesses) {
 		value = ProcessBytes(addr, value, size, [](uint32 a, uint32 v, unsigned s) { return host.ProcessWrite(host.Context, a, v, (uint8_t)s, false); });
+		ForgetInstruction(addr);
 	}
 	const PsxAddress target = PsxCore::GetAbsoluteAddress(addr);
 	return target.Offset >= 0 ? FilterWrite(target.Memory, target.Offset, value, size) : value;
@@ -258,6 +262,7 @@ uint32 PsxDebug::ProcessDmaWrite(uint32 address, uint32 value)
 {
 	if(hookAccesses) {
 		value = host.ProcessWrite(host.Context, address, value, 4, true);
+		ForgetInstruction(address);
 	}
 	return FilterWrite(PsxMemoryId::WorkRam, address, value, 4);
 }
@@ -282,14 +287,16 @@ void PsxEngine::WriteMemory(PsxMemoryId id, uint32_t offset, uint8_t value)
 	}
 	if(id == PsxMemoryId::WorkRam || id == PsxMemoryId::Bios) {
 		//The instruction may already be in the processor's cache
-		CPU->UpdateICache((id == PsxMemoryId::Bios ? 0x1FC00000 : 0) + (offset & ~3U), MDFN_de32lsb(memory + (offset & ~3U)));
+		const uint32 address = (id == PsxMemoryId::Bios ? 0x1FC00000 : 0) + (offset & ~3U);
+		CPU->UpdateICache(address, MDFN_de32lsb(memory + (offset & ~3U)));
+		ForgetInstruction(address);
 	}
 }
 
 //---- Instructions ----
 
-static pscpu_timestamp_t stepTimestamp = 0; //Clock of the processor while the debugger is called
-static bool isRunning = false; //In RunFrame
+static pscpu_timestamp_t stepTimestamp = 0; //Clock of the processor before the last instruction, when the debugger's windows are open
+static uint32 stepAddress = 0; //Address of this instruction
 static bool isInStep = false; //The debugger was called for an instruction
 static bool isMidFrame = false; //RunFrame continues a frame (after loading a state that was saved by the debugger)
 static bool isPictureStarted = false;
@@ -299,6 +306,50 @@ static bool isStepProcessed = false; //After loading a state: the debugger alrea
 //While the processor waits for a value from the memory, it runs the next instructions, which don't need more time then
 static int64_t instructionClock = -1; //Of the last instruction, since the start of the frame
 static uint8_t instructionIndex = 0; //Among those that have the same clock
+
+//The instructions that the debugger has seen in this frame, and that it doesn't need to see again (see PsxInstructionNeeds)
+struct KnownInstruction
+{
+	uint32 OpCode;
+	uint32 Count; //How many times it ran since then
+};
+
+static constexpr uint32 UnknownInstruction = 0xFFFFFFFF; //The debugger must see it (always, for an instruction that has this value)
+static constexpr uint32 InstructionCount = (0x200000 + 0x80000) / 4; //Work RAM, BIOS
+static constexpr uint32 MaxSkippedInstructions = 256; //In a row: the debugger may want to stop
+static std::vector<KnownInstruction> knownInstructions;
+static std::vector<uint32> usedInstructions; //Positions in this list
+static uint32 skippedInstructions = 0;
+static bool needInstructions = true;
+
+static uint32 GetInstructionPosition(uint32 address)
+{
+	if(address < 0x200000) {
+		return address / 4;
+	}
+	return address >= 0x1FC00000 && address < 0x1FC80000 ? (0x200000 + (address - 0x1FC00000)) / 4 : InstructionCount;
+}
+
+static void ForgetInstruction(uint32 address)
+{
+	const uint32 position = GetInstructionPosition(address);
+	if(position < knownInstructions.size()) {
+		knownInstructions[position].OpCode = UnknownInstruction;
+	}
+}
+
+static void ResetInstructions()
+{
+	for(uint32 position : usedInstructions) {
+		KnownInstruction& known = knownInstructions[position];
+		if(known.Count > 0) {
+			host.ProcessInstructionCount(host.Context, position < 0x80000 ? position * 4 : 0x1FC00000 + (position - 0x80000) * 4, known.Count);
+		}
+		known = { UnknownInstruction, 0 };
+	}
+	usedInstructions.clear();
+	needInstructions = true;
+}
 
 pscpu_timestamp_t PsxDebug::GetTimestamp(pscpu_timestamp_t timestamp)
 {
@@ -332,10 +383,28 @@ static void ProcessStep(const pscpu_timestamp_t timestamp, uint32 pc)
 	const int64_t clock = frameClocks + timestamp;
 	instructionIndex = clock == instructionClock ? instructionIndex + 1 : 0;
 	instructionClock = clock;
+	stepAddress = addr;
+
+	const uint32 position = GetInstructionPosition(addr);
+	if(!needInstructions && skippedInstructions < MaxSkippedInstructions && position < InstructionCount) {
+		KnownInstruction& known = knownInstructions[position];
+		if(known.OpCode == instruction && instruction != UnknownInstruction) {
+			known.Count++;
+			skippedInstructions++;
+			return;
+		}
+	}
+	skippedInstructions = 0;
 
 	isInStep = true;
-	host.ProcessInstruction(host.Context, addr, instruction);
+	const uint8_t needs = host.ProcessInstruction(host.Context, addr, instruction);
 	isInStep = false;
+
+	needInstructions = (needs & PsxInstructionNeeds::SeeNext) != 0;
+	if(!(needs & PsxInstructionNeeds::SeeAgain) && position < knownInstructions.size()) {
+		knownInstructions[position].OpCode = instruction;
+		usedInstructions.push_back(position);
+	}
 }
 
 static void ProcessJump(uint32 from, uint32 to, bool exception)
@@ -375,6 +444,9 @@ static void RebaseStep()
 void PsxEngine::SetHooks(bool instructions, bool accesses)
 {
 	if(hookInstructions != instructions || hookAccesses != accesses) {
+		if(instructions && knownInstructions.empty()) {
+			knownInstructions.resize(InstructionCount, { UnknownInstruction, 0 });
+		}
 		hookInstructions = instructions;
 		hookAccesses = accesses;
 		UpdateHooks();
@@ -389,6 +461,8 @@ void PsxEngine::ClearDebugger()
 	frozenVideoBlocks.clear();
 	hookInstructions = false;
 	hookAccesses = false;
+	knownInstructions = {};
+	usedInstructions.clear();
 	UpdateHooks();
 }
 
@@ -399,7 +473,7 @@ bool PsxEngine::IsFrameAborted()
 
 int64_t PsxEngine::GetFrameClocks()
 {
-	return frameClocks + (isInStep ? stepTimestamp : 0);
+	return frameClocks + (isRunning ? stepTimestamp : 0);
 }
 
 uint32_t PsxEngine::GetRegister(int id)
@@ -410,6 +484,21 @@ uint32_t PsxEngine::GetRegister(int id)
 uint8_t PsxEngine::GetInstructionIndex()
 {
 	return instructionIndex;
+}
+
+uint32_t PsxEngine::GetInstructionAddress()
+{
+	return stepAddress;
+}
+
+void PsxEngine::NeedInstructions()
+{
+	needInstructions = true;
+}
+
+void PsxEngine::ForgetInstructions()
+{
+	ResetInstructions();
 }
 
 uint32_t PsxEngine::GetProgramCounter()

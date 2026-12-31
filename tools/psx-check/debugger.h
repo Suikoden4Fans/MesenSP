@@ -415,6 +415,26 @@ private:
 			Expect(operation.Type == test.Operation, string(test.Name) + ": type of access " + std::to_string((int)operation.Type));
 			Expect(operation.Address == test.OperationAddress, string(test.Name) + ": address " + HexUtilities::ToHex32(operation.Address));
 		}
+
+		//The debugger doesn't see the instructions that it already knows (see PsxInstructionNeeds), except when something has changed while it
+		//was stopped by an access
+		for(int i = 0; i < 3; i++) {
+			RunTo(CreateBreakpoint(write, Map, Counter, Counter));
+			uint32_t loop = GetRegister("S0");
+			RunTo(Get(LoadCounter) + 4);
+			ExpectPc(Get(LoadCounter) + 4, "breakpoint added at the second instruction after an access");
+			Expect(GetRegister("S0") == loop, "breakpoint added after an access: " + std::to_string(GetRegister("S0") - loop) + " loops later");
+			RunTo(CreateBreakpoint(write, Map, Counter, Counter));
+			Step(1, StepType::Step);
+			ExpectPc(Get(LoadCounter), "step after an access");
+			RunTo(CreateBreakpoint(write, Map, Counter, Counter));
+			loop = GetRegister("S0");
+			Step(4, StepType::Step);
+			ExpectPc(Get(CallFunction), "4 steps after an access");
+			Step(1, StepType::StepOver);
+			ExpectPc(Get(AfterCallFunction), "step over after an access");
+			Expect(GetRegister("S0") == loop, "steps after an access: other loop");
+		}
 		Done("breakpoints on memory accesses");
 
 		//The value is the number of loops
@@ -738,6 +758,20 @@ private:
 			ExpectPosition(GetPosition(), positions[1], "step after the steps back");
 		}
 
+		//Stopped by an access, in the middle of an instruction
+		for(int i = 0; i < 3; i++) {
+			RunTo(Get(CallFunction));
+			RunTo(CreateBreakpoint(BreakpointTypeFlags::Write, Map, Counter, Counter));
+			ExpectPc(Get(StoreCounter), "access");
+			uint32_t loop = GetRegister("S0");
+			Position access = GetPosition();
+			Step((int)StepBackType::Instruction, StepType::StepBack);
+			ExpectPc(Get(Loop), "step back from an access");
+			Expect(GetRegister("S0") == loop - 1, "step back from an access: S0 is " + HexUtilities::ToHex32(GetRegister("S0")) + ", before " + HexUtilities::ToHex32(loop));
+			Step(1, StepType::Step);
+			ExpectPosition(GetPosition(), access, "position of an access");
+		}
+
 		frame = _test.Emu.GetFrameCount();
 		RunTo(Get(Loop));
 		Step((int)StepBackType::Frame, StepType::StepBack);
@@ -786,6 +820,7 @@ private:
 		for(size_t i = 0; i < std::min<size_t>(rowCount, expected.size()); i++) {
 			string text = rows[rowCount - 1 - i].LogOutput;
 			Expect(text == expected[i], "trace: " + text + ", expected " + expected[i]);
+			Expect(rows[rowCount - 1 - i].ProgramCounter == Get(StoreCounter) + i * 4, "address in the trace: " + HexUtilities::ToHex32(rows[rowCount - 1 - i].ProgramCounter));
 		}
 
 		//Complete frames with the trace logger
@@ -872,8 +907,10 @@ private:
 		//Profiler
 		_debugger->GetCallstackManager(Main)->GetProfiler()->Reset();
 		uint32_t loops = ReadRam(Counter);
+		uint64_t clocks = GetPosition().Clock;
 		Step(3, StepType::PpuFrame);
 		loops = ReadRam(Counter) - loops;
+		clocks = GetPosition().Clock - clocks;
 		vector<ProfiledFunction> functions(100000);
 		uint32_t functionCount = 0;
 		_debugger->GetCallstackManager(Main)->GetProfiler()->GetProfilerData(functions.data(), functionCount);
@@ -887,6 +924,13 @@ private:
 		};
 		auto near = [](uint64_t a, uint64_t b) { return a + 1 >= b && b + 1 >= a; };
 		Expect(loops > 100 && near(getCalls(Get(Function)), loops) && near(getCalls(Get(SubFunction)), loops) && near(getCalls(Get(PointerFunction)), loops), "calls: " + std::to_string(getCalls(Get(Function))) + ", expected " + std::to_string(loops));
+		//Each clock belongs to one function
+		uint64_t total = 0;
+		for(uint32_t i = 0; i < functionCount; i++) {
+			total += functions[i].ExclusiveCycles;
+			Expect(functions[i].CallCount == 0 || (functions[i].MinCycles <= functions[i].MaxCycles && functions[i].MaxCycles < clocks), "clocks of the function " + HexUtilities::ToHex32(functions[i].Address.Address) + ": " + std::to_string(functions[i].MinCycles) + " to " + std::to_string(functions[i].MaxCycles));
+		}
+		Expect(total == clocks, "clocks of all the functions: " + std::to_string(total) + ", expected " + std::to_string(clocks));
 		Expect(getCalls(Get(RecursiveFunction)) + 6 >= loops * 6 && getCalls(Get(RecursiveFunction)) <= (loops + 1) * 6, "calls of the function that calls itself: " + std::to_string(getCalls(Get(RecursiveFunction))));
 		Done("profiler");
 	}
@@ -1056,6 +1100,121 @@ public:
 	}
 };
 
+//The debugger doesn't see the instructions that it already knows (see PsxInstructionNeeds). Its windows must still show the same as when it sees
+//them all, which the trace logger needs.
+class KnownInstructionChecker
+{
+private:
+	static constexpr MemoryType _memories[] = { MemoryType::PsxWorkRam, MemoryType::PsxBootRom };
+
+	struct Result
+	{
+		vector<vector<StackFrameInfo>> Frames; //Call stack at the end of each frame
+		vector<ProfiledFunction> Functions;
+		vector<AddressCounters> Counters[2];
+		vector<string> Code;
+		uint64_t Clock;
+	};
+
+	int _errors = 0;
+
+	void Expect(bool condition, string message)
+	{
+		if(!condition && ++_errors <= 10) {
+			std::cout << "  " << message << "\n";
+		}
+	}
+
+	static bool GetResult(fs::path program, bool seeAll, Result& result)
+	{
+		fs::remove_all(FolderUtilities::GetSaveFolder());
+		TestConsole test;
+		if(!test.Load(program)) {
+			return false;
+		}
+		test.Run(5);
+		Debugger* debugger = test.InitDebugger();
+		test.OpenDebuggerWindow(true);
+		unique_ptr<TraceLoggerOptions> options(new TraceLoggerOptions());
+		options->Enabled = seeAll;
+		strcpy(options->Format, "[PC,h]");
+		debugger->GetTraceLogger(CpuType::Psx)->SetOptions(*options);
+
+		CallstackManager* callstack = debugger->GetCallstackManager(CpuType::Psx);
+		for(int i = 0; i < 25; i++) {
+			test.Run(1);
+			vector<StackFrameInfo> frames(512);
+			uint32_t size = 0;
+			callstack->GetCallstack(frames.data(), size);
+			frames.resize(size);
+			result.Frames.push_back(frames);
+		}
+
+		uint32_t functionCount = 0;
+		result.Functions.resize(100000);
+		callstack->GetProfiler()->GetProfilerData(result.Functions.data(), functionCount);
+		result.Functions.resize(functionCount);
+
+		for(int i = 0; i < 2; i++) {
+			uint32_t size = debugger->GetMemoryDumper()->GetMemorySize(_memories[i]);
+			result.Counters[i].resize(size);
+			debugger->GetMemoryAccessCounter()->GetAccessCounts(0, size, _memories[i], result.Counters[i].data());
+		}
+
+		vector<CodeLineData> lines(2000);
+		for(uint32_t addr : { 0x80u, 0x10000u, 0x11000u, 0x12000u, DebugUtilities::PsxBiosPosition }) {
+			uint32_t count = debugger->GetDisassembler()->GetDisassemblyOutput(CpuType::Psx, addr, lines.data(), (uint32_t)lines.size());
+			for(uint32_t i = 0; i < count; i++) {
+				result.Code.push_back(HexUtilities::ToHex32(lines[i].Address) + " " + (char*)lines[i].Text);
+			}
+		}
+		result.Clock = test.Console->GetMasterClock();
+		test.Emu.StopDebugger();
+		return true;
+	}
+
+public:
+	bool Run(fs::path program)
+	{
+		string name = program.filename().string();
+		Result known;
+		Result all;
+		if(!GetResult(program, false, known) || !GetResult(program, true, all)) {
+			return false;
+		}
+
+		Expect(known.Clock == all.Clock, name + ": clock");
+		Expect(known.Code == all.Code, name + ": disassembly");
+		for(size_t i = 0; i < all.Frames.size(); i++) {
+			auto isSame = [](const StackFrameInfo& a, const StackFrameInfo& b) { return a.Source == b.Source && a.Target == b.Target && a.Return == b.Return && a.Flags == b.Flags; };
+			bool ok = known.Frames[i].size() == all.Frames[i].size() && std::equal(all.Frames[i].begin(), all.Frames[i].end(), known.Frames[i].begin(), isSame);
+			Expect(ok, name + ": call stack of frame " + std::to_string(i) + ": " + std::to_string(known.Frames[i].size()) + " functions, expected " + std::to_string(all.Frames[i].size()));
+		}
+
+		Expect(known.Functions.size() == all.Functions.size(), name + ": functions in the profiler: " + std::to_string(known.Functions.size()) + ", expected " + std::to_string(all.Functions.size()));
+		for(size_t i = 0; i < std::min(known.Functions.size(), all.Functions.size()); i++) {
+			ProfiledFunction& a = known.Functions[i];
+			ProfiledFunction& b = all.Functions[i];
+			bool ok = a.Address.Address == b.Address.Address && a.Address.Type == b.Address.Type && a.CallCount == b.CallCount && a.ExclusiveCycles == b.ExclusiveCycles && a.InclusiveCycles == b.InclusiveCycles && a.MinCycles == b.MinCycles && a.MaxCycles == b.MaxCycles;
+			Expect(ok, name + ": function " + HexUtilities::ToHex32(b.Address.Address) + " in the profiler: " + std::to_string(a.CallCount) + " calls, " + std::to_string(a.ExclusiveCycles) + " clocks, expected " + std::to_string(b.CallCount) + ", " + std::to_string(b.ExclusiveCycles));
+		}
+
+		uint64_t executions = 0;
+		for(int i = 0; i < 2; i++) {
+			for(size_t j = 0; j < all.Counters[i].size(); j++) {
+				AddressCounters& a = known.Counters[i][j];
+				AddressCounters& b = all.Counters[i][j];
+				executions += b.ExecCounter;
+				Expect(a.ExecCounter == b.ExecCounter && a.ReadCounter == b.ReadCounter && a.WriteCounter == b.WriteCounter, name + ": accesses at " + HexUtilities::ToHex32((uint32_t)j) + ": " + std::to_string(a.ExecCounter) + " times run, expected " + std::to_string(b.ExecCounter));
+				//The time of the last one is only known for each frame
+				Expect((a.ExecStamp > 0) == (b.ExecStamp > 0) && a.ExecStamp <= known.Clock && (a.ExecStamp >= b.ExecStamp || b.ExecStamp - a.ExecStamp < 700000), name + ": time of the last execution at " + HexUtilities::ToHex32((uint32_t)j));
+			}
+		}
+		Expect(executions > 1000000, name + ": " + std::to_string(executions / 4) + " instructions");
+		return _errors == 0;
+	}
+};
+
 //The addresses that the debugger shows for each instruction must be the ones that the instruction uses
 class EffectiveAddressChecker final : public IPsxCoreHost
 {
@@ -1144,7 +1303,9 @@ public:
 	void ProcessWrite(uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override { ProcessAccess(addr, size, isDma); }
 	void ProcessInterrupt(uint32_t returnAddress, uint32_t address) override { _jumpDelay = 0; }
 
-	void ProcessInstruction(uint32_t pc, uint32_t opCode) override
+	void ProcessInstructionCount(uint32_t pc, uint32_t count) override {}
+
+	uint8_t ProcessInstruction(uint32_t pc, uint32_t opCode) override
 	{
 		if(_isStarted && _expected.ValueSize > 0 && _accesses == 0) {
 			Error("no memory access");
@@ -1186,6 +1347,7 @@ public:
 		if(!PsxDisUtils::IsValid(opCode)) {
 			Error("unknown instruction");
 		}
+		return PsxInstructionNeeds::SeeAgain | PsxInstructionNeeds::SeeNext;
 	}
 
 	bool HasError() { return _errors > 0; }

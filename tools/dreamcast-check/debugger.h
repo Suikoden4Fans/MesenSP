@@ -818,6 +818,7 @@ private:
 		for(size_t i = 0; i < std::min<size_t>(rowCount, expected.size()); i++) {
 			string text = rows[rowCount - 1 - i].LogOutput;
 			Expect(text.compare(0, expected[i].size(), expected[i]) == 0, "trace: " + text + ", expected " + expected[i]);
+			Expect(rows[rowCount - 1 - i].ProgramCounter == Get(StoreCounter) + i * 2, "address in the trace: " + HexUtilities::ToHex32(rows[rowCount - 1 - i].ProgramCounter));
 		}
 
 		//All the instructions are logged, also those that the engine translates: the same number as in the program

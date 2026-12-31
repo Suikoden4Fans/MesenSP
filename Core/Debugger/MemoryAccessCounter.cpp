@@ -55,7 +55,7 @@ void MemoryAccessCounter::ProcessMemoryWrite(AddressInfo& addressInfo, uint64_t 
 }
 
 template<uint8_t accessWidth>
-void MemoryAccessCounter::ProcessMemoryExec(AddressInfo& addressInfo, uint64_t masterClock)
+void MemoryAccessCounter::ProcessMemoryExec(AddressInfo& addressInfo, uint64_t masterClock, uint32_t count)
 {
 	if(addressInfo.Address < 0) {
 		return;
@@ -64,7 +64,7 @@ void MemoryAccessCounter::ProcessMemoryExec(AddressInfo& addressInfo, uint64_t m
 	for(int i = 0; i < accessWidth; i++) {
 		AddressCounters& counts = _counters[(int)addressInfo.Type][addressInfo.Address + i];
 		counts.ExecStamp = masterClock;
-		counts.ExecCounter++;
+		counts.ExecCounter += count;
 	}
 }
 
@@ -105,7 +105,7 @@ template void MemoryAccessCounter::ProcessMemoryWrite<1>(AddressInfo& addressInf
 template void MemoryAccessCounter::ProcessMemoryWrite<2>(AddressInfo& addressInfo, uint64_t masterClock);
 template void MemoryAccessCounter::ProcessMemoryWrite<4>(AddressInfo& addressInfo, uint64_t masterClock);
 
-template void MemoryAccessCounter::ProcessMemoryExec<1>(AddressInfo& addressInfo, uint64_t masterClock);
-template void MemoryAccessCounter::ProcessMemoryExec<2>(AddressInfo& addressInfo, uint64_t masterClock);
-template void MemoryAccessCounter::ProcessMemoryExec<3>(AddressInfo& addressInfo, uint64_t masterClock);
-template void MemoryAccessCounter::ProcessMemoryExec<4>(AddressInfo& addressInfo, uint64_t masterClock);
+template void MemoryAccessCounter::ProcessMemoryExec<1>(AddressInfo& addressInfo, uint64_t masterClock, uint32_t count);
+template void MemoryAccessCounter::ProcessMemoryExec<2>(AddressInfo& addressInfo, uint64_t masterClock, uint32_t count);
+template void MemoryAccessCounter::ProcessMemoryExec<3>(AddressInfo& addressInfo, uint64_t masterClock, uint32_t count);
+template void MemoryAccessCounter::ProcessMemoryExec<4>(AddressInfo& addressInfo, uint64_t masterClock, uint32_t count);

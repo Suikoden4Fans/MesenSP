@@ -1329,6 +1329,16 @@ private:
 		checker.Run(_folder);
 	}
 
+	void CheckKnownInstructions()
+	{
+		KnownInstructionChecker checker;
+		bool ok = true;
+		for(string program : { "debug", "processor", "polygons", "modes", "input", "cards", "sound", "movie", "writes", "memory" }) {
+			ok &= checker.Run(_folder / (program + ".exe"));
+		}
+		Check("debugger: instructions that it already knows", ok);
+	}
+
 	void CheckInstructionAddresses()
 	{
 		EffectiveAddressChecker checker;
@@ -1374,6 +1384,7 @@ public:
 		run("states", &FeatureChecks::CheckReset);
 		run("thread", &FeatureChecks::CheckRunningGame);
 		run("debugger", &FeatureChecks::CheckDebugger);
+		run("known", &FeatureChecks::CheckKnownInstructions);
 		run("addresses", &FeatureChecks::CheckInstructionAddresses);
 		KeyManager::RegisterKeyManager(nullptr);
 		return _failures == 0 ? 0 : 1;

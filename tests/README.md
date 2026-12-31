@@ -46,7 +46,7 @@ the console's BIOS. After a change in `src/`: `python3 tests/Saturn/build.py bin
 one of them. They need no BIOS. After a change in `src/`: `python3 tests/Dreamcast/build.py bin/dreamcast` (needs `sh-elf-gcc`,
 `arm-none-eabi-gcc` and `chdman`), then `bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt --record`.
 
-`PSX/` has 10 programs for the PlayStation (`mise run test:psx`), in C and assembly, stored in `programs.zip` with the discs that contain one of
+`PSX/` has 11 programs for the PlayStation (`mise run test:psx`), in C and assembly, stored in `programs.zip` with the discs that contain one of
 them. They need no BIOS. After a change in `src/`: `python3 tests/PSX/build.py bin/psx` (needs `gcc-12-mipsel-linux-gnu` and `chdman`),
 then `bin/psx-check programs bin/psx tests/PSX/expected.txt --record`.
 

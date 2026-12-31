@@ -47,6 +47,7 @@ private:
 
 	//Next instruction, for the debugger
 	PsxInstruction _instruction = {};
+	uint8_t _instructionNeeds = 0; //PsxInstructionNeeds
 	bool _instructionHooks = false;
 
 	void LogDiscInfo(VirtualFile& romFile, const PsxDiscInfo& info);
@@ -123,6 +124,7 @@ public:
 	PsxPpuState GetPpuState();
 	PsxState GetState();
 	const PsxInstruction& GetInstruction() { return _instruction; }
+	void SetInstructionNeeds(uint8_t needs) { _instructionNeeds = needs; }
 	void UpdateInstruction();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
 
@@ -133,7 +135,8 @@ public:
 	//Called by the engine
 	void ProcessMemoryMoved() override;
 	void ProcessLogMessage(bool isError, const char* message) override;
-	void ProcessInstruction(uint32_t pc, uint32_t opCode) override;
+	uint8_t ProcessInstruction(uint32_t pc, uint32_t opCode) override;
+	void ProcessInstructionCount(uint32_t pc, uint32_t count) override;
 	void ProcessInterrupt(uint32_t returnAddress, uint32_t address) override;
 	void ProcessRead(uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;
 	void ProcessWrite(uint32_t addr, uint32_t& value, uint8_t size, bool isDma) override;

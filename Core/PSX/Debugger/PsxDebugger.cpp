@@ -12,10 +12,17 @@
 #include "Debugger/Disassembler.h"
 #include "Debugger/ExpressionEvaluator.h"
 #include "Debugger/MemoryAccessCounter.h"
+#include "Debugger/ScriptManager.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/Emulator.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/MemoryOperationType.h"
+
+//The call stack changes after these instructions
+static bool IsCallStackInstruction(uint32_t opCode)
+{
+	return PsxDisUtils::IsJumpToSub(opCode) || PsxDisUtils::IsReturnInstruction(opCode) || PsxDisUtils::IsReturnFromException(opCode) || PsxDisUtils::IsSystemCall(opCode);
+}
 
 PsxDebugger::PsxDebugger(Debugger* debugger) : IDebugger(debugger->GetEmulator())
 {
@@ -83,6 +90,55 @@ void PsxDebugger::ProcessInstruction()
 		PsxCpuState state = _console->GetCpuState(false);
 		_traceLogger->Log(state, disInfo, operation, addressInfo);
 	}
+
+	ProcessChanges();
+	uint8_t needs = NeedInstruction(pc, opCode, addressInfo) ? PsxInstructionNeeds::SeeAgain : 0;
+	//(Not always the same instruction as above: the user can change the program counter)
+	if(NeedAllInstructions() || _callPending || _returnPending || IsCallStackInstruction(_prevOpCode)) {
+		needs |= PsxInstructionNeeds::SeeNext;
+	}
+	_console->SetInstructionNeeds(needs);
+}
+
+void PsxDebugger::ProcessInstructionCount(uint32_t addr, uint32_t count)
+{
+	AddressInfo addressInfo = _console->GetAbsoluteAddress(addr);
+	if(addressInfo.Address >= 0) {
+		_memoryAccessCounter->ProcessMemoryExec<4>(addressInfo, _core->GetClock(), count);
+	}
+}
+
+bool PsxDebugger::NeedAllInstructions()
+{
+	//(Frames: see ProcessEndOfFrame)
+	return _step->HasRequest || (int)_step->BreakNeeded || _stepClock > 0 || _traceLogger->IsEnabled() || _debugger->HasBreakRequest() || _debugger->GetScriptManager()->HasCpuMemoryCallbacks() || IsStepBack();
+}
+
+bool PsxDebugger::NeedInstruction(uint32_t addr, uint32_t opCode, AddressInfo& addressInfo)
+{
+	if(IsCallStackInstruction(opCode)) {
+		return true;
+	}
+
+	MemoryOperationInfo operation(addr, opCode, MemoryOperationType::ExecOpCode, MemoryType::PsxMemory);
+	for(Breakpoint& breakpoint : _breakpointManager->GetBreakpoints(MemoryOperationType::ExecOpCode)) {
+		if(breakpoint.Matches<4>(operation, addressInfo)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+//The debugger can have been stopped before this: the user may have added a breakpoint, or started a step
+void PsxDebugger::ProcessChanges()
+{
+	if(_breakpointVersion != _breakpointManager->GetVersion()) {
+		_breakpointVersion = _breakpointManager->GetVersion();
+		_core->ForgetInstructions();
+	}
+	if(NeedAllInstructions()) {
+		_core->NeedInstructions();
+	}
 }
 
 template<uint8_t accessWidth>
@@ -91,9 +147,10 @@ void PsxDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType
 	AddressInfo addressInfo = _console->GetAbsoluteAddress(addr);
 	MemoryOperationInfo operation(addr, value, type, MemoryType::PsxMemory);
 	InstructionProgress.LastMemOperation = operation;
+	InstructionProgress.StartCycle = _core->GetClock();
 
 	if(addressInfo.Address >= 0) {
-		_memoryAccessCounter->ProcessMemoryRead<accessWidth>(addressInfo, _core->GetClock());
+		_memoryAccessCounter->ProcessMemoryRead<accessWidth>(addressInfo, InstructionProgress.StartCycle);
 	}
 
 	if(_traceLogger->IsEnabled()) {
@@ -103,6 +160,7 @@ void PsxDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType
 	_instructionRunning = true;
 	_debugger->ProcessBreakConditions<accessWidth>(CpuType::Psx, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 	_instructionRunning = false;
+	ProcessChanges();
 }
 
 template<uint8_t accessWidth>
@@ -111,14 +169,16 @@ void PsxDebugger::ProcessWrite(uint32_t addr, uint32_t value, MemoryOperationTyp
 	AddressInfo addressInfo = _console->GetAbsoluteAddress(addr);
 	MemoryOperationInfo operation(addr, value, type, MemoryType::PsxMemory);
 	InstructionProgress.LastMemOperation = operation;
+	InstructionProgress.StartCycle = _core->GetClock();
 
 	_instructionRunning = true;
 	_debugger->ProcessBreakConditions<accessWidth>(CpuType::Psx, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 	_instructionRunning = false;
+	ProcessChanges();
 
 	if(addressInfo.Address >= 0) {
 		_disassembler->InvalidateCache(addressInfo, CpuType::Psx);
-		_memoryAccessCounter->ProcessMemoryWrite<accessWidth>(addressInfo, _core->GetClock());
+		_memoryAccessCounter->ProcessMemoryWrite<accessWidth>(addressInfo, InstructionProgress.StartCycle);
 	}
 
 	if(_traceLogger->IsEnabled()) {
@@ -190,6 +250,7 @@ void PsxDebugger::ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, bool
 	AddressInfo dest = _console->GetAbsoluteAddress(currentPc);
 	_callstackManager->Push(ret, originalPc, dest, currentPc, ret, originalPc, sp, StackFrameFlags::Irq);
 	_step->ProcessNmiIrq(forNmi);
+	ProcessChanges();
 }
 
 void PsxDebugger::ProcessEndOfFrame(bool hasInstructionHooks)
@@ -415,7 +476,7 @@ void PsxDebugger::ResetPrevOpCode()
 uint32_t PsxDebugger::GetProgramCounter(bool getInstPc)
 {
 	if(getInstPc && _instructionRunning) {
-		return _prevProgramCounter;
+		return DebugUtilities::GetPsxPosition(_core->GetInstructionAddress());
 	}
 	return DebugUtilities::GetPsxPosition(_core->GetProgramCounter());
 }

@@ -5,7 +5,7 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
-## Next version
+## 2.2.1.7
 
 ### Added
 
@@ -15,12 +15,23 @@ the test that keeps it fixed.
   - DualShock with its sticks and vibration, digital controller, mouse, neGcon, GunCon and Justifier, for 2 players.
   - 2 memory cards (`.mcr` files, like in other emulators), save states, rewind, movies, and GameShark codes.
   - Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$80000000` for the work RAM).
+  - Debugger: breakpoints with conditions, steps (also backwards), disassembly with the instructions for 3D calculations (GTE), names for the
+    console's registers and the functions of the BIOS, registers, call stack, trace logger, profiler, watch and Lua. Games stay at full speed
+    while its window is open (not with the trace logger).
 
 ### Fixed
 
 - Sega Saturn: a disc that can't be read, opened after a game had been closed, could stop the program.
 - Debugger of the Dreamcast, Saturn and Nintendo DS: "run to line" stopped at the end of the same line in some cases, when the game was already
   stopped on this line, instead of on the line of the next frame.
+- Debugger of the Dreamcast: the bytes of an instruction are shown as one number (`2FE6`) in all the windows. The disassembly showed them in
+  the order of the memory (`E6 2F`), and the trace logger's file as a number.
+- Trace logger of the Dreamcast: the addresses of the instructions weren't shown on the left side, and the menu for an instruction didn't
+  work.
+
+### Faster
+
+- Debugger, all consoles: an instruction that was already disassembled takes less time.
 
 ## 2.2.1.6
 

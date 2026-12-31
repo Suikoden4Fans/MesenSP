@@ -602,7 +602,7 @@ void PsxEngine::GetScreenPosition(uint32_t& line, uint32_t& clock)
 	const uint32 length = (GPU.DisplayMode & 0x08) ? 3405 : 3412;
 	const uint32 remaining = GPU.LineClockCounter + (GPU.LinePhase ? 0 : 200);
 	//The graphics chip only does its work when something needs it: add the time since the last one
-	const int64_t elapsed = isInStep && stepTimestamp > GPU.lastts ? (int64_t)((GPU.GPUClockCounter + (uint64_t)(stepTimestamp - GPU.lastts) * GPU.GPUClockRatio) >> 16) : 0;
+	const int64_t elapsed = isRunning && stepTimestamp > GPU.lastts ? (int64_t)((GPU.GPUClockCounter + (uint64_t)(stepTimestamp - GPU.lastts) * GPU.GPUClockRatio) >> 16) : 0;
 	clock = (uint32_t)std::min<int64_t>(length - 1, (remaining < length ? length - remaining : 0) + elapsed);
 }
 
@@ -635,16 +635,19 @@ bool PsxEngine::RunFrame(Frame& frame, uint32_t buttons)
 	SPU->StartFrame(PsxCore::AudioRate, 0);
 
 	isRunning = true;
+	stepTimestamp = 0;
 	PsxDebug::isFrameAborted = false;
 	Running = -1;
 	const pscpu_timestamp_t timestamp = CPU->Run(0, false, false);
 	isRunning = false;
 	if(PsxDebug::isFrameAborted) {
+		ResetInstructions();
 		SPU->EndFrame(audioBuffer, false);
 		return false;
 	}
 
 	RebaseClock(timestamp);
+	ResetInstructions();
 	FIO->UpdateOutput();
 	frame.AudioCount = SPU->EndFrame(audioBuffer, false);
 	frame.Audio = audioBuffer;

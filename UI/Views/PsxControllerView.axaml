@@ -49,15 +49,15 @@
 			</Panel>
 			<TextBlock Canvas.Left="90" Canvas.Top="182" Text="{l:Translate lblPsxDPad}" />
 
-			<StackPanel Canvas.Left="226" Canvas.Top="80">
+			<StackPanel Canvas.Left="220" Canvas.Top="80">
 				<c:KeyBindingButton KeyBinding="{Binding Mapping.Select}" Width="74" Height="26" />
 				<TextBlock Text="Select" TextAlignment="Center" />
 			</StackPanel>
-			<StackPanel Canvas.Left="302" Canvas.Top="80">
+			<StackPanel Canvas.Left="296" Canvas.Top="80">
 				<c:KeyBindingButton KeyBinding="{Binding Mapping.Start}" Width="74" Height="26" />
 				<TextBlock Text="Start" TextAlignment="Center" />
 			</StackPanel>
-			<StackPanel Canvas.Left="254" Canvas.Top="140">
+			<StackPanel Canvas.Left="248" Canvas.Top="140">
 				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).Analog}" Width="94" Height="26" />
 				<TextBlock Text="Analog" TextAlignment="Center" />
 			</StackPanel>

@@ -45,27 +45,12 @@
 
 	<ScrollViewer>
 		<StackPanel IsEnabled="{Binding EditAllowed}">
-			<DockPanel>
-				<StackPanel DockPanel.Dock="Right">
-					<TextBlock Margin="0">Stack (SP):</TextBlock>
-					<TextBox
-						VerticalAlignment="Top"
-						TextWrapping="Wrap"
-						Width="90"
-						Height="130"
-						AcceptsReturn="True"
-						IsReadOnly="True"
-						ScrollViewer.VerticalScrollBarVisibility="Visible"
-						Text="{Binding StackPreview}"
-					/>
-				</StackPanel>
-				<WrapPanel DockPanel.Dock="Left">
-					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers1}" />
-					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers2}" />
-					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers3}" />
-					<ItemsControl Classes="Integer" ItemsSource="{Binding Registers4}" />
-				</WrapPanel>
-			</DockPanel>
+			<WrapPanel>
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers1}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers2}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers3}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers4}" />
+			</WrapPanel>
 			<WrapPanel Margin="0 5 0 0">
 				<StackPanel Orientation="Horizontal">
 					<TextBlock MinWidth="28">HI:</TextBlock>
@@ -124,6 +109,17 @@
 					<c:MesenNumericTextBox Value="{Binding Cycle}" IsEnabled="False" />
 				</StackPanel>
 			</WrapPanel>
+
+			<TextBlock Classes="Title">Stack (SP)</TextBlock>
+			<TextBox
+				TextWrapping="Wrap"
+				Height="66"
+				Margin="4 0 4 0"
+				AcceptsReturn="True"
+				IsReadOnly="True"
+				ScrollViewer.VerticalScrollBarVisibility="Visible"
+				Text="{Binding StackPreview}"
+			/>
 
 			<TextBlock Classes="Title">3D calculations (GTE): data</TextBlock>
 			<WrapPanel>

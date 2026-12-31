@@ -7,6 +7,7 @@ SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these con
 
 | Console | Files (also in `.zip` and `.7z`) | BIOS |
 |---|---|---|
+| **Sony PlayStation** | `.cue`, `.chd`, `.ccd`, `.m3u`, `.exe` (not zipped) | not needed for most games |
 | **Sega Dreamcast** | `.gdi`, `.cdi`, `.chd`, `.cue`, `.m3u` (not zipped) | not needed for most games |
 | **Sega Saturn** | `.cue`, `.chd`, `.ccd`, `.m3u` (not zipped) | needed |
 | **Nintendo DS** | `.nds` | not needed |
@@ -24,14 +25,15 @@ Save states, rewind, movies, the memory viewer, memory search and the debugger w
 
 ## Where it comes from
 
-- **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn and Sega Dreamcast, with
-  the projects below.
+- **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn, Sega Dreamcast and Sony
+  PlayStation, with the projects below.
 - **[Mesen](https://github.com/SourMesen/Mesen2)**, by Sour, and **[MesenCE](https://github.com/nesdev-org/MesenCE)** (Mesen Community
   Edition), by its contributors: the emulator, with its other consoles.
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
   example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
   verification (TLA+). This version is based on it, and was developed in the same way.
-- **[Flycast](https://github.com/flyinghead/flycast)** (Sega Dreamcast), **[Mednafen](https://mednafen.github.io)** and
+- **[Mednafen](https://mednafen.github.io)** (Sony PlayStation and Sega Saturn), **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux)**
+  (the built-in BIOS of the PlayStation), **[Flycast](https://github.com/flyinghead/flycast)** (Sega Dreamcast),
   **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
   **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
   **[k7800](https://github.com/MiSTer-devel/Atari7800_MiSTer)** (Atari 7800), **[Gearlynx](https://github.com/drhelius/Gearlynx)** (Atari
@@ -96,6 +98,26 @@ ROMs otherwise.
   [md-oracle-testing-strategy.md](docs/research/md-oracle-testing-strategy.md).
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
+
+## Sony PlayStation (this fork)
+
+Discs as `.cue` (with its `.bin` files), `.chd` or `.ccd`, `.m3u` for the games that have several discs, and programs as `.exe`. Most games
+work without the BIOS of the console: a free one ([OpenBIOS](https://github.com/grumpycoders/pcsx-redux)) is built in. Some games work
+better with the original one: select your file (`scph5501.bin`, for example) in Settings → PlayStation.
+
+- **Emulation:** the core of [Mednafen](https://mednafen.github.io) (see [MednafenPsx](MednafenPsx/README.md)): the processor with its 3D
+  calculations (GTE), the graphics chip, the sound, the movies, and the disc drive with music. The picture has the resolution of the console.
+- **Input:** DualShock (with its sticks and vibration), digital controller, mouse, neGcon, and the light guns GunCon and Justifier, for 2
+  players.
+- **Saves:** 2 memory cards for each game (`.mcr` files, like in the other emulators). For a game with several discs: Game → Change Disc.
+- **Tools:** GameShark codes, save states, rewind, movies, Lua, and the debugger: breakpoints, steps (also backwards), disassembly with the
+  names of the console's registers, call stack, trace logger, profiler, watch, memory viewer (with freeze and unfreeze) and memory search.
+  The addresses are the ones of the console (`$80000000` for the work RAM), like in the other PlayStation emulators. Games stay fast while
+  the debugger is open (not with the trace logger).
+- **Not yet:** the multitap (more than 2 players), pictures with a higher resolution, `.pbp` files, and the windows for tiles, sprites, colors,
+  events and registers in the debugger.
+
+Every test, with its sources: [psx-verification-findings.md](docs/research/psx-verification-findings.md).
 
 ## Sega Dreamcast (this fork)
 
