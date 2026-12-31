@@ -39,6 +39,7 @@ private:
 	NdsConfig _nds;
 	SaturnConfig _saturn;
 	DreamcastConfig _dreamcast;
+	PsxConfig _psx;
 
 	atomic<uint32_t> _flags;
 	atomic<uint64_t> _debuggerFlags;
@@ -129,6 +130,9 @@ public:
 
 	void SetDreamcastConfig(DreamcastConfig& config);
 	DreamcastConfig& GetDreamcastConfig();
+
+	void SetPsxConfig(PsxConfig& config);
+	PsxConfig& GetPsxConfig();
 
 	void SetGameConfig(GameConfig& config);
 	GameConfig& GetGameConfig();

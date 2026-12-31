@@ -49,10 +49,6 @@ LoadRomResult SaturnConsole::LoadRom(VirtualFile& romFile)
 {
 	string ext = romFile.GetFileExtension();
 	if(romFile.IsArchive()) {
-		if(ext != ".cue") {
-			MessageManager::DisplayMessage("Error", "Discs can't be opened from an archive: extract all the files first.");
-			return LoadRomResult::Failure;
-		}
 		return LoadRomResult::UnknownType;
 	}
 
@@ -63,12 +59,8 @@ LoadRomResult SaturnConsole::LoadRom(VirtualFile& romFile)
 	bool isSaturnDisc = false;
 	SaturnDiscInfo info;
 	if(!SaturnCore::ReadDiscInfo(settings.DiscPath, isSaturnDisc, info) || !isSaturnDisc) {
-		if(ext == ".cue") {
-			//Another console's disc
-			return LoadRomResult::UnknownType;
-		}
-		MessageManager::DisplayMessage("Error", "This file isn't a Sega Saturn disc: " + romFile.GetFileName());
-		return LoadRomResult::Failure;
+		//Another console's disc: the PlayStation uses the same types of files (see PsxConsole for the messages)
+		return LoadRomResult::UnknownType;
 	}
 
 	LogDiscInfo(romFile, info);

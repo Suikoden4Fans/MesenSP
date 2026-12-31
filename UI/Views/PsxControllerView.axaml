@@ -1,0 +1,132 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:cfg="using:Mesen.Config"
+	mc:Ignorable="d" d:DesignWidth="610" d:DesignHeight="465"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:Name="root"
+	x:DataType="vm:KeyMappingViewModel"
+	x:Class="Mesen.Views.PsxControllerView"
+>
+	<Design.DataContext>
+		<vm:KeyMappingViewModel />
+	</Design.DataContext>
+
+	<!-- KeyMapping: A = cross, B = circle, X = square, Y = triangle, L = L1, R = R1. The others are in PsxKeyMapping. -->
+	<Border BorderBrush="{StaticResource MesenGrayBorderColor}" BorderThickness="1" Padding="3" Width="610" Height="465" HorizontalAlignment="Left" VerticalAlignment="Top">
+		<Canvas>
+			<StackPanel Canvas.Left="20" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).L2}" Width="94" Height="26" />
+				<TextBlock Text="L2" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Left="126" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.L}" Width="94" Height="26" />
+				<TextBlock Text="L1" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="126" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.R}" Width="94" Height="26" />
+				<TextBlock Text="R1" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="20" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).R2}" Width="94" Height="26" />
+				<TextBlock Text="R2" TextAlignment="Center" />
+			</StackPanel>
+
+			<Panel Canvas.Top="50" Canvas.Left="20">
+				<Rectangle Width="200" Height="130" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="130">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Up}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Left}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Right}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Down}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="90" Canvas.Top="182" Text="{l:Translate lblPsxDPad}" />
+
+			<StackPanel Canvas.Left="237" Canvas.Top="80">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.Select}" Width="60" Height="26" />
+				<TextBlock Text="Select" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Left="303" Canvas.Top="80">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.Start}" Width="60" Height="26" />
+				<TextBlock Text="Start" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Left="253" Canvas.Top="140">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).Analog}" Width="94" Height="26" />
+				<TextBlock Text="Analog" TextAlignment="Center" />
+			</StackPanel>
+
+			<Panel Canvas.Top="48" Canvas.Right="5" Width="225" Height="150">
+				<Rectangle Fill="{StaticResource MesenGrayBackgroundColor}" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*">
+					<StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
+						<TextBlock Text="{l:Translate lblPsxTriangle}" TextAlignment="Center" />
+						<StackPanel Orientation="Horizontal">
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.Y}" Width="72" Height="26" />
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboY}" Width="30" Height="26" ToolTip.Tip="{l:Translate lblPsxTurbo}" />
+						</StackPanel>
+					</StackPanel>
+					<StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center">
+						<TextBlock Text="{l:Translate lblPsxSquare}" TextAlignment="Center" />
+						<StackPanel Orientation="Horizontal">
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.X}" Width="72" Height="26" />
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboX}" Width="30" Height="26" ToolTip.Tip="{l:Translate lblPsxTurbo}" />
+						</StackPanel>
+					</StackPanel>
+					<StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center">
+						<TextBlock Text="{l:Translate lblPsxCircle}" TextAlignment="Center" />
+						<StackPanel Orientation="Horizontal">
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.B}" Width="72" Height="26" />
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboB}" Width="30" Height="26" ToolTip.Tip="{l:Translate lblPsxTurbo}" />
+						</StackPanel>
+					</StackPanel>
+					<StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
+						<TextBlock Text="{l:Translate lblPsxCross}" TextAlignment="Center" />
+						<StackPanel Orientation="Horizontal">
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.A}" Width="72" Height="26" />
+							<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboA}" Width="30" Height="26" ToolTip.Tip="{l:Translate lblPsxTurbo}" />
+						</StackPanel>
+					</StackPanel>
+				</Grid>
+			</Panel>
+
+			<Panel Canvas.Top="215" Canvas.Left="70">
+				<Ellipse Width="200" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="150">
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).LeftStickUp}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).LeftStickLeft}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).LeftStickRight}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).LeftStickDown}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="138" Canvas.Top="367" Text="{l:Translate lblPsxLeftStick}" />
+
+			<Panel Canvas.Top="215" Canvas.Right="70">
+				<Ellipse Width="200" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="150">
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).RightStickUp}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).RightStickLeft}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).RightStickRight}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).RightStickDown}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Right="132" Canvas.Top="367" Text="{l:Translate lblPsxRightStick}" />
+
+			<StackPanel Canvas.Left="20" Canvas.Top="395">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).L3}" Width="94" Height="26" />
+				<TextBlock Text="L3" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="20" Canvas.Top="395">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:PsxKeyMapping)Mapping).R3}" Width="94" Height="26" />
+				<TextBlock Text="R3" TextAlignment="Center" />
+			</StackPanel>
+			<TextBlock Canvas.Left="126" Canvas.Top="395" Width="350" TextWrapping="Wrap" TextAlignment="Center" Text="{l:Translate lblPsxControllerNote}" />
+		</Canvas>
+	</Border>
+</UserControl>

@@ -70,6 +70,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Dreamcast);
 		}
 
+		private void OnClickPsx(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Psx);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

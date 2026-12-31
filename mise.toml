@@ -657,7 +657,7 @@ description = "The boxes where the user types a number: every type and limit, an
 run = "dotnet run -c Release --project tools/ui-check/number-box"
 
 [tasks."test:ui-addresses"]
-description = "The addresses that the application shows and that the user types, for all the memories (Dreamcast and Saturn: the ones of the console)"
+description = "The addresses that the application shows and that the user types, for all the memories (PlayStation, Dreamcast and Saturn: the ones of the console)"
 run = "dotnet run -c Release --project tools/ui-check/addresses"
 
 [tasks."test:ui-firmware"]
@@ -722,6 +722,25 @@ bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt
 # New memory isn't always filled with zeros
 MALLOC_PERTURB_=170 bin/dreamcast-check programs bin/dreamcast tests/Dreamcast/expected.txt
 bin/dreamcast-check features bin/dreamcast
+'''
+
+[tasks."test:psx"]
+description = "PlayStation (Mednafen's core, with the changes of MednafenPsx/patches): 10 programs (tests/PSX: polygons, video modes, controllers, memory cards, disc, sound, movie, processor, memory), one of them on a disc, vs the recorded pictures, RAM and sound, also with garbage in new memory; then controllers, mouse, light guns, pictures of all the video modes, cheats, frozen memory, memory viewer, memory cards, disc formats, change of disc, BIOS, save states, rewind and 2 consoles at the same time. No BIOS needed (OpenBIOS)."
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I MednafenPsx/vendor.py check
+rm -rf bin/psx && mkdir -p bin/psx
+python3 -I -m zipfile -e tests/PSX/programs.zip bin/psx
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/psx-check/check.cpp "$lib" -pthread -o bin/psx-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/psx-check programs bin/psx tests/PSX/expected.txt
+# New memory isn't always filled with zeros (Linux: glibc's MALLOC_PERTURB_, macOS: MallocPreScribble)
+MALLOC_PERTURB_=170 MallocPreScribble=1 bin/psx-check programs bin/psx tests/PSX/expected.txt
+bin/psx-check features bin/psx
 '''
 
 [tasks."test:md-xarch"]

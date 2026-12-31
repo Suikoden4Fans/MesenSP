@@ -7,8 +7,18 @@ the test that keeps it fixed.
 
 ## Next version
 
+### Added
+
+- **Sony PlayStation** ([findings](docs/research/psx-verification-findings.md)), with the core of [Mednafen](https://mednafen.github.io):
+  - Discs as `.cue`, `.chd`, `.ccd`, and `.m3u` for the games that have several discs (Game → Change Disc), and programs (`.exe`).
+  - No BIOS needed: OpenBIOS is built in. A BIOS of the user (`scph5501.bin`...) is better for some games: Settings → PlayStation.
+  - DualShock with its sticks and vibration, digital controller, mouse, neGcon, GunCon and Justifier, for 2 players.
+  - 2 memory cards (`.mcr` files, like in other emulators), save states, rewind, movies, and GameShark codes.
+  - Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$80000000` for the work RAM).
+
 ### Fixed
 
+- Sega Saturn: a disc that can't be read, opened after a game had been closed, could stop the program.
 - Debugger of the Dreamcast, Saturn and Nintendo DS: "run to line" stopped at the end of the same line in some cases, when the game was already
   stopped on this line, instead of on the line of the next frame.
 

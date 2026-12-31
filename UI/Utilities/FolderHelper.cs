@@ -21,7 +21,7 @@ namespace Mesen.Utilities
 			".md", ".gen", ".smd", ".32x",
 			".a26", ".a78", ".lnx",
 			".nds",
-			".chd", ".ccd", ".m3u", ".gdi", ".cdi"
+			".chd", ".ccd", ".m3u", ".gdi", ".cdi", ".psx", ".psexe"
 		};
 
 		public static bool IsRomFile(string path)

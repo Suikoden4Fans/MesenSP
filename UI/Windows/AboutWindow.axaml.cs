@@ -76,6 +76,8 @@ namespace Mesen.Windows
 				new("Teakra", "Weiyi Wang", "MIT", "https://github.com/wwylele/teakra"),
 				new("Beetle Saturn (Mednafen)", "Mednafen team, libretro team", "GPL2+", "https://github.com/libretro/beetle-saturn-libretro"),
 				new("Flycast", "flyinghead, the reicast team", "GPL2+", "https://github.com/flyinghead/flycast"),
+				new("Mednafen (PlayStation)", "Mednafen team", "GPL2+", "https://mednafen.github.io/"),
+				new("OpenBIOS (PCSX-Redux)", "PCSX-Redux authors", "MIT", "https://github.com/grumpycoders/pcsx-redux"),
 				new("GLM", "G-Truc Creation", "MIT", "https://github.com/g-truc/glm"),
 				new("Nowide", "Artyom Beilis, Alexander Grund", "Boost", "https://github.com/boostorg/nowide"),
 				new("Xbyak", "MITSUNARI Shigeo", "BSD 3-clause", "https://github.com/herumi/xbyak"),
@@ -99,7 +101,7 @@ namespace Mesen.Windows
 				new("FrankenGraphics", "", "Mesen icon", "https://www.patreon.com/frankengraphics"),
 				new("Mighty Mo", "", "Cheat DB", ""),
 				new("Brian Gyss (Mega Drive, Sega CD, 32X)", "Brian Gyss", "GPL3", "https://github.com/bgyss/MesenCE"),
-				new("Shadow501 (Atari 2600, 7800, Lynx, NDS, Saturn, Dreamcast)", "Shadow501", "GPL3", "https://github.com/Suikoden4Fans/MesenSP"),
+				new("Shadow501 (Atari 2600, 7800, Lynx, NDS, Saturn, Dreamcast, PlayStation)", "Shadow501", "GPL3", "https://github.com/Suikoden4Fans/MesenSP"),
 				new("Mesen (Sour)", "Sour", "GPL3", "https://github.com/SourMesen/Mesen2"),
 				new("Mesen Community Edition", "", "GPL3", "https://github.com/nesdev-org/MesenCE"),
 			};

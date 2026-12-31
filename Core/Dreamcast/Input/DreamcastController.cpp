@@ -17,82 +17,12 @@ DreamcastController::DreamcastController(Emulator* emu, ControllerType type, uin
 		uint16_t stickKeys[4] = { keyMapping.U, keyMapping.D, keyMapping.Select, keyMapping.GenericKey1 };
 		AnalogKeys keys;
 		for(int i = 0; i < 4; i++) {
-			keys.Stick[i] = GetAnalogKey(stickKeys[i]);
+			keys.Stick[i] = AnalogKey(stickKeys[i]);
 		}
-		keys.Triggers[0] = GetAnalogKey(keyMapping.L);
-		keys.Triggers[1] = GetAnalogKey(keyMapping.R);
+		keys.Triggers[0] = AnalogKey(keyMapping.L);
+		keys.Triggers[1] = AnalogKey(keyMapping.R);
 		_analogKeys.push_back(keys);
 	}
-}
-
-//The settings have a key for each direction: finds the axis of the gamepad that this direction is a part of
-DreamcastController::AnalogKey DreamcastController::GetAnalogKey(uint16_t key)
-{
-	struct AxisDirection
-	{
-		const char* Direction;
-		const char* Axis;
-		int Sign;
-	};
-
-	static constexpr AxisDirection directions[] = {
-		//XInput
-		{ " LT Up", " LT Y", 1 },
-		{ " LT Down", " LT Y", -1 },
-		{ " LT Left", " LT X", -1 },
-		{ " LT Right", " LT X", 1 },
-		{ " RT Up", " RT Y", 1 },
-		{ " RT Down", " RT Y", -1 },
-		{ " RT Left", " RT X", -1 },
-		{ " RT Right", " RT X", 1 },
-		{ " L2", " AL", 0 },
-		{ " R2", " AR", 0 },
-		//DirectInput
-		{ " Y+", " Y", -1 },
-		{ " Y-", " Y", 1 },
-		{ " X-", " X", -1 },
-		{ " X+", " X", 1 },
-		{ " Y2+", " Y2", -1 },
-		{ " Y2-", " Y2", 1 },
-		{ " X2-", " X2", -1 },
-		{ " X2+", " X2", 1 },
-		{ " Z+", " Z", -1 },
-		{ " Z-", " Z", 1 },
-		{ " Z2+", " Z2", -1 },
-		{ " Z2-", " Z2", 1 },
-	};
-
-	AnalogKey result;
-	result.Key = key;
-	string name = key ? KeyManager::GetKeyName(key) : "";
-	size_t position = name.find(' ');
-	if(position != string::npos) {
-		for(const AxisDirection& direction : directions) {
-			if(name.compare(position, string::npos, direction.Direction) == 0) {
-				result.AxisKey = KeyManager::GetKeyCode(name.substr(0, position) + direction.Axis);
-				result.Sign = direction.Sign;
-				break;
-			}
-		}
-	}
-	return result;
-}
-
-//Returns a value between 0 (not used) and 1
-double DreamcastController::GetAnalogPosition(const AnalogKey& key)
-{
-	if(key.AxisKey != 0) {
-		optional<int16_t> position = KeyManager::GetAxisPosition(key.AxisKey);
-		if(position.has_value()) {
-			if(key.Sign == 0) {
-				return std::clamp(position.value() / 255.0, 0.0, 1.0);
-			}
-			//Sticks are never exactly in the middle
-			double deadZone = 0.12 * _emu->GetSettings()->GetControllerDeadzoneRatio();
-			return std::clamp((position.value() * key.Sign / 32767.0 - deadZone) / (1 - deadZone), 0.0, 1.0);
-		}
-	}
-	return KeyManager::IsKeyPressed(key.Key) ? 1 : 0;
 }
 
 string DreamcastController::GetKeyNames()
@@ -132,10 +62,10 @@ void DreamcastController::InternalSetStateFromInput()
 	double triggers[2] = {};
 	for(AnalogKeys& keys : _analogKeys) {
 		for(int i = 0; i < 4; i++) {
-			stick[i] = std::max(stick[i], GetAnalogPosition(keys.Stick[i]));
+			stick[i] = std::max(stick[i], keys.Stick[i].GetPosition(_emu));
 		}
 		for(int i = 0; i < 2; i++) {
-			triggers[i] = std::max(triggers[i], GetAnalogPosition(keys.Triggers[i]));
+			triggers[i] = std::max(triggers[i], keys.Triggers[i].GetPosition(_emu));
 		}
 	}
 

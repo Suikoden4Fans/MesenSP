@@ -14,6 +14,7 @@
 #include "Core/Shared/DebuggerRequest.h"
 #include "Core/Netplay/GameClient.h"
 #include "Core/Dreamcast/DreamcastConsole.h"
+#include "Core/PSX/PsxConsole.h"
 #include "Core/Saturn/SaturnConsole.h"
 #include "Utilities/ArchiveReader.h"
 #include "Utilities/FolderUtilities.h"
@@ -317,7 +318,7 @@ extern "C"
 		StringUtilities::CopyToBuffer(_emu->GetHash(hashType), outBuffer, maxLength);
 	}
 
-	//Saturn, Dreamcast: the discs of the game
+	//Saturn, Dreamcast, PlayStation: the discs of the game
 	DllExport void __stdcall GetDiscs(char* outBuffer, uint32_t maxLength)
 	{
 		vector<string> discs;
@@ -326,6 +327,8 @@ extern "C"
 			discs = saturn->GetDiscList();
 		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
 			discs = dreamcast->GetDiscList();
+		} else if(PsxConsole* psx = dynamic_cast<PsxConsole*>(console.get())) {
+			discs = psx->GetDiscList();
 		}
 
 		string text;
@@ -343,6 +346,8 @@ extern "C"
 			disc = saturn->GetCurrentDisc();
 		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
 			disc = dreamcast->GetCurrentDisc();
+		} else if(PsxConsole* psx = dynamic_cast<PsxConsole*>(console.get())) {
+			disc = psx->GetCurrentDisc();
 		}
 		StringUtilities::CopyToBuffer(disc, outBuffer, maxLength);
 	}
@@ -354,6 +359,8 @@ extern "C"
 			saturn->ChangeDisc(filename);
 		} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console.get())) {
 			dreamcast->ChangeDisc(filename);
+		} else if(PsxConsole* psx = dynamic_cast<PsxConsole*>(console.get())) {
+			psx->ChangeDisc(filename);
 		}
 	}
 

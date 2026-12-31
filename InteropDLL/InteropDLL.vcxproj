@@ -230,6 +230,9 @@
     <ProjectReference Include="..\Lua\Lua.vcxproj">
       <Project>{b609e0a0-5050-4871-91d6-e760633bcdd1}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\MednafenPsx\MednafenPsx.vcxproj">
+      <Project>{5e2a9c74-1b3d-4f86-9a0e-c47d12f8b563}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\MelonDS\MelonDS.vcxproj">
       <Project>{0e3c1c55-6d5b-4e0c-9d6b-3a7b8e5b1d42}</Project>
     </ProjectReference>

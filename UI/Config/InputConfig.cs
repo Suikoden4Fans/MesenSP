@@ -453,6 +453,14 @@ namespace Mesen.Config
 		DreamcastArcadeStick,
 		DreamcastLightGun,
 		DreamcastMouse,
+
+		//PlayStation
+		PsxController,
+		PsxDualShock,
+		PsxMouse,
+		PsxNeGcon,
+		PsxGunCon,
+		PsxJustifier,
 	}
 
 	public static class ControllerTypeExtensions
@@ -493,6 +501,9 @@ namespace Mesen.Config
 				case ControllerType.SaturnController:
 				case ControllerType.DreamcastController:
 				case ControllerType.DreamcastArcadeStick:
+				case ControllerType.PsxController:
+				case ControllerType.PsxDualShock:
+				case ControllerType.PsxNeGcon:
 					return true;
 			}
 
@@ -530,6 +541,9 @@ namespace Mesen.Config
 				case ControllerType.SaturnController:
 				case ControllerType.DreamcastController:
 				case ControllerType.DreamcastArcadeStick:
+				case ControllerType.PsxController:
+				case ControllerType.PsxDualShock:
+				case ControllerType.PsxNeGcon:
 					return true;
 			}
 
@@ -602,6 +616,12 @@ namespace Mesen.Config
 				case ControllerType.DreamcastArcadeStick:
 				case ControllerType.DreamcastLightGun:
 				case ControllerType.DreamcastMouse:
+				case ControllerType.PsxController:
+				case ControllerType.PsxDualShock:
+				case ControllerType.PsxMouse:
+				case ControllerType.PsxNeGcon:
+				case ControllerType.PsxGunCon:
+				case ControllerType.PsxJustifier:
 					return true;
 			}
 

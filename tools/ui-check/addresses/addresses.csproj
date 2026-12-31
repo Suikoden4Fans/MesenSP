@@ -11,6 +11,7 @@
 		<Compile Include="$(UiFolder)/Interop/ConsoleTypeExtensions.cs" />
 		<Compile Include="$(UiFolder)/Interop/CpuTypeExtensions.cs" />
 		<Compile Include="$(UiFolder)/Interop/MemoryTypeExtensions.cs" />
+		<Compile Include="$(UiFolder)/Interop/PsxMemoryMap.cs" />
 	</ItemGroup>
 	<!-- The lists of the consoles, processors and memories are in files that need the rest of the application -->
 	<Target Name="CopyEnums" BeforeTargets="CoreCompile">

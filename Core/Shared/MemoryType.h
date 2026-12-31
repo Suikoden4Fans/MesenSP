@@ -30,6 +30,7 @@ enum class MemoryType
 	SaturnM68kMemory,
 	DreamcastSh4Memory,
 	DreamcastArm7Memory,
+	PsxMemory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -176,6 +177,14 @@ enum class MemoryType
 	DreamcastSoundRam,
 	DreamcastBootRom,
 	DreamcastFlash,
+
+	PsxWorkRam,
+	PsxScratchpad,
+	PsxVideoRam,
+	PsxSoundRam,
+	PsxMemoryCard1,
+	PsxMemoryCard2,
+	PsxBootRom,
 
 	None
 };

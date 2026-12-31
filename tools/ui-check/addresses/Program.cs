@@ -31,6 +31,12 @@ namespace Mesen.Interop
 				MemoryType.DreamcastVideoRam => 0x800000,
 				MemoryType.DreamcastSoundRam or MemoryType.DreamcastBootRom => 0x200000,
 				MemoryType.DreamcastFlash => 0x20000,
+				MemoryType.PsxMemory => (int)PsxMemoryMap.Size,
+				MemoryType.PsxWorkRam => 0x200000,
+				MemoryType.PsxScratchpad => 0x400,
+				MemoryType.PsxVideoRam => 0x100000,
+				MemoryType.PsxSoundRam or MemoryType.PsxBootRom => 0x80000,
+				MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2 => 0x20000,
 				_ => 0x10000
 			};
 		}
@@ -61,7 +67,7 @@ static class Program
 		//What is shown can be typed again, for all the memories
 		foreach(MemoryType memType in Enum.GetValues<MemoryType>().Where(type => type != MemoryType.None)) {
 			UInt32 last = (UInt32)DebugApi.GetMemorySize(memType) - 1;
-			foreach(UInt32 position in new UInt32[] { 0, 1, 0x1234, last }) {
+			foreach(UInt32 position in new UInt32[] { 0, 1, Math.Min(0x1234, last), last }) {
 				string text = memType.GetAddressText((int)position);
 				Check($"{memType} {position:X}", memType.GetPosition(Convert.ToUInt32(text, 16)), position);
 				Check($"{memType} {position:X}, address", memType.GetAddress(position), Convert.ToUInt32(text, 16));
@@ -104,6 +110,32 @@ static class Program
 		Check("SH-2 without the cache", MemoryType.SaturnMasterMemory.GetPosition(0x26004000), 0x06004000);
 		Check("SH-2", MemoryType.SaturnSlaveMemory.GetPosition(0x06004000), 0x06004000);
 		Check("SH-2 to work RAM", MemoryType.SaturnWorkRamHigh.ConvertAddress(0x06004000, 0x06004000), 0x06004000);
+
+		//PlayStation: the processor's memories follow each other, and the 3 upper bits only select how the memory is used
+		MemoryType psx = MemoryType.PsxMemory;
+		foreach(UInt32 bits in new UInt32[] { 0, 0x80000000, 0xA0000000 }) {
+			foreach(UInt32 copy in new UInt32[] { 0, 0x200000, 0x400000, 0x600000 }) {
+				if(bits != 0 || copy == 0) { //Without the upper bits, the copies of the RAM are positions of the other memories
+					Check($"work RAM, copy {bits + copy:X}", psx.GetPosition(bits + copy + 0x12345), 0x12345);
+				}
+			}
+			Check($"work RAM {bits:X}", MemoryType.PsxWorkRam.GetPosition(bits + 0x12345), 0x12345);
+			Check($"scratchpad {bits:X}", psx.GetPosition(bits + 0x1F800010), PsxMemoryMap.HardwarePosition + 0x10);
+			Check($"register {bits:X}", psx.GetPosition(bits + 0x1F801814), PsxMemoryMap.HardwarePosition + 0x1814);
+			Check($"BIOS {bits:X}", psx.GetPosition(bits + 0x1FC00180), PsxMemoryMap.BiosPosition + 0x180);
+			Check($"BIOS alone {bits:X}", MemoryType.PsxBootRom.GetPosition(bits + 0x1FC00180), 0x180);
+		}
+		Check("work RAM, text", MemoryType.PsxWorkRam.GetAddressText(0x100), "80000100");
+		Check("work RAM of the processor, text", psx.GetAddressText(0x100), "80000100");
+		Check("scratchpad, text", MemoryType.PsxScratchpad.GetAddressText(0x100), "1F800100");
+		Check("register, text", psx.GetAddressText((int)PsxMemoryMap.HardwarePosition + 0x1814), "1F801814");
+		Check("BIOS, text", psx.GetAddressText((int)PsxMemoryMap.BiosPosition), "BFC00000");
+		Check("BIOS alone, text", MemoryType.PsxBootRom.GetAddressText(0), "BFC00000");
+		Check("video RAM, text", MemoryType.PsxVideoRam.GetAddressText(0x100, "X6"), "000100");
+		Check("code of the PlayStation", CpuType.Psx.GetAddressText(0x10000), "80010000");
+		Check("code of the BIOS", CpuType.Psx.GetAddressText((int)PsxMemoryMap.BiosPosition + 0x180), "BFC00180");
+		Check("no memory there", psx.IsValidPosition(psx.GetPosition(0x90000000)).ToString(), "False");
+		Check("registers of the cache", psx.IsValidPosition(psx.GetPosition(0xFFFE0130)).ToString(), "False");
 
 		Console.WriteLine($"Addresses: {_count} checks, {_errors} errors");
 		return _errors == 0 ? 0 : 1;

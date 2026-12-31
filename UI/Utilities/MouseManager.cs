@@ -234,7 +234,9 @@ namespace Mesen.Utilities
 					InputApi.HasControlDevice(ControllerType.MdJustifier) ||
 					InputApi.HasControlDevice(ControllerType.Atari7800LightGun) ||
 					InputApi.HasControlDevice(ControllerType.SaturnLightGun) ||
-					InputApi.HasControlDevice(ControllerType.DreamcastLightGun)
+					InputApi.HasControlDevice(ControllerType.DreamcastLightGun) ||
+					InputApi.HasControlDevice(ControllerType.PsxGunCon) ||
+					InputApi.HasControlDevice(ControllerType.PsxJustifier)
 				);
 
 				if(hasLightGun) {

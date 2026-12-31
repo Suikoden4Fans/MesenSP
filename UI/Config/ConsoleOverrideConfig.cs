@@ -58,6 +58,7 @@ public partial class ConsoleOverrideConfig : BaseConfig<GameConfig>
 			case ConsoleType.Nds: return ConfigManager.Config.Nds.ConfigOverrides;
 			case ConsoleType.Saturn: return ConfigManager.Config.Saturn.ConfigOverrides;
 			case ConsoleType.Dreamcast: return ConfigManager.Config.Dreamcast.ConfigOverrides;
+			case ConsoleType.Psx: return ConfigManager.Config.Psx.ConfigOverrides;
 		}
 
 		return null;

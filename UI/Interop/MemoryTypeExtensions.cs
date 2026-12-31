@@ -220,6 +220,16 @@ namespace Mesen.Interop
 				case MemoryType.DreamcastSoundRam:
 					return CpuType.DreamcastArm7;
 
+				case MemoryType.PsxMemory:
+				case MemoryType.PsxWorkRam:
+				case MemoryType.PsxScratchpad:
+				case MemoryType.PsxVideoRam:
+				case MemoryType.PsxSoundRam:
+				case MemoryType.PsxMemoryCard1:
+				case MemoryType.PsxMemoryCard2:
+				case MemoryType.PsxBootRom:
+					return CpuType.Psx;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -274,6 +284,7 @@ namespace Mesen.Interop
 				case MemoryType.SaturnColorRam:
 					return true;
 
+				case MemoryType.PsxVideoRam:
 				case MemoryType.DreamcastVideoRam:
 					return true;
 
@@ -365,6 +376,7 @@ namespace Mesen.Interop
 				case MemoryType.SaturnM68kMemory:
 				case MemoryType.DreamcastSh4Memory:
 				case MemoryType.DreamcastArm7Memory:
+				case MemoryType.PsxMemory:
 					return true;
 			}
 			return false;
@@ -403,6 +415,7 @@ namespace Mesen.Interop
 				case MemoryType.NdsArm7BootRom:
 				case MemoryType.SaturnBootRom:
 				case MemoryType.DreamcastBootRom:
+				case MemoryType.PsxBootRom:
 					return true;
 			}
 			return false;
@@ -533,6 +546,15 @@ namespace Mesen.Interop
 				case MemoryType.DreamcastFlash:
 					return true;
 
+				//PlayStation
+				case MemoryType.PsxMemory:
+				case MemoryType.PsxWorkRam:
+				case MemoryType.PsxScratchpad:
+				case MemoryType.PsxVideoRam:
+				case MemoryType.PsxSoundRam:
+				case MemoryType.PsxBootRom:
+					return true;
+
 				//Saturn
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
@@ -582,6 +604,7 @@ namespace Mesen.Interop
 				case MemoryType.SaturnM68kMemory:
 				case MemoryType.DreamcastSh4Memory:
 				case MemoryType.DreamcastArm7Memory:
+				case MemoryType.PsxMemory:
 					return true;
 			}
 
@@ -633,7 +656,7 @@ namespace Mesen.Interop
 		/// <summary>False when the core doesn't count the reads and writes of this memory (same as DebugUtilities::SupportsAccessInfo)</summary>
 		public static bool SupportsAccessCounters(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() != ConsoleType.Dreamcast && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam);
+			return memType.ToCpuType().GetConsoleType() != ConsoleType.Dreamcast && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam or MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2);
 		}
 
 		/// <summary>Order of the bytes of the 16 and 32-bit values (same as DebugUtilities::IsBigEndian in the core)</summary>
@@ -654,12 +677,12 @@ namespace Mesen.Interop
 		}
 
 		/// <summary>
-		/// The memories of the Saturn and the Dreamcast are shown with their addresses in the console's memory map, like the other
+		/// The memories of the Saturn, the Dreamcast and the PlayStation are shown with their addresses in the console's memory map, like the other
 		/// emulators of these consoles do
 		/// </summary>
 		public static bool HasMemoryMapAddresses(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast;
+			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx;
 		}
 
 		/// <summary>
@@ -685,6 +708,10 @@ namespace Mesen.Interop
 				MemoryType.DreamcastSoundRam => 0xA0800000,
 				MemoryType.DreamcastBootRom => 0xA0000000,
 				MemoryType.DreamcastFlash => 0xA0200000,
+
+				MemoryType.PsxWorkRam => 0x80000000,
+				MemoryType.PsxScratchpad => 0x1F800000,
+				MemoryType.PsxBootRom => 0xBFC00000,
 				_ => 0
 			};
 		}
@@ -699,12 +726,15 @@ namespace Mesen.Interop
 		/// <summary>Returns the address shown to the user for this position in the memory (see GetBaseAddress)</summary>
 		public static UInt32 GetAddress(this MemoryType memType, UInt32 position)
 		{
+			if(memType == MemoryType.PsxMemory) {
+				return PsxMemoryMap.GetAddress(position);
+			}
 			return IsProcessorRegister(memType, position) ? position : memType.GetBaseAddress() + position;
 		}
 
 		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
 		{
-			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory;
+			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory or MemoryType.PsxMemory;
 			return memType.GetAddress((UInt32)position).ToString(isFullAddress ? "X8" : format);
 		}
 
@@ -717,7 +747,9 @@ namespace Mesen.Interop
 		/// <summary>Returns the position in the memory of an address typed by the user, which can also be the position (see GetBaseAddress)</summary>
 		public static UInt32 GetPosition(this MemoryType memType, UInt32 address)
 		{
-			if(IsProcessorRegister(memType, address)) {
+			if(memType == MemoryType.PsxMemory) {
+				return PsxMemoryMap.GetPosition(address);
+			} else if(IsProcessorRegister(memType, address)) {
 				return address;
 			} else if(memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory && address < 0x40000000) {
 				//Saturn: $26000000 is the same memory as $06000000, without the cache
@@ -726,7 +758,7 @@ namespace Mesen.Interop
 
 			UInt32 baseAddress = memType.GetBaseAddress();
 			if(baseAddress >= 0x80000000) {
-				//Dreamcast: the 3 upper bits only select how the memory is used (with the cache, etc.)
+				//Dreamcast, PlayStation: the 3 upper bits only select how the memory is used (with the cache, etc.)
 				baseAddress &= 0x1FFFFFFF;
 				address &= 0x1FFFFFFF;
 			}
@@ -804,7 +836,7 @@ namespace Mesen.Interop
 		}
 
 		//The processors of these consoles can use the same memory at other addresses: these values, which aren't addresses, say
-		//which memory is frozen (see GetFrozenRange in NdsDebugger, SaturnDebugger and DreamcastDebugger, in the core)
+		//which memory is frozen (see GetFrozenRange in NdsDebugger, SaturnDebugger, DreamcastDebugger and PsxDebugger, in the core)
 		private static uint GetFreezeId(this MemoryType memType)
 		{
 			return memType switch {
@@ -825,6 +857,12 @@ namespace Mesen.Interop
 				MemoryType.DreamcastVideoRam => 0xD1000000,
 				MemoryType.DreamcastSoundRam => 0xD2000000,
 				MemoryType.DreamcastFlash => 0xD3000000,
+				MemoryType.PsxWorkRam => 0xD0000000,
+				MemoryType.PsxScratchpad => 0xD1000000,
+				MemoryType.PsxVideoRam => 0xD2000000,
+				MemoryType.PsxSoundRam => 0xD3000000,
+				MemoryType.PsxMemoryCard1 => 0xD4000000,
+				MemoryType.PsxMemoryCard2 => 0xD5000000,
 				_ => 0
 			};
 		}
@@ -1014,6 +1052,15 @@ namespace Mesen.Interop
 				MemoryType.DreamcastBootRom => "BIOS",
 				MemoryType.DreamcastFlash => "FLASH",
 
+				MemoryType.PsxMemory => "CPU",
+				MemoryType.PsxWorkRam => "WRAM",
+				MemoryType.PsxScratchpad => "SPAD",
+				MemoryType.PsxVideoRam => "VRAM",
+				MemoryType.PsxSoundRam => "SRAM",
+				MemoryType.PsxMemoryCard1 => "CARD1",
+				MemoryType.PsxMemoryCard2 => "CARD2",
+				MemoryType.PsxBootRom => "BIOS",
+
 				MemoryType.None => "n/a",
 
 				_ => throw new Exception("invalid type"),
@@ -1031,6 +1078,10 @@ namespace Mesen.Interop
 				case MemoryType.NdsSaveRam:
 				case MemoryType.SaturnVdp1FrameBuffer:
 				case MemoryType.SaturnBackupRam:
+				case MemoryType.PsxVideoRam:
+				case MemoryType.PsxSoundRam:
+				case MemoryType.PsxMemoryCard1:
+				case MemoryType.PsxMemoryCard2:
 					return true;
 			}
 

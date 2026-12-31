@@ -129,7 +129,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetCheats([In] InteropCheatCode[] cheats, UInt32 cheatCount);
 		[DllImport(DllPath)] public static extern void ClearCheats();
 
-		//Files of the discs of a Saturn or Dreamcast game, and the one that is in the drive
+		//Files of the discs of a Saturn, Dreamcast or PlayStation game, and the one that is in the drive
 		[DllImport(DllPath, EntryPoint = "GetDiscs")] private static extern void GetDiscsWrapper(IntPtr outFileList, Int32 maxLength);
 		public static string[] GetDiscs() { return Utf8Utilities.CallStringApi(GetDiscsWrapper, 100000).Split('\n', StringSplitOptions.RemoveEmptyEntries); }
 		[DllImport(DllPath, EntryPoint = "GetCurrentDisc")] private static extern void GetCurrentDiscWrapper(IntPtr outFile, Int32 maxLength);
@@ -199,7 +199,10 @@ namespace Mesen.Interop
 		Nds,
 
 		SaturnCdRom,
-		Dreamcast
+		Dreamcast,
+
+		PsxCdRom,
+		PsxExe
 	}
 
 	public enum ConsoleType
@@ -217,6 +220,7 @@ namespace Mesen.Interop
 		Nds = 10,
 		Saturn = 11,
 		Dreamcast = 12,
+		Psx = 13,
 	}
 
 	public enum ByteCodeFormat
@@ -318,7 +322,10 @@ namespace Mesen.Interop
 		SaturnUsaEurope,
 		SaturnKof95,
 		SaturnUltraman,
-		Dreamcast
+		Dreamcast,
+		PsxJapan,
+		PsxUsa,
+		PsxEurope
 	}
 
 	public struct MissingFirmwareMessage
@@ -381,7 +388,8 @@ namespace Mesen.Interop
 		LynxCustom,
 		NdsActionReplay,
 		SaturnActionReplay,
-		DreamcastCode
+		DreamcastCode,
+		PsxGameShark
 	}
 
 	public static class CheatTypeExtensions
@@ -400,6 +408,7 @@ namespace Mesen.Interop
 				CheatType.NdsActionReplay => CpuType.NdsArm9,
 				CheatType.SaturnActionReplay => CpuType.SaturnMaster,
 				CheatType.DreamcastCode => CpuType.DreamcastSh4,
+				CheatType.PsxGameShark => CpuType.Psx,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -416,7 +425,7 @@ namespace Mesen.Interop
 		{
 			Type = type;
 
-			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay || type == CheatType.DreamcastCode) {
+			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay || type == CheatType.DreamcastCode || type == CheatType.PsxGameShark) {
 				//Usually written as two groups of digits
 				code = code.Replace(" ", "");
 			}

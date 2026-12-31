@@ -58,6 +58,8 @@
 #include "Saturn/SaturnTypes.h"
 #include "Dreamcast/Debugger/DreamcastDebugger.h"
 #include "Dreamcast/DreamcastTypes.h"
+#include "PSX/Debugger/PsxDebugger.h"
+#include "PSX/PsxTypes.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/NotificationManager.h"
@@ -124,6 +126,7 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 			case CpuType::SaturnM68k: debugger.reset(new SaturnDebugger(this, CpuType::SaturnM68k)); break;
 			case CpuType::DreamcastSh4: debugger.reset(new DreamcastDebugger(this, CpuType::DreamcastSh4)); break;
 			case CpuType::DreamcastArm7: debugger.reset(new DreamcastDebugger(this, CpuType::DreamcastArm7)); break;
+			case CpuType::Psx: debugger.reset(new PsxDebugger(this)); break;
 			default: throw std::runtime_error("Unsupported CPU type");
 		}
 
@@ -231,6 +234,7 @@ uint64_t Debugger::GetCpuCycleCount()
 		case CpuType::SaturnM68k: return GetDebugger<type, SaturnDebugger>()->GetCpuCycleCount(false);
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: return GetDebugger<type, DreamcastDebugger>()->GetCpuCycleCount(false);
+		case CpuType::Psx: return GetDebugger<type, PsxDebugger>()->GetCpuCycleCount(false);
 		default: return 0; break;
 	}
 }
@@ -843,6 +847,7 @@ void Debugger::PauseOnNextFrame()
 		case CpuType::SaturnM68k: Step(CpuType::SaturnMaster, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: Step(CpuType::DreamcastSh4, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
+		case CpuType::Psx: Step(CpuType::Psx, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 	}
 }
 
@@ -946,6 +951,7 @@ bool Debugger::IsDebugWindowOpened(CpuType cpuType)
 		case CpuType::SaturnM68k: return _settings->CheckDebuggerFlag(DebuggerFlags::SaturnM68kDebuggerEnabled);
 		case CpuType::DreamcastSh4: return _settings->CheckDebuggerFlag(DebuggerFlags::DreamcastSh4DebuggerEnabled);
 		case CpuType::DreamcastArm7: return _settings->CheckDebuggerFlag(DebuggerFlags::DreamcastArm7DebuggerEnabled);
+		case CpuType::Psx: return _settings->CheckDebuggerFlag(DebuggerFlags::PsxDebuggerEnabled);
 	}
 
 	return false;
@@ -1017,6 +1023,7 @@ void Debugger::GetCpuState(BaseState& dstState, CpuType cpuType)
 		case CpuType::SaturnM68k: memcpy(&dstState, &srcState, sizeof(SaturnM68kState)); break;
 		case CpuType::DreamcastSh4: memcpy(&dstState, &srcState, sizeof(DreamcastSh4State)); break;
 		case CpuType::DreamcastArm7: memcpy(&dstState, &srcState, sizeof(DreamcastArm7State)); break;
+		case CpuType::Psx: memcpy(&dstState, &srcState, sizeof(PsxCpuState)); break;
 	}
 }
 
@@ -1138,6 +1145,11 @@ void Debugger::GetPpuState(BaseState& state, CpuType cpuType)
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: {
 			GetDebugger<CpuType::DreamcastSh4, DreamcastDebugger>()->GetPpuState(state);
+			break;
+		}
+
+		case CpuType::Psx: {
+			GetDebugger<CpuType::Psx, PsxDebugger>()->GetPpuState(state);
 			break;
 		}
 

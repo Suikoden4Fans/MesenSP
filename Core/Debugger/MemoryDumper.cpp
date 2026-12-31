@@ -36,6 +36,7 @@
 #include "NDS/NdsConsole.h"
 #include "Saturn/SaturnConsole.h"
 #include "Dreamcast/DreamcastConsole.h"
+#include "PSX/PsxConsole.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -79,6 +80,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_saturnConsole = saturn;
 	} else if(DreamcastConsole* dreamcast = dynamic_cast<DreamcastConsole*>(console)) {
 		_dreamcastConsole = dreamcast;
+	} else if(PsxConsole* psx = dynamic_cast<PsxConsole*>(console)) {
+		_psxConsole = psx;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -148,6 +151,7 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::SaturnM68kMemory: return 0x200000; //With the registers of the sound chip ($100000)
 		case MemoryType::DreamcastSh4Memory: return 0x10000000; //The other half only has registers, and what can't be read
 		case MemoryType::DreamcastArm7Memory: return 0x1000000;
+		case MemoryType::PsxMemory: return DebugUtilities::PsxMemorySize;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -339,6 +343,15 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::PsxMemory: {
+			if(_psxConsole) {
+				for(uint32_t i = 0; i < DebugUtilities::PsxMemorySize; i++) {
+					buffer[i] = _psxConsole->DebugRead(i);
+				}
+			}
+			break;
+		}
+
 		case MemoryType::WsMemory: {
 			if(_wsConsole) {
 				WsMemoryManager* memManager = _wsConsole->GetMemoryManager();
@@ -431,6 +444,7 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 			case MemoryType::SaturnM68kMemory: _saturnConsole->DebugWrite(address, DebugUtilities::ToCpuType(memoryType), value); break;
 			case MemoryType::DreamcastSh4Memory:
 			case MemoryType::DreamcastArm7Memory: _dreamcastConsole->DebugWrite(address, DebugUtilities::ToCpuType(memoryType), value); break;
+			case MemoryType::PsxMemory: _psxConsole->DebugWrite(address, value); break;
 			case MemoryType::SpcDspRegisters: _spc->DebugWriteDspReg(address, value); break;
 
 			default:
@@ -475,6 +489,8 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 								_saturnConsole->WriteMemory(memoryType, address, value);
 							} else if(_dreamcastConsole) {
 								_dreamcastConsole->WriteMemory(memoryType, address, value);
+							} else if(_psxConsole) {
+								_psxConsole->WriteMemory(memoryType, address, value);
 							} else {
 								src[address] = value;
 							}
@@ -566,6 +582,7 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::SaturnM68kMemory: return _saturnConsole->DebugRead(address, CpuType::SaturnM68k);
 		case MemoryType::DreamcastSh4Memory: return _dreamcastConsole->DebugRead(address, CpuType::DreamcastSh4);
 		case MemoryType::DreamcastArm7Memory: return _dreamcastConsole->DebugRead(address, CpuType::DreamcastArm7);
+		case MemoryType::PsxMemory: return _psxConsole->DebugRead(address);
 
 		default:
 			if(_saturnConsole) {

@@ -34,6 +34,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => MemoryType.SaturnM68kMemory,
 				CpuType.DreamcastSh4 => MemoryType.DreamcastSh4Memory,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastArm7Memory,
+				CpuType.Psx => MemoryType.PsxMemory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -54,6 +55,7 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsVideoRam,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.SaturnVdp2Ram,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.DreamcastVideoRam,
+				CpuType.Psx => MemoryType.PsxVideoRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -74,6 +76,7 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => MemoryType.NdsSpriteRam,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.None,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.None,
+				CpuType.Psx => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -104,6 +107,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
 				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
+				CpuType.Psx => MemoryType.PsxWorkRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -135,16 +139,20 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => MemoryType.SaturnSoundRam,
 				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
+				CpuType.Psx => MemoryType.PsxWorkRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
 
 		/// <summary>
-		/// Returns the address shown to the user for an address of the debugger. Dreamcast: $8C010000 instead of $0C010000, like in games
-		/// (see GetDisplayAddress in Core/Debugger/DebugUtilities.h).
+		/// Returns the address shown to the user for an address of the debugger. Dreamcast: $8C010000 instead of $0C010000, like in games.
+		/// PlayStation: see PsxMemoryMap. (Same as GetDisplayAddress in Core/Debugger/DebugUtilities.h.)
 		/// </summary>
 		public static UInt32 GetDisplayAddress(this CpuType cpuType, Int64 address)
 		{
+			if(cpuType == CpuType.Psx) {
+				return PsxMemoryMap.GetAddress((UInt32)address);
+			}
 			return cpuType == CpuType.DreamcastSh4 && address is >= 0 and < 0x20000000 ? (UInt32)address | 0x80000000 : (UInt32)address;
 		}
 
@@ -180,6 +188,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => 6,
 				CpuType.DreamcastSh4 => 8,
 				CpuType.DreamcastArm7 => 6,
+				CpuType.Psx => 8,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -211,6 +220,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => 10,
 				CpuType.DreamcastSh4 => 2,
 				CpuType.DreamcastArm7 => 4,
+				CpuType.Psx => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -267,6 +277,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => DebuggerFlags.SaturnM68kDebuggerEnabled,
 				CpuType.DreamcastSh4 => DebuggerFlags.DreamcastSh4DebuggerEnabled,
 				CpuType.DreamcastArm7 => DebuggerFlags.DreamcastArm7DebuggerEnabled,
+				CpuType.Psx => DebuggerFlags.PsxDebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -293,6 +304,7 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => ConsoleType.Nds,
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => ConsoleType.Saturn,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => ConsoleType.Dreamcast,
+				CpuType.Psx => ConsoleType.Psx,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}

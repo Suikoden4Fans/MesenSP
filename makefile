@@ -177,6 +177,15 @@ ifeq ($(DEBUG),0)
 	DREAMCASTFLAGS += -O2
 endif
 
+#PlayStation: Mednafen's files (MednafenPsx/src), with their own options. The discs are read by Beetle Saturn's code.
+PSXSRC := $(shell find MednafenPsx -name '*.cpp')
+PSXOBJ := $(PSXSRC:.cpp=.o)
+PSXDEFINES := -DMESENSP -DLSB_FIRST=1 -DSIZEOF_VOID_P=8 -DMDFN_DISABLE_PICPIE_ERRWARN -DMDFN_DISABLE_NO_OPT_ERRWARN
+PSXFLAGS := -fPIC -w -fno-strict-aliasing -fwrapv $(PSXDEFINES) $(filter-out -Werror -Wno-% -O3,$(MESENFLAGS)) -I MednafenPsx/Interface/compat -I MednafenPsx/src -I MednafenPsx/Interface -I BeetleSaturn/src/libretro-common/include
+ifeq ($(DEBUG),0)
+	PSXFLAGS += -O2
+endif
+
 UTILSRC := $(shell find Utilities -name '*.cpp' -o -name '*.c')
 UTILOBJ := $(addsuffix .o,$(basename $(UTILSRC)))
 
@@ -267,6 +276,12 @@ Flycast/%.o: Flycast/%.c
 Flycast/%.o: Flycast/%.cpp
 	$(CXX) --std=c++17 $(DREAMCASTFLAGS) -c $< -o $@
 
+MednafenPsx/%.o: MednafenPsx/%.cpp
+	$(CXX) --std=c++17 $(PSXFLAGS) -c $< -o $@
+
+#These files are a part of psx.cpp
+MednafenPsx/src/mednafen/psx/psx.o: $(wildcard MednafenPsx/Interface/*.inc) MednafenPsx/OpenBios/openbios.bin.h
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 	
@@ -276,10 +291,10 @@ Flycast/%.o: Flycast/%.cpp
 %.o: %.mm
 	$(CXX) $(OBJCXXFLAGS) -c $< -o $@
 
-InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
+InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
 	mkdir -p bin
 	mkdir -p InteropDLL/$(OBJFOLDER)
-	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
+	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
 	cp $(SHAREDLIB) bin/pgohelperlib.so
 	mv $(SHAREDLIB) InteropDLL/$(OBJFOLDER)
 
@@ -294,6 +309,7 @@ clean:
 	rm -r -f $(MELONDSOBJ)
 	rm -r -f $(SATURNOBJ)
 	rm -r -f $(DREAMCASTOBJ)
+	rm -r -f $(PSXOBJ)
 	rm -r -f $(UTILOBJ)
 	rm -r -f $(LINUXOBJ) $(LIBEVDEVOBJ)
 	rm -r -f $(SDLOBJ)
@@ -307,6 +323,6 @@ clean:
 # SevenZip - no InteropDLL, SDL, X11 or MacOS objects - so it runs without a UI or display.
 HEADLESS_GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 HEADLESS_GIT_DIRTY := $(shell git diff --quiet HEAD -- 2>/dev/null && echo 0 || echo 1)
-headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ)
+headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ)
 	mkdir -p bin
-	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) -pthread $(FSLIB)
+	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) -pthread $(FSLIB)

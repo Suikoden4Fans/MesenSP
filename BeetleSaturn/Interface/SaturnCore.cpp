@@ -153,6 +153,10 @@ SaturnCore::~SaturnCore()
 	if(activeCore == _impl.get()) {
 		SaturnGlue_Unload();
 		activeCore = nullptr;
+
+		//The PlayStation uses the same code for the discs: its messages can't be sent to this console anymore
+		SaturnGlueHost noHost = {};
+		SaturnGlue_SetHost(&noHost);
 	}
 }
 

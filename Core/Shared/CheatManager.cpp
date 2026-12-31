@@ -33,6 +33,7 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::NdsActionReplay: return ConvertFromNdsActionReplay(code.Code);
 		case CheatType::SaturnActionReplay: return ConvertFromSaturnActionReplay(code.Code);
 		case CheatType::DreamcastCode: return ConvertFromDreamcastCode(code.Code);
+		case CheatType::PsxGameShark: return ConvertFromPsxGameShark(code.Code);
 		case CheatType::MdGameGenie:
 		case CheatType::MdProActionReplay: {
 			vector<InternalCheatCode> codes = TryConvertCodes(code);
@@ -558,6 +559,23 @@ optional<InternalCheatCode> CheatManager::ConvertFromDreamcastCode(string code)
 	cheat.Type = CheatType::DreamcastCode;
 	cheat.Cpu = CpuType::DreamcastSh4;
 	cheat.Address = 0x0C000000 | HexUtilities::FromHex(code.substr(2, 6));
+	cheat.IsRamCode = true;
+	return cheat;
+}
+
+//One line of a code of the GameShark or the Action Replay: 12 digits (type, address, value). PsxConsole gives them all to the
+//emulation core.
+optional<InternalCheatCode> CheatManager::ConvertFromPsxGameShark(string code)
+{
+	static regex _validator = regex("^[a-f0-9]{12}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::PsxGameShark;
+	cheat.Cpu = CpuType::Psx;
+	cheat.Address = HexUtilities::FromHex(code.substr(2, 6));
 	cheat.IsRamCode = true;
 	return cheat;
 }

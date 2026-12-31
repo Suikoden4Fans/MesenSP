@@ -1,0 +1,98 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:v="using:Mesen.Views"
+	xmlns:l="using:Mesen.Localization"
+	mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="350"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:PsxConfigViewModel"
+	x:Class="Mesen.Views.PsxConfigView"
+>
+	<Design.DataContext>
+		<vm:PsxConfigViewModel />
+	</Design.DataContext>
+
+	<TabControl TabStripPlacement="Top" SelectedIndex="{Binding SelectedTab}">
+		<TabItem Header="{l:Translate tpgGeneral}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto">
+						<TextBlock Text="{l:Translate lblPsxRegion}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.Region}" Grid.Column="1" MinWidth="260" />
+					</Grid>
+					<CheckBox IsChecked="{Binding Config.SkipIntro}" Content="{l:Translate chkPsxSkipIntro}" />
+
+					<c:OptionSection Header="{l:Translate grpPsxBios}">
+						<TextBlock TextWrapping="Wrap" Text="{l:Translate lblPsxBiosNote}" />
+						<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0 5 0 0">
+							<TextBlock Text="{l:Translate lblPsxBios}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.Bios}" Grid.Column="1" MinWidth="260" HorizontalAlignment="Left" />
+							<TextBlock Grid.Row="1" Text="{l:Translate lblPsxBiosUsa}" />
+							<c:FirmwareSelect Grid.Row="1" Grid.Column="1" FirmwareType="PsxUsa" />
+							<TextBlock Grid.Row="2" Text="{l:Translate lblPsxBiosEurope}" />
+							<c:FirmwareSelect Grid.Row="2" Grid.Column="1" FirmwareType="PsxEurope" />
+							<TextBlock Grid.Row="3" Text="{l:Translate lblPsxBiosJapan}" />
+							<c:FirmwareSelect Grid.Row="3" Grid.Column="1" FirmwareType="PsxJapan" />
+						</Grid>
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblPsxPowerCycleNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgInput}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<c:OptionSection Header="{l:Translate grpControllers}" Margin="0">
+						<Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" HorizontalAlignment="Left">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Translate lblController1}" />
+							<c:InputComboBox
+								Grid.Row="0" Grid.Column="1"
+								Port="0"
+								Config="{Binding Config.Port1}"
+								ControllerType="{Binding Config.Port1.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Translate lblController2}" />
+							<c:InputComboBox
+								Grid.Row="1" Grid.Column="1"
+								Port="1"
+								Config="{Binding Config.Port2}"
+								ControllerType="{Binding Config.Port2.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.Vibration}" Content="{l:Translate chkPsxVibration}" />
+					</c:OptionSection>
+					<c:OptionSection Header="{l:Translate grpPsxMemoryCards}">
+						<CheckBox IsChecked="{Binding Config.MemoryCard1}" Content="{l:Translate chkPsxMemoryCard1}" />
+						<CheckBox IsChecked="{Binding Config.MemoryCard2}" Content="{l:Translate chkPsxMemoryCard2}" />
+						<TextBlock TextWrapping="Wrap" Text="{l:Translate lblPsxMemoryCardNote}" />
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblPsxInputNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgVideo}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" Padding="0 0 2 0">
+				<StackPanel>
+					<v:VideoConfigOverrideView DataContext="{Binding Config.ConfigOverrides}" Header="{l:Translate lblPsxOverrides}" />
+					<c:OptionSection Header="{l:Translate lblMiscSettings}">
+						<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto">
+							<TextBlock Text="{l:Translate lblPsxDeinterlaceMode}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.DeinterlaceMode}" Grid.Column="1" MinWidth="260" />
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.BlendFrames}" Content="{l:Translate chkPsxBlendFrames}" />
+					</c:OptionSection>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+	</TabControl>
+</UserControl>

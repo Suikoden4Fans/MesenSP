@@ -14,6 +14,23 @@ namespace Mesen.Config
 			m.D = InputApi.GetKeyCode("N");
 		}
 
+		private static void ApplyPsxKeys(PsxKeyMapping m, string triangle, string square, string circle, string cross, string l1, string r1, string l2, string r2, string l3, string r3, string select, string start, string analog)
+		{
+			m.Y = InputApi.GetKeyCode(triangle);
+			m.X = InputApi.GetKeyCode(square);
+			m.B = InputApi.GetKeyCode(circle);
+			m.A = InputApi.GetKeyCode(cross);
+			m.L = InputApi.GetKeyCode(l1);
+			m.R = InputApi.GetKeyCode(r1);
+			m.L2 = InputApi.GetKeyCode(l2);
+			m.R2 = InputApi.GetKeyCode(r2);
+			m.L3 = InputApi.GetKeyCode(l3);
+			m.R3 = InputApi.GetKeyCode(r3);
+			m.Select = InputApi.GetKeyCode(select);
+			m.Start = InputApi.GetKeyCode(start);
+			m.Analog = InputApi.GetKeyCode(analog);
+		}
+
 		public static void ApplyWasdLayout(KeyMapping m, ControllerType type)
 		{
 			m.ClearKeys(type);
@@ -98,6 +115,8 @@ namespace Mesen.Config
 				m.D = InputApi.GetKeyCode("P");
 				m.Select = 0;
 				m.Start = InputApi.GetKeyCode("M");
+			} else if(m is PsxKeyMapping psx) {
+				ApplyPsxKeys(psx, "I", "J", "L", "K", "U", "O", "Y", "P", "H", ";", "N", "M", "B");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The keys of the D-pad also move the stick (KeyMapping U, D, Select and GenericKey1)
 				m.A = InputApi.GetKeyCode("J");
@@ -218,6 +237,8 @@ namespace Mesen.Config
 				m.D = InputApi.GetKeyCode("3");
 				m.Select = 0;
 				m.Start = InputApi.GetKeyCode("F");
+			} else if(m is PsxKeyMapping psx) {
+				ApplyPsxKeys(psx, "W", "A", "D", "S", "Q", "E", "1", "3", "Z", "C", "R", "F", "T");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode("A");
 				m.B = InputApi.GetKeyCode("S");
@@ -312,6 +333,25 @@ namespace Mesen.Config
 				m.U = InputApi.GetKeyCode(prefix + "L2");
 				m.D = InputApi.GetKeyCode(prefix + "R2");
 				m.Select = 0;
+			} else if(m is PsxKeyMapping psx) {
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = InputApi.GetKeyCode(prefix + "B");
+				m.X = InputApi.GetKeyCode(prefix + "X");
+				m.Y = InputApi.GetKeyCode(prefix + "Y");
+				m.L = InputApi.GetKeyCode(prefix + "L1");
+				m.R = InputApi.GetKeyCode(prefix + "R1");
+				psx.L2 = InputApi.GetKeyCode(prefix + "L2");
+				psx.R2 = InputApi.GetKeyCode(prefix + "R2");
+				psx.L3 = InputApi.GetKeyCode(prefix + "L3");
+				psx.R3 = InputApi.GetKeyCode(prefix + "R3");
+				psx.LeftStickUp = InputApi.GetKeyCode(prefix + "LT Up");
+				psx.LeftStickDown = InputApi.GetKeyCode(prefix + "LT Down");
+				psx.LeftStickLeft = InputApi.GetKeyCode(prefix + "LT Left");
+				psx.LeftStickRight = InputApi.GetKeyCode(prefix + "LT Right");
+				psx.RightStickUp = InputApi.GetKeyCode(prefix + "RT Up");
+				psx.RightStickDown = InputApi.GetKeyCode(prefix + "RT Down");
+				psx.RightStickLeft = InputApi.GetKeyCode(prefix + "RT Left");
+				psx.RightStickRight = InputApi.GetKeyCode(prefix + "RT Right");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The left stick is KeyMapping U, D, Select and GenericKey1
 				m.A = InputApi.GetKeyCode(prefix + "A");
@@ -408,6 +448,26 @@ namespace Mesen.Config
 				m.U = InputApi.GetKeyCode(prefix + "But7");
 				m.D = InputApi.GetKeyCode(prefix + "But8");
 				m.Select = 0;
+			} else if(m is PsxKeyMapping psx) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = InputApi.GetKeyCode(prefix + "But3");
+				m.X = InputApi.GetKeyCode(prefix + "But1");
+				m.Y = InputApi.GetKeyCode(prefix + "But4");
+				m.L = InputApi.GetKeyCode(prefix + "But5");
+				m.R = InputApi.GetKeyCode(prefix + "But6");
+				psx.L2 = InputApi.GetKeyCode(prefix + "But7");
+				psx.R2 = InputApi.GetKeyCode(prefix + "But8");
+				psx.L3 = InputApi.GetKeyCode(prefix + "But11");
+				psx.R3 = InputApi.GetKeyCode(prefix + "But12");
+				psx.Analog = InputApi.GetKeyCode(prefix + "But14");
+				psx.LeftStickUp = InputApi.GetKeyCode(prefix + "Y+");
+				psx.LeftStickDown = InputApi.GetKeyCode(prefix + "Y-");
+				psx.LeftStickLeft = InputApi.GetKeyCode(prefix + "X-");
+				psx.LeftStickRight = InputApi.GetKeyCode(prefix + "X+");
+				psx.RightStickUp = InputApi.GetKeyCode(prefix + "Y2+");
+				psx.RightStickDown = InputApi.GetKeyCode(prefix + "Y2-");
+				psx.RightStickLeft = InputApi.GetKeyCode(prefix + "X2-");
+				psx.RightStickRight = InputApi.GetKeyCode(prefix + "X2+");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = InputApi.GetKeyCode(prefix + "But3");

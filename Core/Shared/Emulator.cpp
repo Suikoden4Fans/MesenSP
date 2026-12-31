@@ -42,6 +42,7 @@
 #include "NDS/NdsConsole.h"
 #include "Saturn/SaturnConsole.h"
 #include "Dreamcast/DreamcastConsole.h"
+#include "PSX/PsxConsole.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/BaseEventManager.h"
 #include "Debugger/DebugTypes.h"
@@ -621,6 +622,7 @@ void Emulator::TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_pt
 	//Before the other consoles with discs: these ones only take their own discs
 	TryLoadRom<DreamcastConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<SaturnConsole>(romFile, result, console, useFileSignature);
+	TryLoadRom<PsxConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<PceConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<SmsConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<GbaConsole>(romFile, result, console, useFileSignature);

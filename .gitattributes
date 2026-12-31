@@ -72,3 +72,7 @@ BeetleSaturn/patches/** -text
 # Flycast's files are exact copies, except for the changes of Flycast/patches
 Flycast/src/** -text
 Flycast/patches/** -text
+
+# Mednafen's files are exact copies, except for the changes of MednafenPsx/patches
+MednafenPsx/src/** -text
+MednafenPsx/patches/** -text

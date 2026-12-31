@@ -19,6 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Interface\DiscImage.c" />
     <ClCompile Include="Interface\M68k.c" />
     <ClCompile Include="Interface\SaturnCore.cpp" />
     <ClCompile Include="Interface\SaturnGlue.c" />
@@ -140,6 +141,7 @@
     <ClCompile Include="src\zip_reader.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Interface\DiscImage.h" />
     <ClInclude Include="Interface\SaturnCore.h" />
     <ClInclude Include="Interface\SaturnDebug.inc" />
     <ClInclude Include="Interface\SaturnDebugSteps.inc" />

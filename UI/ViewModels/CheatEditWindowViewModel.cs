@@ -61,7 +61,7 @@ namespace Mesen.ViewModels
 							sb.Append(code.MemType.GetShortName() + " ");
 						}
 
-						if(cheat.Type is CheatType.NdsActionReplay or CheatType.SaturnActionReplay or CheatType.DreamcastCode) {
+						if(cheat.Type is CheatType.NdsActionReplay or CheatType.SaturnActionReplay or CheatType.DreamcastCode or CheatType.PsxGameShark) {
 							//The lines depend on each other: they can't be shown as an address and a value
 							sb.Append("OK");
 						} else if(code.Compare >= 0) {

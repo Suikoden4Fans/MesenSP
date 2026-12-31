@@ -1,6 +1,7 @@
 #pragma once
 #include "pch.h"
 #include "Dreamcast/Input/IDreamcastDevice.h"
+#include "Shared/AnalogKey.h"
 #include "Shared/BaseControlDevice.h"
 
 class Emulator;
@@ -34,14 +35,6 @@ public:
 	};
 
 private:
-	//A key, or a part of an axis of a gamepad
-	struct AnalogKey
-	{
-		uint16_t Key = 0;
-		uint16_t AxisKey = 0; //0 for keys that are only pressed or not
-		int Sign = 0; //0: trigger
-	};
-
 	struct AnalogKeys
 	{
 		AnalogKey Stick[4]; //Up, down, left, right
@@ -50,9 +43,6 @@ private:
 
 	uint32_t _turboSpeed = 0;
 	vector<AnalogKeys> _analogKeys;
-
-	static AnalogKey GetAnalogKey(uint16_t key);
-	double GetAnalogPosition(const AnalogKey& key);
 
 protected:
 	string GetKeyNames() override;

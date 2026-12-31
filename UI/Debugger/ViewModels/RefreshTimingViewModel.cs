@@ -78,6 +78,7 @@ namespace Mesen.Debugger.ViewModels
 				ConsoleType.Nds => 192,
 				ConsoleType.Saturn => 224,
 				ConsoleType.Dreamcast => 480,
+				ConsoleType.Psx => 240,
 				_ => throw new Exception("Invalid console type")
 			};
 

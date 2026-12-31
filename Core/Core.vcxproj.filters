@@ -3306,6 +3306,36 @@
     <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h">
       <Filter>Dreamcast\Input</Filter>
     </ClInclude>
+    <ClInclude Include="PSX\Debugger\PsxDebugger.h">
+      <Filter>PSX\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\Input\IPsxDevice.h">
+      <Filter>PSX\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\Input\PsxController.h">
+      <Filter>PSX\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\Input\PsxLightGun.h">
+      <Filter>PSX\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\Input\PsxMouse.h">
+      <Filter>PSX\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\PsxConsole.h">
+      <Filter>PSX</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\PsxControlManager.h">
+      <Filter>PSX</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\PsxDefaultVideoFilter.h">
+      <Filter>PSX</Filter>
+    </ClInclude>
+    <ClInclude Include="PSX\PsxTypes.h">
+      <Filter>PSX</Filter>
+    </ClInclude>
+    <ClInclude Include="Shared\AnalogKey.h">
+      <Filter>Shared</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Shared\Video\RotateFilter.cpp">
@@ -3872,6 +3902,21 @@
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp">
       <Filter>Dreamcast\Input</Filter>
     </ClCompile>
+    <ClCompile Include="PSX\Debugger\PsxDebugger.cpp">
+      <Filter>PSX\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="PSX\Input\PsxController.cpp">
+      <Filter>PSX\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="PSX\PsxConsole.cpp">
+      <Filter>PSX</Filter>
+    </ClCompile>
+    <ClCompile Include="PSX\PsxControlManager.cpp">
+      <Filter>PSX</Filter>
+    </ClCompile>
+    <ClCompile Include="Shared\AnalogKey.cpp">
+      <Filter>Shared</Filter>
+    </ClCompile>
     <ClCompile Include="Debugger\ExpressionEvaluator.Dreamcast.cpp">
       <Filter>Debugger</Filter>
     </ClCompile>
@@ -4035,6 +4080,15 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PSX">
+      <UniqueIdentifier>{6de55067-4f10-58e5-9345-15750719cfbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PSX\Debugger">
+      <UniqueIdentifier>{fc4fd0c9-41f7-59f1-9195-aa5576852ccc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PSX\Input">
+      <UniqueIdentifier>{05d039c9-a731-5bb1-8567-b52411eea7e4}</UniqueIdentifier>
     </Filter>
     <Filter Include="Dreamcast">
       <UniqueIdentifier>{26d9748c-e7b3-520b-a633-fc216a011b74}</UniqueIdentifier>

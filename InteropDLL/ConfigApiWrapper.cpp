@@ -105,6 +105,11 @@ extern "C"
 		_emu->GetSettings()->SetDreamcastConfig(config);
 	}
 
+	DllExport void __stdcall SetPsxConfig(PsxConfig config)
+	{
+		_emu->GetSettings()->SetPsxConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

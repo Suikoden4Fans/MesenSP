@@ -138,6 +138,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Interface\DiscImage.c">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="Interface\M68k.c">
       <Filter>Interface</Filter>
     </ClCompile>
@@ -479,6 +482,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Interface\DiscImage.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="Interface\SaturnCore.h">
       <Filter>Interface</Filter>
     </ClInclude>

@@ -21,6 +21,7 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial NdsConfigViewModel? Nds { get; set; }
 		[ObservableProperty] public partial SaturnConfigViewModel? Saturn { get; set; }
 		[ObservableProperty] public partial DreamcastConfigViewModel? Dreamcast { get; set; }
+		[ObservableProperty] public partial PsxConfigViewModel? Psx { get; set; }
 		[ObservableProperty] public partial PceConfigViewModel? PcEngine { get; set; }
 		[ObservableProperty] public partial SmsConfigViewModel? Sms { get; set; }
 		[ObservableProperty] public partial WsConfigViewModel? Ws { get; set; }
@@ -66,6 +67,7 @@ namespace Mesen.ViewModels
 				case ConfigWindowTab.Nds: Nds ??= AddDisposable(new NdsConfigViewModel()); break;
 				case ConfigWindowTab.Saturn: Saturn ??= AddDisposable(new SaturnConfigViewModel()); break;
 				case ConfigWindowTab.Dreamcast: Dreamcast ??= AddDisposable(new DreamcastConfigViewModel()); break;
+				case ConfigWindowTab.Psx: Psx ??= AddDisposable(new PsxConfigViewModel()); break;
 				case ConfigWindowTab.PcEngine: PcEngine ??= AddDisposable(new PceConfigViewModel()); break;
 				case ConfigWindowTab.Sms: Sms ??= AddDisposable(new SmsConfigViewModel()); break;
 				case ConfigWindowTab.Ws: Ws ??= AddDisposable(new WsConfigViewModel()); break;
@@ -100,6 +102,7 @@ namespace Mesen.ViewModels
 			ConfigManager.Config.Nds = Nds?.OriginalConfig ?? ConfigManager.Config.Nds;
 			ConfigManager.Config.Saturn = Saturn?.OriginalConfig ?? ConfigManager.Config.Saturn;
 			ConfigManager.Config.Dreamcast = Dreamcast?.OriginalConfig ?? ConfigManager.Config.Dreamcast;
+			ConfigManager.Config.Psx = Psx?.OriginalConfig ?? ConfigManager.Config.Psx;
 			ConfigManager.Config.PcEngine = PcEngine?.OriginalConfig ?? ConfigManager.Config.PcEngine;
 			ConfigManager.Config.Sms = Sms?.OriginalConfig ?? ConfigManager.Config.Sms;
 			ConfigManager.Config.Ws = Ws?.OriginalConfig ?? ConfigManager.Config.Ws;
@@ -127,6 +130,7 @@ namespace Mesen.ViewModels
 				Nds?.OriginalConfig.IsIdentical(ConfigManager.Config.Nds) == false ||
 				Saturn?.OriginalConfig.IsIdentical(ConfigManager.Config.Saturn) == false ||
 				Dreamcast?.OriginalConfig.IsIdentical(ConfigManager.Config.Dreamcast) == false ||
+				Psx?.OriginalConfig.IsIdentical(ConfigManager.Config.Psx) == false ||
 				PcEngine?.OriginalConfig.IsIdentical(ConfigManager.Config.PcEngine) == false ||
 				Sms?.OriginalConfig.IsIdentical(ConfigManager.Config.Sms) == false ||
 				Ws?.OriginalConfig.IsIdentical(ConfigManager.Config.Ws) == false ||
@@ -153,13 +157,14 @@ namespace Mesen.ViewModels
 		Nds = 9,
 		Saturn = 10,
 		Dreamcast = 11,
-		PcEngine = 12,
-		Sms = 13,
-		Ws = 14,
-		Md = 15,
-		Atari = 16,
-		OtherConsoles = 17,
+		Psx = 12,
+		PcEngine = 13,
+		Sms = 14,
+		Ws = 15,
+		Md = 16,
+		Atari = 17,
+		OtherConsoles = 18,
 		//separator
-		Preferences = 19
+		Preferences = 20
 	}
 }

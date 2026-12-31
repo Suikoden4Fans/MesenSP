@@ -37,6 +37,7 @@ public:
 			case CpuType::SaturnM68k: return MemoryType::SaturnM68kMemory;
 			case CpuType::DreamcastSh4: return MemoryType::DreamcastSh4Memory;
 			case CpuType::DreamcastArm7: return MemoryType::DreamcastArm7Memory;
+			case CpuType::Psx: return MemoryType::PsxMemory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -72,6 +73,7 @@ public:
 			case CpuType::SaturnM68k: return 6;
 			case CpuType::DreamcastSh4: return 8;
 			case CpuType::DreamcastArm7: return 6;
+			case CpuType::Psx: return 8;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -86,6 +88,7 @@ public:
 			case CpuType::NdsArm7:
 			case CpuType::DreamcastSh4:
 			case CpuType::DreamcastArm7:
+			case CpuType::Psx:
 				return ByteCodeFormat::HexValue;
 		}
 
@@ -308,6 +311,16 @@ public:
 			case MemoryType::DreamcastSoundRam:
 				return CpuType::DreamcastArm7;
 
+			case MemoryType::PsxMemory:
+			case MemoryType::PsxWorkRam:
+			case MemoryType::PsxScratchpad:
+			case MemoryType::PsxVideoRam:
+			case MemoryType::PsxSoundRam:
+			case MemoryType::PsxMemoryCard1:
+			case MemoryType::PsxMemoryCard2:
+			case MemoryType::PsxBootRom:
+				return CpuType::Psx;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -320,7 +333,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::DreamcastArm7Memory;
+		return MemoryType::PsxMemory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -374,6 +387,9 @@ public:
 				return true;
 
 			case MemoryType::DreamcastVideoRam:
+				return true;
+
+			case MemoryType::PsxVideoRam:
 				return true;
 
 			default:
@@ -477,6 +493,7 @@ public:
 			case MemoryType::NdsArm7BootRom:
 			case MemoryType::SaturnBootRom:
 			case MemoryType::DreamcastBootRom:
+			case MemoryType::PsxBootRom:
 				return true;
 
 			default:
@@ -506,6 +523,8 @@ public:
 			case MemoryType::SaturnBackupRam:
 			case MemoryType::SaturnCartRam:
 			case MemoryType::DreamcastFlash:
+			case MemoryType::PsxMemoryCard1:
+			case MemoryType::PsxMemoryCard2:
 				return false;
 
 			default:
@@ -515,7 +534,7 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::DreamcastArm7;
+		return CpuType::Psx;
 	}
 
 	//False for memory that can't contain code, and that is too big (the DS's cartridges have up to 512 MB) to store
@@ -524,7 +543,8 @@ public:
 	{
 		return (
 			memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam && memType != MemoryType::SaturnVdp1FrameBuffer && memType != MemoryType::SaturnBackupRam &&
-			(memType < MemoryType::DreamcastWorkRam || memType > MemoryType::DreamcastFlash));
+			(memType < MemoryType::DreamcastWorkRam || memType > MemoryType::DreamcastFlash) &&
+			memType != MemoryType::PsxMemoryCard1 && memType != MemoryType::PsxMemoryCard2);
 	}
 
 	//Memory that can contain code: the instructions that were run are stored for each byte
@@ -536,8 +556,49 @@ public:
 	//The addresses that the debugger uses don't have the bits that only select how the memory is used: this adds the ones that games use
 	static constexpr uint32_t GetDisplayAddress(CpuType cpuType, uint32_t address)
 	{
+		if(cpuType == CpuType::Psx) {
+			return GetPsxAddress(address);
+		}
 		//Dreamcast: $8C010000 instead of $0C010000 (the registers that are inside the processor are above $E0000000)
 		return cpuType == CpuType::DreamcastSh4 && address < 0x20000000 ? address | 0x80000000 : address;
+	}
+
+	//PlayStation: the memories that the processor can use follow each other in the debugger, without the empty spaces between them
+	//(hundreds of megabytes) and without the copies: the work RAM ($80000000), the scratchpad with the registers of the console
+	//($1F800000), and the BIOS ($BFC00000).
+	static constexpr uint32_t PsxHardwarePosition = 0x200000;
+	static constexpr uint32_t PsxBiosPosition = 0x210000;
+	static constexpr uint32_t PsxMemorySize = 0x290000;
+
+	static constexpr uint32_t GetPsxAddress(uint32_t position)
+	{
+		if(position < PsxHardwarePosition) {
+			return 0x80000000 | position;
+		} else if(position < PsxBiosPosition) {
+			return 0x1F800000 + (position - PsxHardwarePosition);
+		} else if(position < PsxMemorySize) {
+			return 0xBFC00000 + (position - PsxBiosPosition);
+		}
+		return position;
+	}
+
+	//Returns the same value for a position, and a position that doesn't exist (above PsxMemorySize) for the other addresses
+	static constexpr uint32_t GetPsxPosition(uint32_t address)
+	{
+		if(address < PsxMemorySize) {
+			return address;
+		} else if(address < 0xC0000000) {
+			//The 3 upper bits only select how the memory is used (with the cache, etc.), and the work RAM has 4 copies
+			address &= 0x1FFFFFFF;
+			if(address < 0x800000) {
+				return address & 0x1FFFFF;
+			} else if(address >= 0x1F800000 && address < 0x1F810000) {
+				return PsxHardwarePosition + (address - 0x1F800000);
+			} else if(address >= 0x1FC00000 && address < 0x1FC80000) {
+				return PsxBiosPosition + (address - 0x1FC00000);
+			}
+		}
+		return 0x7FFFFFFF;
 	}
 
 	//The opposite, for the addresses that come from the user, a register or a script. Saturn: $26000000 is the same memory as $06000000
@@ -548,6 +609,7 @@ public:
 			case MemoryType::SaturnMasterMemory:
 			case MemoryType::SaturnSlaveMemory: return address < 0x40000000 ? address & 0x07FFFFFF : address;
 			case MemoryType::DreamcastSh4Memory: return address < 0xE0000000 ? address & 0x1FFFFFFF : address;
+			case MemoryType::PsxMemory: return GetPsxPosition(address);
 			default: return address;
 		}
 	}

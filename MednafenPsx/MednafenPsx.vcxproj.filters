@@ -1,0 +1,324 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{104fc5a8-2095-5253-8afc-bfda3d80532e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat">
+      <UniqueIdentifier>{231c6fcb-ca48-5b93-ab76-6bcdb790681b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\mednafen">
+      <UniqueIdentifier>{3d77bb3e-4dcf-5d02-802b-839a657a995d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\mednafen\resampler">
+      <UniqueIdentifier>{95ffdfff-ab54-5059-b2a2-87eb388eb504}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\trio">
+      <UniqueIdentifier>{41759bd9-9956-5f83-a5df-e248028552d2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="OpenBios">
+      <UniqueIdentifier>{f8f96349-0a63-5e84-bba4-1ebf17e8f46a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{8729f06e-720e-5b39-8518-9bdac5597c86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen">
+      <UniqueIdentifier>{8ccfe6d5-3259-5f95-beb4-4f538d8f6dd0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\cdrom">
+      <UniqueIdentifier>{5e39f286-3941-5381-a628-54cfa86b6780}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\hash">
+      <UniqueIdentifier>{fbaf2d19-9e76-573b-8c2c-95ebddad99de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\psx">
+      <UniqueIdentifier>{a89f76fd-6b11-5741-8052-7855464a7e7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\psx\input">
+      <UniqueIdentifier>{ba11717c-1bf4-59bd-b8ad-b793541b73b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\string">
+      <UniqueIdentifier>{8b1dc369-b0d9-583e-a57a-130458575cc0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mednafen\video">
+      <UniqueIdentifier>{edb79583-2fdd-5b8b-9496-9437c766d904}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\PsxCore.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\PsxDisc.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\PsxState.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\hash\sha256.cpp">
+      <Filter>src\mednafen\hash</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\cdc.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\cpu.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\dma.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\frontio.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\gpu.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\gpu_line.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\gpu_polygon.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\gpu_sprite.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\gte.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\dualanalog.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\dualshock.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\gamepad.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\guncon.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\justifier.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\memcard.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\mouse.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\multitap.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\input\negcon.cpp">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\irq.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\mdec.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\psx.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\sio.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\spu.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\mednafen\psx\timer.cpp">
+      <Filter>src\mednafen\psx</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\compat\mednafen\FileStream.h">
+      <Filter>Interface\compat\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\mednafen\mednafen.h">
+      <Filter>Interface\compat\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\mednafen\resampler\resampler.h">
+      <Filter>Interface\compat\mednafen\resampler</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\trio\trio.h">
+      <Filter>Interface\compat\trio</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxCore.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxDebug.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxDebug.inc">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxDisc.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxEngine.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxEngine.inc">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\PsxState.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="OpenBios\openbios.bin.h">
+      <Filter>OpenBios</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\cdrom\CDInterface.h">
+      <Filter>src\mednafen\cdrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\cdrom\CDUtility.h">
+      <Filter>src\mednafen\cdrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\cdrom\SimpleFIFO.h">
+      <Filter>src\mednafen\cdrom</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\debug.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\endian.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\error.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\general.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\gettext.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\git.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\hash\crc.h">
+      <Filter>src\mednafen\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\hash\sha256.h">
+      <Filter>src\mednafen\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\math_ops.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\cdc.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\cpu.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\debug.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\dis.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\dma.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\FastFIFO.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\frontio.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\gpu.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\gpu_common.inc">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\gte.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\dualanalog.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\dualshock.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\gamepad.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\guncon.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\justifier.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\memcard.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\mouse.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\multitap.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\input\negcon.h">
+      <Filter>src\mednafen\psx\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\irq.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\masmem.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\mdec.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\psx.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\sio.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\spu.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\spu_fir_table.inc">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\spu_reverb.inc">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\psx\timer.h">
+      <Filter>src\mednafen\psx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\settings-common.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\state-common.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\state.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\Stream.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\string\string.h">
+      <Filter>src\mednafen\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\types.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\video.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\video\primitives.h">
+      <Filter>src\mednafen\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\video\surface.h">
+      <Filter>src\mednafen\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\video\text.h">
+      <Filter>src\mednafen\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\mednafen\VirtualFS.h">
+      <Filter>src\mednafen</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

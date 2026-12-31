@@ -128,6 +128,7 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuState<NdsPpuState>(cpuType),
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuState<SaturnPpuState>(cpuType),
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuState<DreamcastPpuState>(cpuType),
+				CpuType.Psx => GetPpuState<PsxPpuState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -156,6 +157,7 @@ namespace Mesen.Interop
 				CpuType.NdsArm9 or CpuType.NdsArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.Psx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -591,6 +593,7 @@ namespace Mesen.Interop
 				CpuType.SaturnM68k => state is MdM68kState,
 				CpuType.DreamcastSh4 => state is DreamcastSh4State,
 				CpuType.DreamcastArm7 => state is DreamcastArm7State,
+				CpuType.Psx => state is PsxCpuState,
 				_ => false
 			};
 		}
@@ -611,6 +614,7 @@ namespace Mesen.Interop
 				ConsoleType.Nds => state is NdsPpuState,
 				ConsoleType.Saturn => state is SaturnPpuState,
 				ConsoleType.Dreamcast => state is DreamcastPpuState,
+				ConsoleType.Psx => state is PsxPpuState,
 				_ => false
 			};
 		}
@@ -654,6 +658,7 @@ namespace Mesen.Interop
 		SaturnM68kMemory,
 		DreamcastSh4Memory,
 		DreamcastArm7Memory,
+		PsxMemory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -800,6 +805,14 @@ namespace Mesen.Interop
 		DreamcastSoundRam,
 		DreamcastBootRom,
 		DreamcastFlash,
+
+		PsxWorkRam,
+		PsxScratchpad,
+		PsxVideoRam,
+		PsxSoundRam,
+		PsxMemoryCard1,
+		PsxMemoryCard2,
+		PsxBootRom,
 
 		None,
 	}
@@ -1751,7 +1764,8 @@ namespace Mesen.Interop
 		SaturnSlave,
 		SaturnM68k,
 		DreamcastSh4,
-		DreamcastArm7
+		DreamcastArm7,
+		Psx
 	}
 
 	public enum StepType

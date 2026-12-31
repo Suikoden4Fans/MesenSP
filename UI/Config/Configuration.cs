@@ -42,6 +42,7 @@ namespace Mesen.Config
 		[ObservableProperty] public partial NdsConfig Nds { get; set; } = new();
 		[ObservableProperty] public partial SaturnConfig Saturn { get; set; } = new();
 		[ObservableProperty] public partial DreamcastConfig Dreamcast { get; set; } = new();
+		[ObservableProperty] public partial PsxConfig Psx { get; set; } = new();
 		[ObservableProperty] public partial PreferencesConfig Preferences { get; set; } = new();
 		[ObservableProperty] public partial AudioPlayerConfig AudioPlayer { get; set; } = new();
 		[ObservableProperty] public partial DebugConfig Debug { get; set; } = new();
@@ -105,6 +106,7 @@ namespace Mesen.Config
 			Nds.ApplyConfig();
 			Saturn.ApplyConfig();
 			Dreamcast.ApplyConfig();
+			Psx.ApplyConfig();
 			Preferences.ApplyConfig();
 			AudioPlayer.ApplyConfig();
 			Debug.ApplyConfig();
@@ -170,6 +172,10 @@ namespace Mesen.Config
 				Dreamcast.InitializeDefaults(DefaultKeyMappings);
 			}
 
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.PsxInput) {
+				Psx.InitializeDefaults(DefaultKeyMappings);
+			}
+
 			if(ConfigUpgrade < (int)ConfigUpgradeHint.WindowsAudioLatency) {
 				//Set audio back down to 30ms when upgrading from DirectSound to WASAPI
 				if(OperatingSystem.IsWindows()) {
@@ -199,6 +205,7 @@ namespace Mesen.Config
 				Nds.InitializeDefaults(DefaultKeyMappings);
 				Saturn.InitializeDefaults(DefaultKeyMappings);
 				Dreamcast.InitializeDefaults(DefaultKeyMappings);
+				Psx.InitializeDefaults(DefaultKeyMappings);
 				ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
 			}
 			Preferences.InitializeDefaultShortcuts();
@@ -385,6 +392,7 @@ namespace Mesen.Config
 		NdsInput,
 		SaturnInput,
 		DreamcastInput,
+		PsxInput,
 		NextValue,
 	}
 }

@@ -311,7 +311,15 @@ enum class ControllerType
 	DreamcastController,
 	DreamcastArcadeStick,
 	DreamcastLightGun,
-	DreamcastMouse
+	DreamcastMouse,
+
+	//PlayStation
+	PsxController,
+	PsxDualShock,
+	PsxMouse,
+	PsxNeGcon,
+	PsxGunCon,
+	PsxJustifier
 };
 
 struct KeyMapping
@@ -441,7 +449,8 @@ enum class ConsoleType
 	Lynx = 9,
 	Nds = 10,
 	Saturn = 11,
-	Dreamcast = 12
+	Dreamcast = 12,
+	Psx = 13
 };
 
 enum class GameboyModel
@@ -1215,6 +1224,46 @@ struct DreamcastConfig
 	bool FastDisc = false;
 };
 
+//Same values as PsxRegion in MednafenPsx/Interface/PsxCore.h
+enum class PsxConfigRegion
+{
+	Auto = 0,
+	Japan = 1,
+	NorthAmerica = 2,
+	Europe = 3
+};
+
+enum class PsxConfigBios
+{
+	Auto = 0, //The console's BIOS if its file is there
+	BuiltIn = 1,
+	Console = 2
+};
+
+//Same values as PsxDeinterlaceMode in MednafenPsx/Interface/PsxCore.h
+enum class PsxConfigDeinterlaceMode
+{
+	Weave = 0,
+	Bob = 1,
+	Blend = 2
+};
+
+struct PsxConfig
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+
+	PsxConfigRegion Region = PsxConfigRegion::Auto;
+	PsxConfigBios Bios = PsxConfigBios::Auto;
+	PsxConfigDeinterlaceMode DeinterlaceMode = PsxConfigDeinterlaceMode::Blend;
+
+	bool SkipIntro = false;
+	bool MemoryCard1 = true;
+	bool MemoryCard2 = true;
+	bool Vibration = true;
+	bool BlendFrames = false;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1560,4 +1609,5 @@ enum class DebuggerFlags
 	SaturnM68kDebuggerEnabled = (1 << 25),
 	DreamcastSh4DebuggerEnabled = (1 << 26),
 	DreamcastArm7DebuggerEnabled = (1 << 27),
+	PsxDebuggerEnabled = (1 << 28),
 };

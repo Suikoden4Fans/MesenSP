@@ -41,6 +41,8 @@ enum class RomFormat
 	Nds,
 	SaturnCdRom,
 	Dreamcast,
+	PsxCdRom,
+	PsxExe,
 };
 
 struct DipSwitchInfo

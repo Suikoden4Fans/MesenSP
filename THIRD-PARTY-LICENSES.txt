@@ -17,6 +17,7 @@ These projects are under the GNU General Public License too. As a part of Super 
 - Flycast (Sega Dreamcast): Copyright 2019-2026 flyinghead, the reicast team. Its sound processor (arm-new.h), from VisualBoyAdvance:
   Copyright (C) 1999-2003 Forgotten, Copyright (C) 2004 Forgotten and the VBA development team. A part of the characters of its
   built-in BIOS (Neep): Copyright Jim Knoble. Version 2 or later. https://github.com/flyinghead/flycast
+- Mednafen (Sony PlayStation): Copyright (C) 2011-2023 Mednafen Team. Version 2 or later. https://mednafen.github.io/
 - Stella (Atari 2600: picture, sound, cartridges): Copyright (c) 1995-2026 by Bradford W. Mott, Stephen Anthony and the Stella Team.
   Version 2 or later. https://github.com/stella-emu/stella
 - Gearlynx (Atari Lynx): Copyright (c) 2025 Ignacio Sanchez. Version 3 or later. https://github.com/drhelius/Gearlynx
@@ -36,7 +37,8 @@ MIT License
 ====================================================================================================
 
 - Teakra (used by melonDS): Copyright (c) 2018 Weiyi Wang
-- libretro-common (used by Beetle Saturn, and for Dreamcast discs): Copyright (C) 2010-2026 The RetroArch team
+- libretro-common (used by Beetle Saturn, and for Dreamcast and PlayStation discs): Copyright (C) 2010-2026 The RetroArch team
+- OpenBIOS (built-in BIOS of the PlayStation): Copyright (c) 2019-2026 PCSX-Redux authors. https://github.com/grumpycoders/pcsx-redux
 - OpenGL Mathematics (used by Flycast): Copyright (c) 2005 - G-Truc Creation
 - k7800 (Atari 7800): Copyright (c) 2019-2026 Jamie Blanks
 - Felix (Atari Lynx: values at the end of the boot ROM): Copyright (c) 2020-2021 Waldemar Pawlaszek

@@ -845,6 +845,36 @@
 			<Control ID="chkDreamcastFastDisc">Fast disc (shorter loading times)</Control>
 		</Form>
 
+		<Form ID="PsxConfigView">
+			<Control ID="tpgGeneral">General</Control>
+			<Control ID="lblPsxRegion">Region:</Control>
+			<Control ID="chkPsxSkipIntro">Skip the logos of the BIOS when a game starts</Control>
+			<Control ID="grpPsxBios">BIOS</Control>
+			<Control ID="lblPsxBiosNote">Most games work without the BIOS of the console: a free one (OpenBIOS) is built in. Some games work better with the original one. Select your BIOS file (512 KB, for example SCPH5501.BIN) next to its region: the name of your file doesn't matter, and it can be inside a zip file.</Control>
+			<Control ID="lblPsxBios">BIOS to use:</Control>
+			<Control ID="lblPsxBiosUsa">North America:</Control>
+			<Control ID="lblPsxBiosEurope">Europe:</Control>
+			<Control ID="lblPsxBiosJapan">Japan:</Control>
+			<Control ID="lblPsxPowerCycleNote">These changes take effect at the next power cycle (Game → Power Cycle).</Control>
+
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="grpControllers">Controllers</Control>
+			<Control ID="lblController1">Port 1:</Control>
+			<Control ID="lblController2">Port 2:</Control>
+			<Control ID="chkPsxVibration">Vibration (DualShock, vibrates your gamepad)</Control>
+			<Control ID="grpPsxMemoryCards">Memory cards</Control>
+			<Control ID="chkPsxMemoryCard1">Memory card in slot 1</Control>
+			<Control ID="chkPsxMemoryCard2">Memory card in slot 2</Control>
+			<Control ID="lblPsxMemoryCardNote">Each game has its own cards: the files "Name of the game_1.mcr" and "_2.mcr" in the Saves folder. They have the same format as those of most other emulators (128 KB): you can copy your saved games with them.</Control>
+			<Control ID="lblPsxInputNote">DualShock: many older games only work with the D-pad. The "Analog" button turns the sticks on for the others that need it. Light guns: each game only works with one of the two (GunCon or Justifier). The mouse aims. To reload, shoot outside of the picture or use the "Reload" button.</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblPsxOverrides">PlayStation - Global Config Overrides</Control>
+			<Control ID="lblMiscSettings">Miscellaneous Settings</Control>
+			<Control ID="lblPsxDeinterlaceMode">High resolution pictures:</Control>
+			<Control ID="chkPsxBlendFrames">Enable frame blending</Control>
+		</Form>
+
 		<Form ID="NdsConfigView">
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="lblController">Keys of the console:</Control>
@@ -869,6 +899,18 @@
 			<Control ID="lblDreamcastRightTrigger">R (arcade stick: C)</Control>
 			<Control ID="lblDreamcastStick">Stick</Control>
 			<Control ID="lblDreamcastDPad">D-pad</Control>
+		</Form>
+
+		<Form ID="PsxControllerView">
+			<Control ID="lblPsxDPad">D-pad</Control>
+			<Control ID="lblPsxCross">Cross</Control>
+			<Control ID="lblPsxCircle">Circle</Control>
+			<Control ID="lblPsxSquare">Square</Control>
+			<Control ID="lblPsxTriangle">Triangle</Control>
+			<Control ID="lblPsxTurbo">Turbo</Control>
+			<Control ID="lblPsxLeftStick">Left stick</Control>
+			<Control ID="lblPsxRightStick">Right stick</Control>
+			<Control ID="lblPsxControllerNote">neGcon: Cross = I, Square = II, Circle = A, Triangle = B. The left stick turns it, and L2 and R2 can also press II and I.</Control>
 		</Form>
 
 		<Form ID="NdsControllerView">
@@ -950,6 +992,7 @@
 			<Control ID="tabNds">DS</Control>
 			<Control ID="tabSaturn">Saturn</Control>
 			<Control ID="tabDreamcast">Dreamcast</Control>
+			<Control ID="tabPsx">PlayStation</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -1334,6 +1377,7 @@
 			<Control ID="lblNds">DS</Control>
 			<Control ID="lblSaturn">Saturn</Control>
 			<Control ID="lblDreamcast">Dreamcast</Control>
+			<Control ID="lblPsx">PlayStation</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2352,6 +2396,12 @@ E
 			<Value ID="DreamcastArcadeStick">Arcade Stick (Dreamcast)</Value>
 			<Value ID="DreamcastLightGun">Light Gun (Dreamcast)</Value>
 			<Value ID="DreamcastMouse">Mouse (Dreamcast)</Value>
+			<Value ID="PsxController">Digital Controller (PlayStation)</Value>
+			<Value ID="PsxDualShock">DualShock (PlayStation)</Value>
+			<Value ID="PsxMouse">Mouse (PlayStation)</Value>
+			<Value ID="PsxNeGcon">neGcon</Value>
+			<Value ID="PsxGunCon">GunCon</Value>
+			<Value ID="PsxJustifier">Justifier (PlayStation)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2430,6 +2480,22 @@ E
 			<Value ID="Left">Left button</Value>
 			<Value ID="Right">Right button</Value>
 			<Value ID="Middle">Middle button</Value>
+		</Enum>
+		<Enum ID="PsxMouseButtons">
+			<Value ID="Left">Left Button</Value>
+			<Value ID="Right">Right Button</Value>
+		</Enum>
+		<Enum ID="PsxGunConButtons">
+			<Value ID="Trigger">Trigger</Value>
+			<Value ID="Reload">Reload</Value>
+			<Value ID="A">A</Value>
+			<Value ID="B">B</Value>
+		</Enum>
+		<Enum ID="PsxJustifierButtons">
+			<Value ID="Trigger">Trigger</Value>
+			<Value ID="Reload">Reload</Value>
+			<Value ID="BackButton">Button at the back</Value>
+			<Value ID="Start">Start</Value>
 		</Enum>
 		<Enum ID="DreamcastLightGunButtons">
 			<Value ID="Trigger">Trigger</Value>
@@ -2996,6 +3062,7 @@ E
 			<Value ID="NdsActionReplay">Nintendo DS - Action Replay (XXXXXXXX YYYYYYYY)</Value>
 			<Value ID="SaturnActionReplay">Saturn - Action Replay (XXXXXXXX YYYY)</Value>
 			<Value ID="DreamcastCode">Dreamcast - CodeBreaker, decoded (XXXXXXXX YYYYYYYY)</Value>
+			<Value ID="PsxGameShark">PlayStation - GameShark / Action Replay (XXXXXXXX YYYY)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -3056,6 +3123,22 @@ E
 			<Value ID="Thumb">Thumb</Value>
 		</Enum>
 
+		<Enum ID="PsxRegion">
+			<Value ID="Auto">Auto</Value>
+			<Value ID="Japan">Japan</Value>
+			<Value ID="NorthAmerica">North America</Value>
+			<Value ID="Europe">Europe</Value>
+		</Enum>
+		<Enum ID="PsxBios">
+			<Value ID="Auto">Auto (your file, or the built-in one)</Value>
+			<Value ID="BuiltIn">Built-in (OpenBIOS)</Value>
+			<Value ID="Console">BIOS of the console (your file)</Value>
+		</Enum>
+		<Enum ID="PsxDeinterlaceMode">
+			<Value ID="Weave">Complete picture (lines in fast scenes)</Value>
+			<Value ID="Bob">Half of the lines at a time (flickers)</Value>
+			<Value ID="Blend">Complete picture, softer where it moves</Value>
+		</Enum>
 		<Enum ID="DreamcastRegion">
 			<Value ID="Auto">Auto</Value>
 			<Value ID="Japan">Japan</Value>
@@ -3385,6 +3468,9 @@ E
 			<Value ID="SaturnKof95">King of Fighters '95 - cartridge (Saturn)</Value>
 			<Value ID="SaturnUltraman">Ultraman - cartridge (Saturn)</Value>
 			<Value ID="Dreamcast">Sega Dreamcast BIOS</Value>
+			<Value ID="PsxJapan">PlayStation BIOS (Japan)</Value>
+			<Value ID="PsxUsa">PlayStation BIOS (North America)</Value>
+			<Value ID="PsxEurope">PlayStation BIOS (Europe)</Value>
 		</Enum>
 
 		<Enum ID="CpuType">
@@ -3415,6 +3501,7 @@ E
 			<Value ID="SaturnM68k">Saturn 68000 (sound)</Value>
 			<Value ID="DreamcastSh4">Dreamcast SH-4</Value>
 			<Value ID="DreamcastArm7">Dreamcast ARM7 (sound)</Value>
+			<Value ID="Psx">PlayStation (R3000A)</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3582,6 +3669,14 @@ E
 			<Value ID="DreamcastSoundRam">Sound RAM</Value>
 			<Value ID="DreamcastBootRom">BIOS</Value>
 			<Value ID="DreamcastFlash">Flash Memory (settings)</Value>
+			<Value ID="PsxMemory">CPU Memory</Value>
+			<Value ID="PsxWorkRam">Work RAM</Value>
+			<Value ID="PsxScratchpad">Scratchpad</Value>
+			<Value ID="PsxVideoRam">Video RAM</Value>
+			<Value ID="PsxSoundRam">Sound RAM</Value>
+			<Value ID="PsxMemoryCard1">Memory Card 1</Value>
+			<Value ID="PsxMemoryCard2">Memory Card 2</Value>
+			<Value ID="PsxBootRom">BIOS</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4331,6 +4426,7 @@ E
 			<Value ID="Nds">DS</Value>
 			<Value ID="Saturn">Saturn</Value>
 			<Value ID="Dreamcast">Dreamcast</Value>
+			<Value ID="Psx">PlayStation</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>

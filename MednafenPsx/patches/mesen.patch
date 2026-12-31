@@ -1,0 +1,358 @@
+--- a/mednafen/psx/cpu.cpp
++++ b/mednafen/psx/cpu.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "psx.h"
+ #include "cpu.h"
++#include "PsxDebug.h" //MesenSP
+ 
+ #if 0
+  #define EXP_ILL_CHECK(n) {n;}
+@@ -596,6 +597,35 @@
+ #define GPR_RES(n) { unsigned tn = (n); ReadAbsorb[tn] = 0; }
+ #define GPR_DEPRES_END ReadAbsorb[0] = back; }
+ 
++//MesenSP: with DebugMode, the debugger and the frozen memory see the accesses
++template<bool DebugMode>
++struct AccessHelper
++{
++ PS_CPU* cpu;
++
++ template<typename T>
++ INLINE T ReadMemory(pscpu_timestamp_t &timestamp, uint32 address, bool DS24 = false, bool LWC_timing = false)
++ {
++  T value = cpu->ReadMemory<T>(timestamp, address, DS24, LWC_timing);
++
++  if(DebugMode)
++   value = PsxDebug::ProcessRead(address, value, DS24 ? 3 : sizeof(T));
++
++  return value;
++ }
++
++ template<typename T>
++ INLINE void WriteMemory(pscpu_timestamp_t &timestamp, uint32 address, uint32 value, bool DS24 = false)
++ {
++  if(DebugMode && !(cpu->CP0.SR & 0x10000))
++   value = PsxDebug::ProcessWrite(address, value, DS24 ? 3 : sizeof(T));
++
++  cpu->WriteMemory<T>(timestamp, address, value, DS24);
++ }
++};
++#define ReadMemory AccessHelper<DebugMode>{this}.template ReadMemory
++#define WriteMemory AccessHelper<DebugMode>{this}.template WriteMemory
++
+ template<bool DebugMode, bool BIOSPrintMode, bool ILHMode>
+ pscpu_timestamp_t PS_CPU::RunReal(pscpu_timestamp_t timestamp_in)
+ {
+@@ -634,11 +664,17 @@
+ 
+     CPUHook(timestamp, PC);
+ 
++    //MesenSP: the debugger can save a state (the clock starts at 0 again), or load one
++    timestamp = PsxDebug::GetTimestamp(timestamp);
++
+     // For save states in step mode.
+     gte_ts_done += timestamp;
+     muldiv_ts_done += timestamp;
+ 
+     BACKING_TO_ACTIVE;
++
++    if(MDFN_UNLIKELY(PsxDebug::isFrameAborted))	//MesenSP
++     goto Aborted;
+    }
+ 
+    if(BIOSPrintMode)
+@@ -2436,6 +2472,8 @@
+   }
+  } while(MDFN_LIKELY(PSX_EventHandler(timestamp)));
+ 
++ Aborted: ;	//MesenSP
++
+  if(gte_ts_done > 0)
+   gte_ts_done -= timestamp;
+ 
+@@ -2449,8 +2487,8 @@
+ 
+ pscpu_timestamp_t PS_CPU::Run(pscpu_timestamp_t timestamp_in, bool BIOSPrintMode, bool ILHMode)
+ {
+- if(CPUHook || ADDBT)
+-  return(RunReal<true, true, false>(timestamp_in));
++ if(PsxDebug::hookCpu)	//MesenSP (Mednafen: CPUHook || ADDBT)
++  return(RunReal<true, false, false>(timestamp_in));
+  else
+  {
+   if(ILHMode)
+@@ -2606,6 +2644,15 @@
+ }
+ 
+ 
++//MesenSP: a program was changed by the debugger
++void PS_CPU::UpdateICache(uint32 A, uint32 V)
++{
++ __ICache& line = ICache[(A & 0xFFC) >> 2];
++
++ if(((line.TV ^ A) & 0x1FFFFFFC) == 0 && !(line.TV & 0x2))
++  line.Data = V;
++}
++
+ uint8 PS_CPU::PeekMem8(uint32 A)
+ {
+  return PeekMemory<uint8>(A);
+--- a/mednafen/psx/cpu.h
++++ b/mednafen/psx/cpu.h
+@@ -262,6 +262,13 @@
+  void SetRegister(unsigned int which, uint32 value);
+  bool PeekCheckICache(uint32 PC, uint32 *iw);
+ 
++ //MesenSP: used by Interface/PsxEngine.inc
++ uint8* GetScratchpad(void) { return ScratchRAM.data8; }
++ bool IsHalted(void) const { return Halted; }
++ bool IsInterruptPending(uint32 instr) const { return IPCache && (instr >> 26) != 0x12; }	// Or halted. Same condition as in RunReal().
++ void GetLoadDelay(uint32& which, uint32& value) const { which = BACKED_LDWhich; value = BACKED_LDValue; }
++ void UpdateICache(uint32 A, uint32 V);
++
+  uint8 PeekMem8(uint32 A);
+  uint16 PeekMem16(uint32 A);
+  uint32 PeekMem32(uint32 A);
+@@ -271,6 +278,7 @@
+  void PokeMem32(uint32 A, uint32 V);
+ 
+  private:
++ template<bool DebugMode> friend struct AccessHelper;	//MesenSP
+  void (*CPUHook)(const pscpu_timestamp_t timestamp, uint32 pc);
+  void (*ADDBT)(uint32 from, uint32 to, bool exception);
+ };
+--- a/mednafen/psx/dma.cpp
++++ b/mednafen/psx/dma.cpp
+@@ -27,6 +27,7 @@
+ #include "mdec.h"
+ #include "cdc.h"
+ #include "spu.h"
++#include "PsxDebug.h" //MesenSP
+ 
+ /* Notes:
+ 
+@@ -434,12 +435,22 @@
+    }
+ 
+    if(CRModeCache & 0x1)
++   {
+     vtmp = MainRAM.ReadU32(DMACH[ch].CurAddr & 0x1FFFFC);
+ 
++    if(MDFN_UNLIKELY(PsxDebug::hookDma))	//MesenSP
++     PsxDebug::ProcessDmaRead(DMACH[ch].CurAddr & 0x1FFFFC, vtmp);
++   }
++
+    ChRW(ch, CRModeCache, &vtmp, &voffs);
+ 
+    if(!(CRModeCache & 0x1))
++   {
++    if(MDFN_UNLIKELY(PsxDebug::hookDma))	//MesenSP
++     vtmp = PsxDebug::ProcessDmaWrite((DMACH[ch].CurAddr + (voffs << 2)) & 0x1FFFFC, vtmp);
++
+     MainRAM.WriteU32((DMACH[ch].CurAddr + (voffs << 2)) & 0x1FFFFC, vtmp);
++   }
+   }
+ 
+   if(CRModeCache & 0x2)
+--- a/mednafen/psx/frontio.h
++++ b/mednafen/psx/frontio.h
+@@ -109,6 +109,7 @@
+  void SetAMCT(bool enabled, uint16 compare);
+  void SetCrosshairsColor(unsigned port, uint32 color);
+ 
++ InputDevice* GetMemcard(unsigned int which) { return PossibleDevices[which].Memcard.get(); }	//MesenSP
+  uint64 GetMemcardDirtyCount(unsigned int which);
+  void LoadMemcard(unsigned int which, const std::string& path);
+  void SaveMemcard(unsigned int which, const std::string& path); //, bool force_save = false);
+--- a/mednafen/psx/gpu.cpp
++++ b/mednafen/psx/gpu.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "psx.h"
+ #include "timer.h"
++#include "PsxDebug.h" //MesenSP
+ 
+ /* FIXME: Respect horizontal timing register values in relation to hsync/hblank/hretrace/whatever signal sent to the timers */
+ 
+@@ -961,12 +962,18 @@
+   //assert(!(DMAControl & 2));
+   WriteCB(V);
+  }
++
++ if(MDFN_UNLIKELY(PsxDebug::isVideoRamFrozen))	//MesenSP
++  PsxDebug::RestoreVideoRam();
+ }
+ 
+ 
+ MDFN_FASTCALL void GPU_WriteDMA(uint32 V)
+ {
+  WriteCB(V);
++
++ if(MDFN_UNLIKELY(PsxDebug::isVideoRamFrozen))	//MesenSP
++  PsxDebug::RestoreVideoRam();
+ }
+ 
+ static INLINE uint32 ReadData(void)
+@@ -1144,6 +1151,9 @@
+ 
+  ProcessFIFO();
+ 
++ if(MDFN_UNLIKELY(PsxDebug::isVideoRamFrozen))	//MesenSP
++  PsxDebug::RestoreVideoRam();
++
+  //puts("GPU Update Start");
+ 
+  GPUClockCounter += (uint64)sys_clocks * GPUClockRatio;
+@@ -1186,8 +1196,10 @@
+    }
+    else
+    {
+-    const unsigned int FirstVisibleLine = LineVisFirst + (HardwarePALType ? 20 : 16);
+-    const unsigned int VisibleLineCount = LineVisLast + 1 - LineVisFirst; //HardwarePALType ? 288 : 240;
++    //MesenSP: the lines depend on the signal, and not on the console: programs for the other type of television are shown, too
++    const bool IsPALSignal = DisplayMode & 0x08;
++    const unsigned int FirstVisibleLine = IsPALSignal ? 20 : 16;
++    const unsigned int VisibleLineCount = IsPALSignal ? 288 : 240;
+ 
+     TIMER_SetHRetrace(false);
+ 
+@@ -1206,7 +1218,7 @@
+     //
+     //
+     //
+-    if(scanline == (HardwarePALType ? 308 : 256))	// Will need to be redone if we ever allow for visible vertical overscan with NTSC.
++    if(scanline == (IsPALSignal ? 308 : 256))	// Will need to be redone if we ever allow for visible vertical overscan with NTSC.
+     {
+      if(sl_zero_reached)
+      {
+@@ -1255,6 +1267,7 @@
+ 
+      if(espec)
+      {
++#ifndef MESENSP
+       if((bool)(DisplayMode & 0x08) != HardwarePALType)
+       {
+        const uint32 black = surface->MakeColor(0, 0, 0);
+@@ -1285,6 +1298,7 @@
+        }
+       }
+       else
++#endif
+       {
+        const uint32 black = surface->MakeColor(0, 0, 0);
+ 
+@@ -1322,7 +1336,7 @@
+       // Mikagura Shoujo Tanteidan has vblank at scanline 192 during intro
+       //  FMV(which we don't handle here because low-latency in that case is not so important).
+       //
+-      if(scanline >= (HardwarePALType ? 260 : 232))
++      if(scanline >= (IsPALSignal ? 260 : 232))
+       {
+        //printf("Req Exit(vblank case): %u\n", scanline);
+        PSX_RequestMLExit();
+@@ -1367,7 +1381,7 @@
+     else
+      DisplayFB_CurLineYReadout = (DisplayFB_YStart + DisplayFB_CurYOffset) & 0x1FF;
+ 
+-    if((bool)(DisplayMode & 0x08) == HardwarePALType && scanline >= FirstVisibleLine && scanline < (FirstVisibleLine + VisibleLineCount) && !skip && espec)
++    if(scanline >= FirstVisibleLine && scanline < (FirstVisibleLine + VisibleLineCount) && !skip && espec)
+     {
+      const uint32 black = surface->MakeColor(0, 0, 0);
+      uint32 *dest;
+--- a/mednafen/psx/psx.cpp
++++ b/mednafen/psx/psx.cpp
+@@ -26,14 +26,16 @@
+ #include "sio.h"
+ #include "cdc.h"
+ #include "spu.h"
++#include <mednafen/hash/sha256.h>
++#ifndef MESENSP
+ #include <mednafen/FileStream.h>
+ #include <mednafen/mempatcher.h>
+ #include <mednafen/PSFLoader.h>
+ #include <mednafen/player.h>
+-#include <mednafen/hash/sha256.h>
+ #include <mednafen/cheat_formats/psx.h>
+ 
+ #include <zlib.h>
++#endif
+ 
+ namespace MDFN_IEN_PSX
+ {
+@@ -191,6 +193,7 @@
+ }
+ 
+ 
++#ifndef MESENSP
+ class PSF1Loader : public PSFLoader
+ {
+  public:
+@@ -202,6 +205,7 @@
+ 
+  PSFTags tags;
+ };
++#endif
+ 
+ enum
+ {
+@@ -268,12 +272,14 @@
+ };
+ 
+ static sha256_digest BIOS_SHA256;	// SHA-256 hash of the currently-loaded BIOS; used for save state sanity checks.
++#ifndef MESENSP
+ static PSF1Loader *psf_loader = NULL;
+ static std::vector<CDInterface*> *cdifs = NULL;
+ static std::vector<const char *> cdifs_scex_ids;
+ 
+ static uint64 Memcard_PrevDC[8];
+ static int64 Memcard_SaveDelay[8];
++#endif
+ 
+ PS_CPU *CPU = NULL;
+ PS_SPU *SPU = NULL;
+@@ -1112,6 +1118,9 @@
+ 
+ }
+ 
++#ifdef MESENSP
++#include "PsxEngine.inc"
++#else
+ using namespace MDFN_IEN_PSX;
+ 
+ 
+@@ -2467,3 +2476,4 @@
+  2,     // Number of output sound channels
+ 
+ };
++#endif
+--- a/mednafen/psx/spu.cpp
++++ b/mednafen/psx/spu.cpp
+@@ -83,6 +83,7 @@
+ #include "psx.h"
+ #include "cdc.h"
+ #include "spu.h"
++#include "PsxDebug.h" //MesenSP
+ 
+ namespace MDFN_IEN_PSX
+ {
+@@ -577,6 +578,9 @@
+ {
+  CheckIRQAddr(addr);
+ 
++ if(MDFN_UNLIKELY(PsxDebug::isSoundRamFrozen))	//MesenSP
++  value = PsxDebug::FilterSoundWrite(addr, value);
++
+  SPURAM[addr] = value;
+ }
+ 
+--- a/mednafen/psx/spu.h
++++ b/mednafen/psx/spu.h
+@@ -345,6 +345,7 @@
+  uint32 GetRegister(unsigned int which, char *special, const uint32 special_len);
+  void SetRegister(unsigned int which, uint32 value);
+ 
++ uint8* GetSPURAM(void) { return (uint8*)SPURAM; }	//MesenSP
+  uint16 PeekSPURAM(uint32 address);
+  void PokeSPURAM(uint32 address, uint16 value);
+ };

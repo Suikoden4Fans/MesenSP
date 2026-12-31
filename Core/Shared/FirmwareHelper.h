@@ -46,7 +46,10 @@ enum class FirmwareType
 	SaturnUsaEurope,
 	SaturnKof95,
 	SaturnUltraman,
-	Dreamcast
+	Dreamcast,
+	PsxJapan,
+	PsxUsa,
+	PsxEurope
 };
 
 struct MissingFirmwareMessage
@@ -433,6 +436,41 @@ public:
 			}
 		}
 		path = isFound ? FolderUtilities::CombinePath(FolderUtilities::GetFirmwareFolder(), filename) : "";
+		return true;
+	}
+
+	//PlayStation BIOS (512 KiB): most games don't need it. bios: empty when there is none. Any file of the folder with the BIOS of the
+	//disc's region is used, whatever its name is: each model of the console has another one. isRightBios: checks the contents.
+	template<typename F> static bool LoadPsxBios(Emulator* emu, FirmwareType type, vector<uint8_t>& bios, F&& isRightBios, bool isRequired)
+	{
+		constexpr uint32_t size = 0x80000;
+		string filename = type == FirmwareType::PsxJapan ? "scph5500.bin" : (type == FirmwareType::PsxEurope ? "scph5502.bin" : "scph5501.bin");
+		auto findBios = [&]() {
+			if(AttemptLoadFirmware(bios, filename, size)) {
+				return true;
+			}
+			vector<string> files = FolderUtilities::GetFilesInFolder(FolderUtilities::GetFirmwareFolder(), { ".bin", ".rom" }, false);
+			std::sort(files.begin(), files.end());
+			for(string& path : files) {
+				VirtualFile file(path);
+				if(file.GetSize() == size && file.ReadFile(bios) && isRightBios(bios)) {
+					return true;
+				}
+			}
+			bios.clear();
+			return false;
+		};
+
+		bool isFound = findBios();
+		if(!isFound && isRequired) {
+			MissingFirmwareMessage msg(filename.c_str(), type, size);
+			emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::MissingFirmware, &msg);
+			isFound = findBios();
+			if(!isFound) {
+				MessageManager::DisplayMessage("Error", "Could not find the PlayStation BIOS (" + filename + ")");
+				return false;
+			}
+		}
 		return true;
 	}
 

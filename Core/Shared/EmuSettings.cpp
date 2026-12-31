@@ -43,6 +43,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetNdsConfig(src._nds);
 	SetSaturnConfig(src._saturn);
 	SetDreamcastConfig(src._dreamcast);
+	SetPsxConfig(src._psx);
 
 	_shader = src._shader;
 }
@@ -221,6 +222,16 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_dreamcast.Vibration);
 			SV(_dreamcast.CpuSpeed);
 			SV(_dreamcast.FastDisc);
+			break;
+
+		case ConsoleType::Psx:
+			SV(_psx.Port1.Type);
+			SV(_psx.Port2.Type);
+			SV(_psx.Region);
+			SV(_psx.Bios);
+			SV(_psx.SkipIntro);
+			SV(_psx.MemoryCard1);
+			SV(_psx.MemoryCard2);
 			break;
 
 		default:
@@ -478,6 +489,16 @@ DreamcastConfig& EmuSettings::GetDreamcastConfig()
 	return _dreamcast;
 }
 
+void EmuSettings::SetPsxConfig(PsxConfig& config)
+{
+	_psx = config;
+}
+
+PsxConfig& EmuSettings::GetPsxConfig()
+{
+	return _psx;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -651,6 +672,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Nds:
 		case ConsoleType::Saturn:
 		case ConsoleType::Dreamcast:
+		case ConsoleType::Psx:
 			break;
 	}
 
@@ -695,6 +717,15 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 		//The picture always fills the screen, whatever its number of pixels is
 		ntscPixelRatio = (_dreamcast.Widescreen ? 16.0 / 9.0 : 4.0 / 3.0) / screenAspectRatio;
 		palPixelRatio = ntscPixelRatio;
+	} else if(_emu->GetConsoleType() == ConsoleType::Psx) {
+		//256 to 640 pixels in the same part of each line. The 240 (NTSC) or 288 lines (PAL) of a picture with them fill a TV of 4:3.
+		//The sizes that end with 0 have a part of the borders, too (2800 clocks instead of 2560, see PsxCore).
+		double width = baseFrameSize.Width > 400 ? baseFrameSize.Width / 2.0 : baseFrameSize.Width;
+		if(width == 280 || width == 350 || width == 400) {
+			width = width * 2560 / 2800;
+		}
+		ntscPixelRatio = 4.0 / 3.0 * 240 / width;
+		palPixelRatio = 4.0 / 3.0 * 288 / width;
 	}
 
 	switch(_video.AspectRatio) {

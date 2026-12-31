@@ -1,0 +1,252 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Optimize|x64">
+      <Configuration>PGO Optimize</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Profile|x64">
+      <Configuration>PGO Profile</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\PsxCore.cpp" />
+    <ClCompile Include="Interface\PsxDisc.cpp" />
+    <ClCompile Include="Interface\PsxState.cpp" />
+    <ClCompile Include="src\mednafen\hash\sha256.cpp" />
+    <ClCompile Include="src\mednafen\psx\cdc.cpp" />
+    <ClCompile Include="src\mednafen\psx\cpu.cpp" />
+    <ClCompile Include="src\mednafen\psx\dma.cpp" />
+    <ClCompile Include="src\mednafen\psx\frontio.cpp" />
+    <ClCompile Include="src\mednafen\psx\gpu.cpp" />
+    <ClCompile Include="src\mednafen\psx\gpu_line.cpp" />
+    <ClCompile Include="src\mednafen\psx\gpu_polygon.cpp" />
+    <ClCompile Include="src\mednafen\psx\gpu_sprite.cpp" />
+    <ClCompile Include="src\mednafen\psx\gte.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\dualanalog.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\dualshock.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\gamepad.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\guncon.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\justifier.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\memcard.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\mouse.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\multitap.cpp" />
+    <ClCompile Include="src\mednafen\psx\input\negcon.cpp" />
+    <ClCompile Include="src\mednafen\psx\irq.cpp" />
+    <ClCompile Include="src\mednafen\psx\mdec.cpp" />
+    <ClCompile Include="src\mednafen\psx\psx.cpp" />
+    <ClCompile Include="src\mednafen\psx\sio.cpp" />
+    <ClCompile Include="src\mednafen\psx\spu.cpp" />
+    <ClCompile Include="src\mednafen\psx\timer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\compat\mednafen\FileStream.h" />
+    <ClInclude Include="Interface\compat\mednafen\mednafen.h" />
+    <ClInclude Include="Interface\compat\mednafen\resampler\resampler.h" />
+    <ClInclude Include="Interface\compat\trio\trio.h" />
+    <ClInclude Include="Interface\PsxCore.h" />
+    <ClInclude Include="Interface\PsxDebug.h" />
+    <ClInclude Include="Interface\PsxDebug.inc" />
+    <ClInclude Include="Interface\PsxDisc.h" />
+    <ClInclude Include="Interface\PsxEngine.h" />
+    <ClInclude Include="Interface\PsxEngine.inc" />
+    <ClInclude Include="Interface\PsxState.h" />
+    <ClInclude Include="OpenBios\openbios.bin.h" />
+    <ClInclude Include="src\mednafen\cdrom\CDInterface.h" />
+    <ClInclude Include="src\mednafen\cdrom\CDUtility.h" />
+    <ClInclude Include="src\mednafen\cdrom\SimpleFIFO.h" />
+    <ClInclude Include="src\mednafen\debug.h" />
+    <ClInclude Include="src\mednafen\endian.h" />
+    <ClInclude Include="src\mednafen\error.h" />
+    <ClInclude Include="src\mednafen\general.h" />
+    <ClInclude Include="src\mednafen\gettext.h" />
+    <ClInclude Include="src\mednafen\git.h" />
+    <ClInclude Include="src\mednafen\hash\crc.h" />
+    <ClInclude Include="src\mednafen\hash\sha256.h" />
+    <ClInclude Include="src\mednafen\math_ops.h" />
+    <ClInclude Include="src\mednafen\psx\cdc.h" />
+    <ClInclude Include="src\mednafen\psx\cpu.h" />
+    <ClInclude Include="src\mednafen\psx\debug.h" />
+    <ClInclude Include="src\mednafen\psx\dis.h" />
+    <ClInclude Include="src\mednafen\psx\dma.h" />
+    <ClInclude Include="src\mednafen\psx\FastFIFO.h" />
+    <ClInclude Include="src\mednafen\psx\frontio.h" />
+    <ClInclude Include="src\mednafen\psx\gpu.h" />
+    <ClInclude Include="src\mednafen\psx\gpu_common.inc" />
+    <ClInclude Include="src\mednafen\psx\gte.h" />
+    <ClInclude Include="src\mednafen\psx\input\dualanalog.h" />
+    <ClInclude Include="src\mednafen\psx\input\dualshock.h" />
+    <ClInclude Include="src\mednafen\psx\input\gamepad.h" />
+    <ClInclude Include="src\mednafen\psx\input\guncon.h" />
+    <ClInclude Include="src\mednafen\psx\input\justifier.h" />
+    <ClInclude Include="src\mednafen\psx\input\memcard.h" />
+    <ClInclude Include="src\mednafen\psx\input\mouse.h" />
+    <ClInclude Include="src\mednafen\psx\input\multitap.h" />
+    <ClInclude Include="src\mednafen\psx\input\negcon.h" />
+    <ClInclude Include="src\mednafen\psx\irq.h" />
+    <ClInclude Include="src\mednafen\psx\masmem.h" />
+    <ClInclude Include="src\mednafen\psx\mdec.h" />
+    <ClInclude Include="src\mednafen\psx\psx.h" />
+    <ClInclude Include="src\mednafen\psx\sio.h" />
+    <ClInclude Include="src\mednafen\psx\spu.h" />
+    <ClInclude Include="src\mednafen\psx\spu_fir_table.inc" />
+    <ClInclude Include="src\mednafen\psx\spu_reverb.inc" />
+    <ClInclude Include="src\mednafen\psx\timer.h" />
+    <ClInclude Include="src\mednafen\settings-common.h" />
+    <ClInclude Include="src\mednafen\state-common.h" />
+    <ClInclude Include="src\mednafen\state.h" />
+    <ClInclude Include="src\mednafen\Stream.h" />
+    <ClInclude Include="src\mednafen\string\string.h" />
+    <ClInclude Include="src\mednafen\types.h" />
+    <ClInclude Include="src\mednafen\video.h" />
+    <ClInclude Include="src\mednafen\video\primitives.h" />
+    <ClInclude Include="src\mednafen\video\surface.h" />
+    <ClInclude Include="src\mednafen\video\text.h" />
+    <ClInclude Include="src\mednafen\VirtualFS.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{5E2A9C74-1B3D-4F86-9A0E-C47D12F8B563}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>MednafenPsx</RootNamespace>
+    <!-- Compiles several files at the same time -->
+    <UseMultiToolTask>true</UseMultiToolTask>
+    <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <!-- Mednafen needs Clang, like melonDS: Microsoft's compiler can't be used for it. The component is called "C++ Clang tools for Windows" in Visual Studio's installer. -->
+  <!-- Use the same version of Microsoft's C++ library as the other projects (v143): the newest one can need functions that they aren't linked with -->
+  <Import Project="$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props" Condition="Exists('$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props')" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\PGO Profile\</OutDir>
+    <IntDir>obj\$(Platform)\PGO Profile\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;MESENSP;LSB_FIRST=1;SIZEOF_VOID_P=8;MDFN_DISABLE_PICPIE_ERRWARN;MDFN_DISABLE_NO_OPT_ERRWARN;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src;Interface;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;MESENSP;LSB_FIRST=1;SIZEOF_VOID_P=8;MDFN_DISABLE_PICPIE_ERRWARN;MDFN_DISABLE_NO_OPT_ERRWARN;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src;Interface;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;MESENSP;LSB_FIRST=1;SIZEOF_VOID_P=8;MDFN_DISABLE_PICPIE_ERRWARN;MDFN_DISABLE_NO_OPT_ERRWARN;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src;Interface;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;MESENSP;LSB_FIRST=1;SIZEOF_VOID_P=8;MDFN_DISABLE_PICPIE_ERRWARN;MDFN_DISABLE_NO_OPT_ERRWARN;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src;Interface;..\BeetleSaturn\src\libretro-common\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
