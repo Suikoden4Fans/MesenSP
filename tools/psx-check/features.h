@@ -1126,6 +1126,23 @@ private:
 			Check("save states: " + program, ok);
 		}
 
+		{
+			//The states of the first PlayStation version don't have the byte that says which instruction of the current clock is next
+			constexpr size_t instructionIndexOffset = 26;
+			TestConsole test;
+			bool ok = LoadProgram(test, "processor");
+			test.Run(47);
+			vector<uint8_t> state;
+			ok &= test.Console->GetCore()->SaveState(state);
+			Recording expected = Record(test, 30);
+			ok &= state[0] == 2 && state[instructionIndexOffset] == 0;
+			state[0] = 1;
+			state.erase(state.begin() + instructionIndexOffset);
+			ok &= test.Console->GetCore()->LoadState(state.data(), (uint32_t)state.size());
+			ok &= IsSame("first version", Record(test, 30), expected);
+			Check("save states: first version", ok);
+		}
+
 		//2 consoles, each one runs a few frames, then the other: they must not change each other
 		TestConsole first;
 		TestConsole second;
