@@ -54,6 +54,7 @@ namespace Mednafen
 
 	//Only used by functions that are never called
 	MDFN_Error::MDFN_Error(int, const char*, ...) noexcept : errno_code(0), error_message(nullptr) {}
+	MDFN_Error::MDFN_Error(const MDFN_Error&) noexcept : errno_code(0), error_message(nullptr) {} //Windows needs it for "throw"
 	MDFN_Error::~MDFN_Error() noexcept {}
 	const char* MDFN_Error::what() const noexcept { return "Error"; }
 	int MDFN_Error::GetErrno() const noexcept { return errno_code; }
