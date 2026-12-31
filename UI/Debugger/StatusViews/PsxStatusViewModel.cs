@@ -65,7 +65,7 @@ namespace Mesen.Debugger.StatusViews
 
 		[ObservableProperty] public partial UInt32 RegCAUSE { get; set; }
 		[ObservableProperty] public partial UInt32 RegEPC { get; set; }
-		[ObservableProperty] public partial string Exception { get; private set; } = "";
+		[ObservableProperty] public partial string Exception { get; private set; } = "none";
 
 		[ObservableProperty] public partial UInt16 Scanline { get; set; }
 		[ObservableProperty] public partial UInt16 Cycle { get; set; }
@@ -109,7 +109,7 @@ namespace Mesen.Debugger.StatusViews
 				preventUpdate = false;
 			});
 
-			this.ObserveProp(nameof(RegCAUSE), () => Exception = GetExceptionName(RegCAUSE));
+			this.ObserveProp([nameof(RegCAUSE), nameof(RegEPC)], () => Exception = GetExceptionName(RegCAUSE, RegEPC));
 		}
 
 		private static List<PsxRegister> CreateRegisters(params string[] names)
@@ -130,8 +130,12 @@ namespace Mesen.Debugger.StatusViews
 		}
 
 		//Last exception
-		private static string GetExceptionName(UInt32 cause)
+		private static string GetExceptionName(UInt32 cause, UInt32 returnAddress)
 		{
+			if(cause == 0 && returnAddress == 0) {
+				return "none";
+			}
+
 			uint code = (cause >> 2) & 0x1F;
 			string name = code switch {
 				0 => "Interrupt",

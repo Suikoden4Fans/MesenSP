@@ -4,6 +4,11 @@
 	xmlns:sys="clr-namespace:System;assembly=netstandard"	
 	xmlns:c="using:Mesen.Controls"
 >
+	<!-- For the mouse wheel: without a color, the empty places between the values don't belong to the panel -->
+	<Style Selector="ScrollViewer">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
 	<Style Selector="TextBlock">
 		<Setter Property="VerticalAlignment" Value="Center" />
 		<Setter Property="Margin" Value="4 0 1 0" />

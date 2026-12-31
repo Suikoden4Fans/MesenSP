@@ -28,6 +28,7 @@ the test that keeps it fixed.
   the order of the memory (`E6 2F`), and the trace logger's file as a number.
 - Trace logger of the Dreamcast: the addresses of the instructions weren't shown on the left side, and the menu for an instruction didn't
   work.
+- Debugger, all consoles: the mouse wheel didn't move the panel with the registers when the mouse was between two values.
 
 ### Faster
 
