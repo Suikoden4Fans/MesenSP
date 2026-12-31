@@ -159,11 +159,13 @@ while it draws; transfers to the movie decoder with less than 32 words, and the 
   functions together must now be the clocks that have passed (test "profiler").
 - The **trace logger** showed no addresses on the left side: they are above `$7FFFFFFF`, which is a negative number in the application. It
   now gets the debugger's own address. The Dreamcast had the same problem. Found on Windows. **Fixed** (test "trace logger", for both).
-- Not a bug: `debug.exe` stopped in its first version, because it used the coprocessor 2 without turning it on. The console does the same.
 - After a memory breakpoint, **step back** went to the start of the frame: the clock didn't contain the time since then while the debugger was
   stopped by an access, only when it was stopped before an instruction. Found by reading the code. **Fixed** (test "step back").
+- Not a bug: `debug.exe` stopped in its first version, because it used the coprocessor 2 without turning it on. The console does the same.
 - Not a bug: in 8,000 interrupts, none ever came at the call inside a function. The timer and the loop of the first version of `debug.exe` were
   always in step there. With one instruction more in the loop, each place has its interrupts.
+- Not a bug: the mouse wheel seemed not to work in the panel with the registers. The script of the test on Windows turned it in the wrong
+  direction. The change that was made for this has been taken back: the old and the new version did the same.
 
 ### P15. The disassembler
 
