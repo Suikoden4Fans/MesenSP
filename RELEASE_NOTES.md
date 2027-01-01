@@ -25,6 +25,8 @@ By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Me
 - "Step over" and the call stack also work for calls with a long distance (`BSR.W`).
 - Run one frame, run one line, run to interrupt, and **step back** work now.
 
+All consoles: in rare cases, the game stopped by itself while a debugger window was open. This is fixed.
+
 ## Not yet
 
 - Arcade: other boards (CPS2, CPS3, Neo Geo...).

@@ -578,7 +578,9 @@ bool Emulator::InternalLoadRom(VirtualFile romFile, VirtualFile patchFile, bool 
 
 	GameLoadedEventParams params = { needPause, forPowerCycle };
 	_notificationManager->SendNotification(ConsoleNotificationType::GameLoaded, &params);
-	_threadPaused = false;
+	if(!EndThreadPause()) {
+		_threadPaused = false;
+	}
 
 	if(!forPowerCycle && !_audioPlayerHud) {
 		ConsoleRegion region = _console->GetRegion();
@@ -981,16 +983,30 @@ void Emulator::WaitForLock()
 		//Spin wait until we are allowed to start again
 		while(_lockCounter > 0 && !_stopFlag) {}
 
-		shared_ptr<Debugger> debugger = _debugger.lock();
-		if(debugger) {
-			while(debugger->HasBreakRequest() && !_stopFlag) {}
-		}
-
-		if(!_stopFlag) {
-			_threadPaused = false;
-
+		if(EndThreadPause()) {
 			_runLock.Acquire();
 		}
+	}
+}
+
+bool Emulator::EndThreadPause()
+{
+	//Wait for the other threads that use the debugger while the emulation is paused
+	shared_ptr<Debugger> debugger = _debugger.lock();
+	while(true) {
+		while(debugger && debugger->HasBreakRequest() && !_stopFlag) {}
+		if(_stopFlag) {
+			return false;
+		}
+
+		_threadPaused = false;
+		if(!debugger || !debugger->HasBreakRequest()) {
+			return true;
+		}
+
+		//Another thread started a request at the same time. It may have seen that the emulation was still paused, and be using the
+		//debugger now: continue after it's done
+		_threadPaused = true;
 	}
 }
 

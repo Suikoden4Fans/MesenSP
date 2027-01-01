@@ -193,9 +193,9 @@ void ArcadeDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationT
 	if(_isM68k && type == MemoryOperationType::ExecOperand) {
 		//The 68000 reads 2 words of the program in advance, also after a jump: ProcessInstruction knows what is really run
 		_step->ProcessCpuCycle();
-		if((int)_step->BreakNeeded) {
+		if((int)GetAccessStep().BreakNeeded) {
 			InstructionProgress.LastMemOperation = operation;
-			_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+			_debugger->ProcessBreakConditions<accessWidth>(_cpuType, GetAccessStep(), _breakpointManager.get(), operation, addressInfo);
 		}
 		return;
 	}
@@ -222,7 +222,7 @@ void ArcadeDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationT
 		}
 	}
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, GetAccessStep(), _breakpointManager.get(), operation, addressInfo);
 }
 
 template<uint8_t accessWidth>
@@ -245,7 +245,7 @@ void ArcadeDebugger::ProcessWrite(uint32_t addr, uint32_t value, MemoryOperation
 	}
 	_memoryAccessCounter->ProcessMemoryWrite<accessWidth>(addressInfo, _console->GetMasterClock());
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, GetAccessStep(), _breakpointManager.get(), operation, addressInfo);
 }
 
 void ArcadeDebugger::ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp)

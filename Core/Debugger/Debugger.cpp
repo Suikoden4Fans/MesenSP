@@ -605,13 +605,16 @@ void Debugger::ProcessPpuCycle()
 
 void Debugger::SleepUntilResume(CpuType sourceCpu, BreakSource source, MemoryOperationInfo* operation, int breakpointId)
 {
+	//Must be checked before _executionStopped is set to true: a request can end at any time after this
+	bool hasBreakRequest = _breakRequestCount > 0;
+
 	if(_suspendRequestCount) {
 		return;
 	} else if(_executionStopped) {
 		//Prevent re-entry, which can happen when OnBeforeBreak() below is called, which causes the SPC to run and can trigger a pause.
 		//Specifically, this happens when resetting the SNES with the "Break on power/reset" option disabled.
 		return;
-	} else if(_breakRequestCount > 0 && (sourceCpu != _mainCpuType || !_debuggers[(int)sourceCpu].Debugger->AllowChangeProgramCounter)) {
+	} else if(hasBreakRequest && (sourceCpu != _mainCpuType || !_debuggers[(int)sourceCpu].Debugger->AllowChangeProgramCounter)) {
 		//When a break is requested by e.g a debugger call, load/save state, etc. always
 		//break in-between 2 instructions of the main CPU, ensuring the state can be saved/loaded safely
 		//If SleepUntilResume was called outside of ProcessInstruction, keep running
@@ -624,7 +627,7 @@ void Debugger::SleepUntilResume(CpuType sourceCpu, BreakSource source, MemoryOpe
 	_executionStopped = true;
 
 	bool notificationSent = false;
-	if(source != BreakSource::Unspecified || _breakRequestCount == 0) {
+	if(source != BreakSource::Unspecified || !hasBreakRequest) {
 		GetMainDebugger()->OnBeforeBreak(sourceCpu);
 		_emu->OnBeforePause(false);
 
@@ -652,16 +655,26 @@ void Debugger::SleepUntilResume(CpuType sourceCpu, BreakSource source, MemoryOpe
 		PlatformUtilities::EnableScreensaver();
 	}
 
-	while((_waitForBreakResume && !_suspendRequestCount) || _breakRequestCount) {
-		std::this_thread::sleep_for(std::chrono::duration<int, std::milli>(_breakRequestCount ? 1 : 10));
-	}
+	while(true) {
+		while((_waitForBreakResume && !_suspendRequestCount) || _breakRequestCount) {
+			std::this_thread::sleep_for(std::chrono::duration<int, std::milli>(_breakRequestCount ? 1 : 10));
+		}
 
-	if(notificationSent) {
-		PlatformUtilities::DisableScreensaver();
-		_emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::DebuggerResumed);
-	}
+		if(notificationSent) {
+			PlatformUtilities::DisableScreensaver();
+			_emu->GetNotificationManager()->SendNotification(ConsoleNotificationType::DebuggerResumed);
+			notificationSent = false;
+		}
 
-	_executionStopped = false;
+		_executionStopped = false;
+		if(_breakRequestCount == 0) {
+			break;
+		}
+
+		//Another thread started a request after the loop above. It may have seen that the execution was still stopped, and
+		//be using the debugger now: continue after it's done
+		_executionStopped = true;
+	}
 }
 
 bool Debugger::IsBreakpointForbidden(BreakSource source, CpuType sourceCpu, MemoryOperationInfo* operation)

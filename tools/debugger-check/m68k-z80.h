@@ -2,6 +2,7 @@
 //debug.asm, tests/MD/debugger) runs in its own thread. Included by tools/arcade-check and tools/md-debugger-check.
 
 #pragma once
+#include <atomic>
 #include "Debugger/Breakpoint.h"
 #include "Debugger/BreakpointManager.h"
 #include "Debugger/CallstackManager.h"
@@ -11,6 +12,7 @@
 #include "Debugger/DisassemblySearch.h"
 #include "Debugger/ExpressionEvaluator.h"
 #include "Debugger/ITraceLogger.h"
+#include "Debugger/DebugBreakHelper.h"
 #include "Debugger/LabelManager.h"
 #include "Debugger/ScriptManager.h"
 
@@ -187,6 +189,10 @@ private:
 	{
 		_debugger->Step(cpu, count, type, source);
 		WaitForBreak();
+		if(type != StepType::CpuCycleStep) {
+			CpuInstructionProgress progress = _debugger->GetInstructionProgress(cpu);
+			Expect(progress.LastMemOperation.Type == MemoryOperationType::ExecOpCode && progress.CurrentCycle == progress.StartCycle, "step of type " + std::to_string((int)type) + " stopped in an instruction: " + Hex(GetPc(cpu)) + ", cycle " + std::to_string(progress.CurrentCycle - progress.StartCycle));
+		}
 	}
 
 	static Breakpoint CreateBreakpoint(CpuType cpu, BreakpointTypeFlags type, MemoryType memType, uint32_t start, uint32_t end, string condition = "")
@@ -560,6 +566,58 @@ private:
 		Step(Sound, 1, StepType::PpuFrame, BreakSource::PpuStep);
 		Expect(_emu->GetFrameCount() == frame + 1, "one frame (Z80)");
 		Done("frame and line steps");
+	}
+
+	//The application's windows use the debugger in other threads: each time, the emulation stops between 2 instructions of the 68000
+	void CheckStepsWithWindows()
+	{
+		std::atomic<bool> stop = false;
+		std::atomic<uint32_t> errorCount = 0;
+		std::atomic<uint32_t> count = 0;
+		auto useDebugger = [&]() {
+			while(!stop) {
+				{
+					DebugBreakHelper helper(_debugger);
+					uint64_t clock = _emu->GetMasterClock();
+					auto start = std::chrono::steady_clock::now();
+					while(std::chrono::steady_clock::now() - start < std::chrono::microseconds(count % 3 * 10)) {}
+					if(_emu->GetMasterClock() != clock) {
+						errorCount++;
+					}
+					count++;
+				}
+				std::this_thread::sleep_for(std::chrono::microseconds(100));
+			}
+		};
+		std::thread window(useDebugger);
+		for(CpuType cpu : { Main, Sound }) {
+			for(int i = 0; i < 30; i++) {
+				Step(cpu, 1 + i % 3, StepType::PpuFrame);
+				Step(cpu, 1 + i, StepType::PpuScanline);
+				Step(cpu, 1 + i, StepType::Step);
+			}
+		}
+		Expect(count > 100, "number of accesses: " + std::to_string(count));
+		Expect(errorCount == 0, "the emulation wasn't stopped " + std::to_string(errorCount) + " times of " + std::to_string(count));
+		Done("steps while a window uses the debugger");
+
+		//The same while the game runs, and while another part of the application stops it at the end of a picture
+		_debugger->Run();
+		count = 0;
+		errorCount = 0;
+		uint32_t frame = _emu->GetFrameCount();
+		std::thread otherWindow(useDebugger);
+		for(int i = 0; i < 500; i++) {
+			auto lock = _emu->AcquireLock(false);
+			std::this_thread::sleep_for(std::chrono::microseconds(i % 5 * 50));
+		}
+		Expect(!_debugger->IsPaused(), "the game stopped by itself");
+		stop = true;
+		window.join();
+		otherWindow.join();
+		Expect(_emu->GetFrameCount() > frame, "the game didn't run");
+		Expect(errorCount == 0, "the emulation wasn't stopped " + std::to_string(errorCount) + " times of " + std::to_string(count));
+		Done("debugger used by several threads while the game runs");
 	}
 
 	void CheckChanges()
@@ -1021,6 +1079,7 @@ public:
 		CheckSoundSteps();
 		CheckMemoryBreakpoints();
 		CheckTimeSteps();
+		CheckStepsWithWindows();
 		CheckChanges();
 		CheckStates();
 		CheckStepBack();

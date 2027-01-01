@@ -93,6 +93,10 @@ namespace
 			if(_labels) {
 				AddressInfo info = { (int32_t)addr, _memType };
 				label = _labels->GetLabel(info);
+				if(label.size() > 2 && label.compare(label.size() - 2, 2, "+0") == 0) {
+					//First byte of a name for several bytes: registers have 16 or 32 bits
+					label.resize(label.size() - 2);
+				}
 			}
 			if(label.empty()) {
 				_text.WriteAll('$', HexUtilities::ToHex24(addr));

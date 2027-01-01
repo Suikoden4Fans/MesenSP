@@ -58,6 +58,7 @@ private:
 	//Steps that aren't a number of instructions
 	uint64_t _stepClock = 0;
 	int32_t _stepFrameCount = 0;
+	StepRequest _noStep;
 
 	string _cdlFile;
 
@@ -69,6 +70,10 @@ private:
 	bool IsReturn(uint16_t opCode);
 	void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp);
 	void ProcessTimeSteps();
+
+	//The steps stop at the start of an instruction, except for the single cycles. When a window needs the debugger at this moment, they have to wait for the
+	//next instruction (see Debugger::SleepUntilResume).
+	StepRequest& GetAccessStep() { return _step->BreakNeeded == BreakType::User && _step->Type != StepType::CpuCycleStep ? _noStep : *_step; }
 	uint64_t GetClock();
 	AddressInfo GetAbsoluteAddress(uint32_t addr);
 

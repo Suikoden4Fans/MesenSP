@@ -94,12 +94,18 @@ Differences that were left like this:
 - **Reproduction:** Debug → Z80 Debugger on Windows: an error message. The window's picture (`ArcadeZ80Debugger.png`) didn't exist, like in C19.
 - **Check:** `mise run test:ui-assets` finds it. It wasn't run before the first version for Windows.
 
-### A9. The picture was too wide (changed)
+### A9. "Run one frame" stopped in the middle of an instruction or an interrupt (fixed)
+
+- **Cause:** the end of the picture set the stop at once, and the next access to the memory was already the one of an interrupt. Now the steps wait for the next
+  instruction. The checks look at this after each step. They also found a problem in the debugger of all the consoles: see A2 in
+  [application-findings.md](application-findings.md).
+
+### A10. The picture was too wide (changed)
 
 - The screens of these machines are 4:3 (3:4 when they are vertical), but the picture has 384 x 224 pixels. The application shows the pixels of the
   other consoles without stretching them. For arcade games, the real shape is now the default: Settings → Arcade → Video.
 
-### A10. Files of a version without the ones of the main version (changed)
+### A11. Files of a version without the ones of the main version (changed)
 
 - **Problem:** the message was only on the screen for 3 seconds, and was easy to miss.
 - **Change:** a window says which file is needed.

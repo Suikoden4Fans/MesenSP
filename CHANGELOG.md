@@ -31,6 +31,8 @@ the test that keeps it fixed.
   - `BSR.W`, `BRA.W` and the conditional branches with a word were shown with a wrong size: "step over" and the call stack didn't work for them.
   - Steps by frame and line, and "run to interrupt", only ran one instruction.
   - Breakpoints on an odd address didn't stop for 16-bit values.
+- Debugger, all consoles ([findings](docs/research/application-findings.md), A2): in rare cases, the game stopped by itself while a debugger window was
+  open, or a window used the console's data while the game was running.
 
 ## 2.2.1.9
 

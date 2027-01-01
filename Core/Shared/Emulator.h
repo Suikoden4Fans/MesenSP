@@ -149,6 +149,7 @@ private:
 	std::function<IRenderingDevice*(void)> _initVideo;
 
 	void WaitForLock();
+	bool EndThreadPause();
 	void WaitForPauseEnd();
 
 	void ProcessAutoSaveState();

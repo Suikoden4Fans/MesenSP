@@ -70,6 +70,7 @@ class MdDebugger final : public IDebugger
 	uint64_t _stepClock = 0;
 	uint32_t _stepFrame = 0;
 	bool _hasStepFrame = false;
+	StepRequest _noStep;
 
 	string _cdlFile;
 
@@ -81,6 +82,10 @@ class MdDebugger final : public IDebugger
 	bool IsReturn(uint16_t op);
 	void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp);
 	void ProcessTimeSteps();
+
+	//The steps stop at the start of an instruction, except for the single cycles. When a window needs the debugger at this moment, they have to wait for the
+	//next instruction (see Debugger::SleepUntilResume).
+	StepRequest& GetAccessStep() { return _step->BreakNeeded == BreakType::User && _step->Type != StepType::CpuCycleStep ? _noStep : *_step; }
 	AddressInfo GetAbsoluteAddress(uint32_t addr);
 
 public:
