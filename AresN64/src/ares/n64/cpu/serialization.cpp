@@ -133,6 +133,6 @@ auto CPU::serialize(serializer& s) -> void {
   s(cop2.latch);
 
   if constexpr(Accuracy::CPU::Recompiler) {
-    recompiler.reset();
+    if(s.reading()) recompiler.reset();  //MesenSP: not when a state is made (the rewind function makes 2 in each second)
   }
 }

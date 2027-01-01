@@ -107,6 +107,16 @@
    stateKey.setRdramMapIdentity(rdram.mapIdentity);
    return stateKey;
  }
+--- a/ares/n64/cpu/serialization.cpp
++++ b/ares/n64/cpu/serialization.cpp
+@@ -133,6 +133,6 @@
+   s(cop2.latch);
+ 
+   if constexpr(Accuracy::CPU::Recompiler) {
+-    recompiler.reset();
++    if(s.reading()) recompiler.reset();  //MesenSP: not when a state is made (the rewind function makes 2 in each second)
+   }
+ }
 --- a/ares/n64/n64.hpp
 +++ b/ares/n64/n64.hpp
 @@ -2,6 +2,7 @@
@@ -180,6 +190,17 @@
    }
  
    if(dma.current.count) {
+--- a/ares/n64/rsp/serialization.cpp
++++ b/ares/n64/rsp/serialization.cpp
+@@ -55,7 +55,7 @@
+   s(vpu.divdp);
+ 
+   if constexpr(Accuracy::RSP::Recompiler) {
+-    recompiler.reset();
++    if(s.reading()) recompiler.reset();  //MesenSP: not when a state is made (the rewind function makes 2 in each second)
+   }
+ }
+ 
 --- a/ares/n64/vi/vi.cpp
 +++ b/ares/n64/vi/vi.cpp
 @@ -231,6 +231,7 @@

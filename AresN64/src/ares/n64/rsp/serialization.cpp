@@ -55,7 +55,7 @@ auto RSP::serialize(serializer& s) -> void {
   s(vpu.divdp);
 
   if constexpr(Accuracy::RSP::Recompiler) {
-    recompiler.reset();
+    if(s.reading()) recompiler.reset();  //MesenSP: not when a state is made (the rewind function makes 2 in each second)
   }
 }
 
