@@ -45,8 +45,9 @@ def build_cartridge(program, name, save="none", region="E"):
 	header[0x20:0x34] = ("MesenSP " + name).upper().encode()[:20].ljust(20)
 	header[0x3B:0x3F] = b"NED" + region.encode()
 	header[0x3F] = SAVES[save] << 4
-	cartridge = bytes(header) + boot + program
-	return cartridge.ljust(0x101000, b"\xFF")
+	cartridge = (bytes(header) + boot + program).ljust(0x101000, b"\xFF")
+	# Values that the "writes" program copies
+	return cartridge + bytes((i * 167 + (i >> 8) * 59 + 13) & 0xFF for i in range(0x2000))
 
 
 def swap(data, order):

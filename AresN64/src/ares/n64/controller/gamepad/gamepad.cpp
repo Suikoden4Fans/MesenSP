@@ -497,5 +497,8 @@ auto Gamepad::formatControllerPak() -> void {
 
 auto Gamepad::serialize(serializer& s) -> void {
   s(ram);
-  rumble(false);
+  //MesenSP: the vibration goes on (states are also made while the game runs, for the rewind function)
+  bool enable = motor && motor->enable();
+  s(enable);
+  rumble(enable);
 }

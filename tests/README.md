@@ -50,6 +50,11 @@ one of them. They need no BIOS. After a change in `src/`: `python3 tests/Dreamca
 them. They need no BIOS. After a change in `src/`: `python3 tests/PSX/build.py bin/psx` (needs `gcc-12-mipsel-linux-gnu` and `chdman`),
 then `bin/psx-check programs bin/psx tests/PSX/expected.txt --record`.
 
+`N64/` has 17 cartridges for the Nintendo 64 (`mise run test:n64`), in C and assembly, stored in `programs.zip`. They contain no code from
+Nintendo: they start with libdragon's boot program (public domain). After a change in `src/`: `python3 tests/N64/build.py bin/n64` (needs
+`gcc-12-mipsel-linux-gnu`), then `bin/n64-check programs bin/n64 tests/N64/expected.txt --record`. The graphics card draws the pictures, with
+results that don't depend on its type: this needs Vulkan (Mesa's software driver, `mesa-vulkan-drivers`, is enough).
+
 ## Working with the tests
 
 | Task | What it does |

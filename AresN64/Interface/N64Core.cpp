@@ -63,6 +63,9 @@ public:
 			//The debugger can stop a console in the middle of a frame: other threads can use this console then
 			_hasAccess = _isLocked || runningCore == core;
 		}
+		if(_hasAccess) {
+			N64Engine::SetThread();
+		}
 	}
 
 	~N64EngineLock()
@@ -113,10 +116,21 @@ N64Core::N64Core()
 N64Core::~N64Core()
 {
 	std::lock_guard<std::recursive_timed_mutex> lock(engineMutex);
+	N64Engine::SetThread();
 	if(activeCore == _impl.get()) {
 		N64Engine::Unload();
 		N64Engine::SetHost({});
 		activeCore = nullptr;
+	}
+}
+
+//From the console's order to the engine's
+static void SwapWords(std::vector<uint8_t>& data)
+{
+	data.resize((data.size() + 15) & ~15, 0xFF);
+	for(size_t i = 0; i < data.size(); i += 4) {
+		std::swap(data[i], data[i + 3]);
+		std::swap(data[i + 1], data[i + 2]);
 	}
 }
 
@@ -127,6 +141,7 @@ std::unique_ptr<N64Core> N64Core::Create(IN64CoreHost* host, N64Settings& settin
 	impl->Host = host;
 	impl->Settings = std::move(settings);
 	impl->RomInfo = ReadRomInfo(impl->Settings.Rom);
+	SwapWords(impl->Settings.Rom);
 	impl->IsPal = impl->Settings.Region == N64Region::Auto ? impl->RomInfo.IsPal : impl->Settings.Region == N64Region::Pal;
 	impl->SaveType = impl->Settings.SaveType == N64SaveType::Auto ? impl->RomInfo.SaveType : impl->Settings.SaveType;
 

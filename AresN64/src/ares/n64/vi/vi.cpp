@@ -231,6 +231,7 @@ auto VI::power(bool reset) -> void {
   io = {};
   refreshed = false;
   clockFraction = 0;
+  inactiveCounter = 0;  //MesenSP
 
   #if defined(VULKAN)
   gpuOutputValid = false;

@@ -30,6 +30,7 @@ private:
 	//Contents of the save files
 	vector<uint8_t> _savedData;
 	vector<uint8_t> _savedPaks[N64Input::DeviceCount];
+	string _saveName;
 	vector<uint8_t> _lastData;
 	uint32_t _saveDelay = 0;
 
@@ -48,7 +49,7 @@ private:
 
 public:
 	static vector<string> GetSupportedExtensions() { return { ".z64", ".n64", ".v64" }; }
-	static vector<string> GetSupportedSignatures() { return {}; }
+	static vector<string> GetSupportedSignatures() { return { "\x80\x37\x12\x40", "\x40\x12\x37\x80", "\x37\x80\x40\x12" }; } //The 3 orders of the bytes
 
 	N64Console(Emulator* emu);
 	virtual ~N64Console();

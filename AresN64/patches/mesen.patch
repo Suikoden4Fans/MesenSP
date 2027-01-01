@@ -1,3 +1,15 @@
+--- a/ares/n64/controller/gamepad/gamepad.cpp
++++ b/ares/n64/controller/gamepad/gamepad.cpp
+@@ -497,5 +497,8 @@
+ 
+ auto Gamepad::serialize(serializer& s) -> void {
+   s(ram);
+-  rumble(false);
++  //MesenSP: the vibration goes on (states are also made while the game runs, for the rewind function)
++  bool enable = motor && motor->enable();
++  s(enable);
++  rumble(enable);
+ }
 --- a/ares/n64/cpu/cpu.cpp
 +++ b/ares/n64/cpu/cpu.cpp
 @@ -83,6 +83,7 @@
@@ -145,6 +157,16 @@
    }
  
    if(dma.current.count) {
+--- a/ares/n64/vi/vi.cpp
++++ b/ares/n64/vi/vi.cpp
+@@ -231,6 +231,7 @@
+   io = {};
+   refreshed = false;
+   clockFraction = 0;
++  inactiveCounter = 0;  //MesenSP
+ 
+   #if defined(VULKAN)
+   gpuOutputValid = false;
 --- a/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_device.hpp
 +++ b/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_device.hpp
 @@ -146,6 +146,14 @@
@@ -162,6 +184,17 @@
  	// Sets VI register
  	void set_vi_register(VIRegister reg, uint32_t value);
  
+--- a/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.cpp
++++ b/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.cpp
+@@ -1130,7 +1130,7 @@
+ 	if ((state.flags & RASTERIZATION_MULTI_CYCLE_BIT) != 0)
+ 		return combiner_accesses_lod_frac(state.combiner[0]) || combiner_accesses_lod_frac(state.combiner[1]);
+ 	else
+-		return false;
++		return combiner_accesses_lod_frac(state.combiner[1]);  //MesenSP: was false, the value was then undefined
+ }
+ 
+ void Renderer::deduce_noise_state()
 --- a/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.hpp
 +++ b/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.hpp
 @@ -124,6 +124,7 @@

@@ -6,6 +6,7 @@
 //- without a graphics card that can be used, the console works, without the picture of this chip
 #include <n64/n64.hpp>
 #include "rdp_device.hpp"
+#include "thread_id.hpp"
 #include "N64Engine.h"
 
 namespace ares::Nintendo64
@@ -44,7 +45,6 @@ namespace ares::Nintendo64
 
 			GraphicsCard()
 			{
-				Util::set_thread_logging_interface(&loggingInterface);
 				if(!::Vulkan::Context::init_loader(nullptr)) {
 					return;
 				}
@@ -505,4 +505,10 @@ namespace ares::Nintendo64
 		}
 	}
 
+}
+
+void N64Engine::SetThread()
+{
+	Util::register_thread_index(0);
+	Util::set_thread_logging_interface(&ares::Nintendo64::loggingInterface);
 }

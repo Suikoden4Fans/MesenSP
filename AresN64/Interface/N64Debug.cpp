@@ -12,7 +12,7 @@ namespace N64Debug
 	bool isRspFrozen = false;
 }
 
-//In the order of the engine (offset ^ 3), like the memories
+//In the order of the engine (see N64Engine::GetByteOrder), like the memories
 struct FrozenMemory
 {
 	std::vector<uint8_t> Mask; //$FF for each frozen byte
@@ -64,7 +64,7 @@ void N64Engine::SetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool 
 		ReadMemory(id, offset, count, values.data());
 	}
 	for(uint32_t i = 0; i < count; i++) {
-		const uint32_t position = (offset + i) ^ 3;
+		const uint32_t position = (offset + i) ^ GetByteOrder(id);
 		if((frozen->Mask[position] != 0) != isFrozen) {
 			frozen->Mask[position] = isFrozen ? 0xFF : 0;
 			frozen->Count += isFrozen ? 1 : -1;
@@ -92,7 +92,7 @@ void N64Engine::GetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool*
 {
 	const FrozenMemory* frozen = GetFrozenMemory(id);
 	for(uint32_t i = 0; i < count; i++) {
-		out[i] = frozen && frozen->Count > 0 && offset + i < frozen->Mask.size() && frozen->Mask[(offset + i) ^ 3];
+		out[i] = frozen && frozen->Count > 0 && offset + i < frozen->Mask.size() && frozen->Mask[(offset + i) ^ GetByteOrder(id)];
 	}
 }
 
@@ -112,7 +112,7 @@ void N64Engine::RefreshFrozen()
 			uint8_t data[8];
 			ReadMemory(id, block, 8, data);
 			for(uint32_t i = 0; i < 8; i++) {
-				frozen->Data[(block + i) ^ 3] = data[i];
+				frozen->Data[(block + i) ^ GetByteOrder(id)] = data[i];
 			}
 		}
 	}
@@ -122,7 +122,7 @@ void N64Engine::UpdateFrozen(N64MemoryId id, uint32_t offset, uint8_t value)
 {
 	FrozenMemory* frozen = GetFrozenMemory(id);
 	if(frozen && frozen->Count > 0) {
-		frozen->Data[offset ^ 3] = value;
+		frozen->Data[offset ^ GetByteOrder(id)] = value;
 	}
 }
 

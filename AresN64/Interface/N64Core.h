@@ -254,7 +254,7 @@ public:
 	void SetVideoSettings(const N64VideoSettings& settings);
 
 	//The contents of the memories are in the order of the console only with these functions: the engine keeps groups of 4 bytes in the
-	//order of this computer (offset ^ 3). The processor's cache can have newer data than the RAM: these use it, too.
+	//order of this computer (offset ^ 3), except for the RSP's data. The processor's cache can have newer data than the RAM: these use it, too.
 	uint8_t* GetMemory(N64MemoryId id, uint32_t& size);
 	uint8_t ReadMemory(N64MemoryId id, uint32_t offset);
 	void ReadMemory(N64MemoryId id, uint32_t offset, uint32_t count, uint8_t* out);

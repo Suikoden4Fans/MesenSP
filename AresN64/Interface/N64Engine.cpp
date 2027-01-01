@@ -40,23 +40,6 @@ namespace ares
 
 namespace ares::Nintendo64
 {
-	//The cartridge, without a copy of it
-	struct RomFile : vfs::file
-	{
-		const std::vector<uint8_t>& rom;
-		u64 position = 0;
-
-		RomFile(const std::vector<uint8_t>& rom) : rom(rom) {}
-		auto data() const -> const u8* override { return rom.data(); }
-		auto data() -> u8* override { return nullptr; }
-		auto size() const -> u64 override { return rom.size(); }
-		auto offset() const -> u64 override { return position; }
-		auto resize(u64) -> bool override { return false; }
-		auto seek(s64 offset, vfs::index) -> void override { position = offset; }
-		auto read() -> u8 override { return position < rom.size() ? rom[position++] : 0; }
-		auto write(u8) -> void override {}
-	};
-
 	//ares' controller, with the buttons of this project instead of ares' own settings for the stick
 	struct Pad : Gamepad
 	{
@@ -71,11 +54,6 @@ namespace ares::Nintendo64
 		{
 			s(bank);
 			s(pakDetectLatched);
-			bool isMotorOn = motor && motor->enable();
-			s(isMotorOn);
-			if(s.reading() && motor) {
-				motor->setEnable(isMotorOn);
-			}
 		}
 	};
 
@@ -134,11 +112,11 @@ namespace ares::Nintendo64
 
 	//What the console's own boot program does before it starts the one of the cartridge (the PIF's ROM, which belongs to Nintendo,
 	//isn't a part of this project): see https://n64brew.dev/wiki/Initial_Program_Load
-	static auto boot(const std::vector<uint8_t>* rom, bool isReset) -> void
+	static auto boot(bool isReset) -> void
 	{
 		//The PIF and the security chip check each other: the processor's part of this talk
 		auto sendToPif = [](u8 command) {
-			pif.ramWriteCommand(command);
+			pif.ramWriteCommand(pif.ramReadCommand() | command);
 			pif.mainHLE();
 		};
 		pif.mainHLE();
@@ -157,7 +135,7 @@ namespace ares::Nintendo64
 		mi.lower(MI::IRQ::SP);
 		mi.lower(MI::IRQ::PI);
 		mi.lower(MI::IRQ::VI);
-		mi.lower(MI::IRQ::AI);
+		mi.raise(MI::IRQ::AI);
 
 		//The first word of the cartridge says how fast it can be read
 		u32 speed = cartridge.rom.read<Word>(0);
@@ -165,6 +143,7 @@ namespace ares::Nintendo64
 		pi.bsd1.pulseWidth = speed >> 8;
 		pi.bsd1.pageSize = speed >> 16;
 		pi.bsd1.releaseDuration = speed >> 20;
+		pi.io.pbusAddress = 0x1000'1000;
 
 		//The program of the cartridge runs from the RSP's memory
 		for(u32 address = 0x40; address < 0x1000; address += 4) {
@@ -186,9 +165,9 @@ namespace ares::Nintendo64
 		r[20].u64 = Region::PAL() ? 0 : 1; //S4: PAL, NTSC
 		r[21].u64 = isReset; //S5
 		r[22].u64 = seed; //S6
-		r[23].u64 = osInfo.bit(2); //S7: version
+		r[23].u64 = osInfo.bit(2) | (Region::PAL() ? 6 : 0); //S7: version
 		r[29].u64 = 0xffff'ffff'a400'1ff0; //SP
-		r[31].u64 = 0xffff'ffff'a400'1550; //RA
+		r[31].u64 = Region::PAL() ? 0xffff'ffff'a400'1554 : 0xffff'ffff'a400'1550; //RA
 		cpu.pipeline.setPc(0xffff'ffff'a400'0040);
 	}
 }
@@ -201,12 +180,32 @@ bool N64Engine::HasGraphics()
 	return vulkan.implementation != nullptr;
 }
 
+//The cartridge's memory is the one of N64Core, without a copy (up to 64 MB). When a game starts again, it keeps the changes that were
+//made in the memory viewer: Emulator::InitConsole copies them from the memory of the previous N64Core.
+static void AttachRom(std::vector<uint8_t>& rom)
+{
+	auto& memory = cartridge.rom;
+	memory.reset();
+	memory.data = rom.data();
+	memory.size = (u32)rom.size();
+	const u32 mask = bit::round(memory.size) - 1;
+	memory.maskByte = mask;
+	memory.maskHalf = mask & ~1;
+	memory.maskWord = mask & ~3;
+	memory.maskDual = mask & ~7;
+	if(memory.size > 0x03ff'0000) {
+		//The messages of homebrew programs use the end of this part of the memory map
+		pi.detach(cartridge.isviewer);
+	}
+}
+
 bool N64Engine::Load(const Options& options)
 {
 	Unload();
 	ares::platform = &enginePlatform;
 	_debug.reset();
 
+	Nintendo64::option("Recompiler", "true");
 	Nintendo64::option("Deterministic Entropy", "true");
 	Nintendo64::option("Expansion Pak", options.ExpansionPak ? "true" : "false");
 	vulkan.enable = true;
@@ -215,7 +214,6 @@ bool N64Engine::Load(const Options& options)
 	pak->setAttribute("title", options.Info->Title.c_str());
 	pak->setAttribute("region", options.IsPal ? "PAL" : "NTSC");
 	pak->setAttribute("cic", options.Info->SecurityChip.c_str());
-	pak->append("program.rom", std::make_shared<RomFile>(*options.Rom));
 	auto addSave = [&](const char* name, u32 size) {
 		std::vector<u8> empty(size, 0xff);
 		pak->append(name, empty);
@@ -243,10 +241,11 @@ bool N64Engine::Load(const Options& options)
 	}
 	cartridgeSlot.port->allocate();
 	cartridgeSlot.port->connect();
+	AttachRom(*options.Rom);
 
 	root->power(false);
 	vulkan.load();
-	boot(options.Rom, false);
+	boot(false);
 	return true;
 }
 
@@ -256,6 +255,7 @@ void N64Engine::Unload()
 		for(int i = 0; i < N64Input::DeviceCount; i++) {
 			SetDevice(i, N64DeviceType::None, N64PakType::None);
 		}
+		cartridge.rom.data = nullptr; //See AttachRom
 		root->unload();
 		root.reset();
 		ClearFrozen();
@@ -267,7 +267,7 @@ void N64Engine::Reset()
 {
 	root->power(true);
 	vulkan.load();
-	boot(nullptr, true);
+	boot(true);
 }
 
 //---- Controllers ----
@@ -447,6 +447,12 @@ void N64Engine::ReadMemory(N64MemoryId id, uint32_t offset, uint32_t count, uint
 	const uint32_t available = std::min(count, size - offset);
 	memset(out + available, 0, count - available);
 
+	const uint32_t order = GetByteOrder(id);
+	if(order == 0) {
+		memcpy(out, memory + offset, available);
+		return;
+	}
+
 	uint32_t i = 0;
 	if((offset & 3) == 0) {
 		for(; i + 4 <= available; i += 4) {
@@ -457,7 +463,7 @@ void N64Engine::ReadMemory(N64MemoryId id, uint32_t offset, uint32_t count, uint
 		}
 	}
 	for(; i < available; i++) {
-		out[i] = memory[(offset + i) ^ 3];
+		out[i] = memory[(offset + i) ^ order];
 	}
 
 	if(id == N64MemoryId::WorkRam) {
@@ -490,7 +496,7 @@ void N64Engine::WriteMemory(N64MemoryId id, uint32_t offset, uint8_t value)
 	if(!memory || offset >= size) {
 		return;
 	}
-	memory[offset ^ 3] = value;
+	memory[offset ^ GetByteOrder(id)] = value;
 	UpdateFrozen(id, offset, value);
 
 	if(id == N64MemoryId::WorkRam) {

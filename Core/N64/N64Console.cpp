@@ -21,6 +21,7 @@
 #include "Shared/RewindManager.h"
 #include "Shared/Audio/SoundMixer.h"
 #include "Shared/Video/VideoDecoder.h"
+#include "Utilities/FolderUtilities.h"
 #include "Utilities/HexUtilities.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/sha1.h"
@@ -62,6 +63,7 @@ LoadRomResult N64Console::LoadRom(VirtualFile& romFile)
 	}
 	_core->SetVideoSettings(GetVideoSettings());
 
+	_saveName = FolderUtilities::GetFilename(romFile.GetFileName(), false);
 	LoadBattery();
 	RegisterMemory();
 	_controlManager.reset(new N64ControlManager(_emu));
@@ -138,7 +140,7 @@ void N64Console::LoadControllerPak(int port)
 {
 	_savedPaks[port] = _core->GetControllerPak(port);
 	if(!_savedPaks[port].empty()) {
-		vector<uint8_t> data = _emu->GetBatteryManager()->LoadBattery(GetPakExtension(port));
+		vector<uint8_t> data = _emu->GetBatteryManager()->LoadBattery(_saveName + GetPakExtension(port));
 		if(data.size() == _savedPaks[port].size()) {
 			_core->SetControllerPak(port, data);
 			_savedPaks[port] = data;
@@ -180,7 +182,7 @@ void N64Console::SaveBattery()
 	for(int i = 0; i < N64Input::DeviceCount; i++) {
 		vector<uint8_t> pak = _core->GetControllerPak(i);
 		if(!pak.empty() && pak != _savedPaks[i]) {
-			batteryManager->SaveBattery(GetPakExtension(i), pak.data(), (uint32_t)pak.size());
+			batteryManager->SaveBattery(_saveName + GetPakExtension(i), pak.data(), (uint32_t)pak.size());
 			_savedPaks[i] = pak;
 		}
 	}

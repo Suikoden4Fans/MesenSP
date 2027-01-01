@@ -293,6 +293,9 @@ static void test_video(void)
 		}
 		RESULT(0) = mode + 1;
 		while(RESULT(1) == mode) {
+			if(mode == 4) {
+				continue; /* The video chip is off: it doesn't count the lines */
+			}
 			wait_vblank();
 			if(mode == 2) {
 				/* One half of the lines at a time */
@@ -445,6 +448,13 @@ static void draw_scene(u32 frame)
 	command(0x35000000 | (2 << 19) | (4 << 9), (4 << 14) | (4 << 4));
 	command(0x32000000, (15 << 14) | (15 << 2));
 	command(0x24000000 | (180 << 14) | (212 << 2), (116 << 14) | (188 << 2));
+	command(0, (512 << 16) | 512);
+
+	/* Another one: the fraction of the mipmaps (255 without mipmaps) says how much of it can be seen */
+	command(0x27000000, 0);
+	command(0x2F000C00, 0x00404040);
+	command(0x3C000000 | (8 << 20) | (16 << 15) | (7 << 12) | (7 << 9) | (6 << 5) | 1, (8u << 28) | (15 << 24) | (1 << 21) | (0 << 18) | (7 << 15) | (7 << 12) | (7 << 9) | (7 << 6) | (7 << 3) | 7);
+	command(0x24000000 | (260 << 14) | (212 << 2), (228 << 14) | (188 << 2));
 	command(0, (512 << 16) | 512);
 	run_commands();
 }
@@ -859,14 +869,14 @@ static void test_writes(void)
 		}
 		__asm__ volatile(
 			".set push\n.set mips3\n.set gp=64\n.set hardfloat\n.set fp=64\n.set noreorder\n"
-			"dsll $8, %1, 24\nor $8, $8, %1\n"
+			"dsll32 $8, %1, 0\ndsll32 $9, %1, 0\ndsrl32 $9, $9, 0\nor $8, $8, $9\n"
 			"sd $8, 0xC0(%0)\nsd $8, 0xC8(%0)\nsd $8, 0xE0(%2)\nsd $8, 0xE8(%2)\n"
 			"swl %1, 0x101(%0)\nswr %1, 0x106(%0)\nsdl $8, 0x10B(%0)\nsdr $8, 0x114(%0)\n"
-			"mtc1 %1, $f0\nswc1 $f0, 0x120(%0)\nswc1 $f0, 0x124(%2)\ndmtc1 $8, $f2\nsdc1 $f2, 0x128(%0)\nsdc1 $f2, 0x130(%2)\n"
-			"ll $8, 0x140(%0)\nmove $8, %1\nsc $8, 0x140(%0)\n.set pop"
+			"mtc1 %1, $f0\nswc1 $f0, 0x120(%0)\nswc1 $f0, 0x130(%2)\ndmtc1 $8, $f2\nsdc1 $f2, 0x140(%0)\nsdc1 $f2, 0x150(%2)\n"
+			"ll $8, 0x160(%0)\nmove $8, %1\nsc $8, 0x160(%0)\n.set pop"
 			:
 			: "r"(target), "r"(value), "r"(direct)
-			: "$8", "memory");
+			: "$8", "$9", "memory");
 
 		/* Copies by the other parts of the console */
 		for(u32 i = 0; i < 256; i++) {
@@ -882,7 +892,7 @@ static void test_writes(void)
 		SP_DRAM_ADDR = WRITE_TARGET + 0x180;
 		SP_WR_LEN = 63;
 		sp_dma_wait();
-		pi_copy(CARTRIDGE + 0x1000 + (v & 0xFFE), (void*)CACHED(WRITE_TARGET + 0x200), 64, 0);
+		pi_copy(CARTRIDGE + 0x101000 + (v & 0xFFE), (void*)CACHED(WRITE_TARGET + 0x200), 64, 0);
 		clear_pif();
 		pif_data[0] = (u8)v;
 		cache_write(pif_data, 64);
@@ -939,6 +949,9 @@ void main(void)
 	}
 	PI_STATUS = 3;
 	MI_MASK = 0x555; /* No interrupts */
+	si_wait();
+	REG32(0xBFC007FC) = 8; /* The start is done: without this, the PIF stops the processor after 5 seconds */
+	si_wait();
 	switch(TEST) {
 		case TEST_PROCESSOR: test_processor(); break;
 		case TEST_VIDEO: test_video(); break;

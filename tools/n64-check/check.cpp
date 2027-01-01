@@ -29,6 +29,8 @@
 #define private public
 #define protected public
 #include "Shared/Emulator.h"
+#include "Shared/Audio/SoundMixer.h"
+#include "Shared/Audio/SoundResampler.h"
 #include "Shared/BaseControlDevice.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "N64/N64Console.h"
@@ -42,7 +44,6 @@
 #include "Debugger/Debugger.h"
 #include "Debugger/IDebugger.h"
 #include "Debugger/MemoryDumper.h"
-#include "Shared/Audio/SoundMixer.h"
 #include "Shared/BatteryManager.h"
 #include "Shared/CheatManager.h"
 #include "Shared/EmuSettings.h"
@@ -257,7 +258,7 @@ static uint32_t GetRamChecksum(TestConsole& test)
 	return GetChecksum(checksums);
 }
 
-static constexpr uint32_t FrameCount = 90;
+static constexpr uint32_t FrameCount = 120;
 
 enum class RunMode
 {
@@ -331,7 +332,7 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		std::sort(files.begin(), files.end());
 
 		std::ofstream out(listFile);
-		out << "# Program (tests/N64/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of 90 frames\n";
+		out << "# Program (tests/N64/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of 120 frames\n";
 		for(const fs::path& path : files) {
 			ProgramResult result;
 			if(!RunProgram(path, result)) {

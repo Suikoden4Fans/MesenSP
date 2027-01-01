@@ -1130,7 +1130,7 @@ static bool combiner_uses_lod_frac(const StaticRasterizationState &state)
 	if ((state.flags & RASTERIZATION_MULTI_CYCLE_BIT) != 0)
 		return combiner_accesses_lod_frac(state.combiner[0]) || combiner_accesses_lod_frac(state.combiner[1]);
 	else
-		return false;
+		return combiner_accesses_lod_frac(state.combiner[1]);  //MesenSP: was false, the value was then undefined
 }
 
 void Renderer::deduce_noise_state()

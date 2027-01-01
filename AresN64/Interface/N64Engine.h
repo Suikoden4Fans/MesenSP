@@ -12,7 +12,7 @@ namespace N64Engine
 
 	struct Options
 	{
-		const std::vector<uint8_t>* Rom;
+		std::vector<uint8_t>* Rom; //In the engine's order (see N64Core::GetMemory)
 		const N64RomInfo* Info;
 		bool IsPal;
 		N64SaveType SaveType;
@@ -20,6 +20,8 @@ namespace N64Engine
 	};
 
 	void SetHost(const Host& host);
+	//Another thread uses the engine from now on (only one at a time does)
+	void SetThread();
 	void LogMessage(bool isError, const char* message);
 
 	bool Load(const Options& options);
@@ -37,6 +39,9 @@ namespace N64Engine
 	void GetScreenPosition(uint32_t& line, uint32_t& clock);
 
 	uint8_t* GetMemory(N64MemoryId id, uint32_t& size);
+	//The engine keeps each group of 4 bytes in the order of this computer, except for the RSP's data: byte 0 is at position 0 ^ 3
+	constexpr uint32_t GetByteOrder(N64MemoryId id)
+	{ return id == N64MemoryId::RspDmem ? 0 : 3; }
 	void ReadMemory(N64MemoryId id, uint32_t offset, uint32_t count, uint8_t* out);
 	void WriteMemory(N64MemoryId id, uint32_t offset, uint8_t value);
 

@@ -7,7 +7,8 @@ ISC (`src/LICENSE`). The pictures are drawn by [paraLLEl-RDP](https://github.com
 - `src/`: copies of ares' files (commit `6925524f48444ff7bb637d6c4ce92a09e349de05`, 31 December 2026). Only the files that the
   Nintendo 64 needs are here.
 - `patches/mesen.patch`: this project's changes to them, which are already in `src/`: calls to the memory viewer's and the debugger's
-  code, the number of clocks since the start, and what the save states need from the graphics card.
+  code, the number of clocks since the start, what the save states need from the graphics card and the controllers (vibration), and
+  three corrections (`docs/research/n64-verification-findings.md`).
 - `Interface/`: this project's code around it.
   - `N64Core`: the only class that the rest of the emulator uses (`Core/N64` calls it).
   - `N64Engine`: what `N64Core` needs from ares: start, frames, controllers, memories, cheats, states.

@@ -743,6 +743,25 @@ MALLOC_PERTURB_=170 MallocPreScribble=1 bin/psx-check programs bin/psx tests/PSX
 bin/psx-check features bin/psx
 '''
 
+[tasks."test:n64"]
+description = "Nintendo 64 (ares' core with paraLLEl-RDP, with the changes of AresN64/patches): 17 cartridges (tests/N64: processor, video modes, graphics chip, RSP, sound, controllers, 5 types of saves, writes, memory, 3 orders of bytes) vs the recorded pictures, RAM and sound, also with the memory viewer and with garbage in new memory; then controllers, accessories, mouse, cheats, frozen memory, memory viewer, saves, files, save states, rewind and 2 consoles at the same time. No BIOS needed, but Vulkan (Mesa's software driver is enough: VK_ICD_FILENAMES)."
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I AresN64/vendor.py check
+rm -rf bin/n64 && mkdir -p bin/n64
+python3 -I -m zipfile -e tests/N64/programs.zip bin/n64
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/n64-check/check.cpp "$lib" -pthread -o bin/n64-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/n64-check programs bin/n64 tests/N64/expected.txt
+# New memory isn't always filled with zeros (Linux: glibc's MALLOC_PERTURB_, macOS: MallocPreScribble)
+MALLOC_PERTURB_=170 MallocPreScribble=1 bin/n64-check programs bin/n64 tests/N64/expected.txt
+bin/n64-check features bin/n64
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]
