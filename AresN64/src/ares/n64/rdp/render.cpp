@@ -615,12 +615,26 @@ auto RDP::syncTile() -> void {
 
 //0x29
 auto RDP::syncFull() -> void {
+  //MesenSP: the rest is in finish(), later
   if(!command.crashed) {
-    mi.raise(MI::IRQ::DP);
+    //the list of events starts at the last time that the processor gave the other chips their time
+    s64 elapsed = sender == &rsp ? cpu.synchronizingClocks + rsp.Thread::clock : cpu.Thread::clock;
+    cpu.queueInsert(Queue::DP_Finished, (elapsed > 0 ? elapsed : 0) + FinishClocks);
+    isLastCommand = true;
+  } else {
+    command.startGclk = 0;
+  }
+}
+
+//MesenSP
+auto RDP::finish() -> void {
+  if(command.crashed) return;
+  mi.raise(MI::IRQ::DP);
+  if(isLastCommand) {
     command.bufferBusy = 0;
     command.pipeBusy = 0;
+    command.startGclk = 0;
   }
-  command.startGclk = 0;
 }
 
 //0x2a

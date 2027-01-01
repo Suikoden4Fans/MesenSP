@@ -88,6 +88,7 @@ auto CPU::synchronize() -> void {
   Thread::clock = 0;
   countClock = 0;
   jitClockTarget = 0;
+  synchronizingClocks = clocks;  //MesenSP
 
    vi.clock -= clocks;
    ai.clock -= clocks;
@@ -117,6 +118,7 @@ auto CPU::synchronize() -> void {
     case Queue::DD_BM_Request:  return dd.bmRequest();
     case Queue::DD_Motor_Mode:  return dd.motorChange();
     case Queue::GDB_Poll:      return cpu.gdbPoll();
+    case Queue::DP_Finished:   return rdp.finish();  //MesenSP
     }
   });
 

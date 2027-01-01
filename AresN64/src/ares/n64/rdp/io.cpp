@@ -66,6 +66,7 @@ auto RDP::readWord(u32 address, Thread& thread) -> u32 {
 }
 
 auto RDP::writeWord(u32 address, u32 data_, Thread& thread) -> void {
+  sender = &thread;  //MesenSP
   address = (address & 0x1f) >> 2;
   n32 data = data_;
 
@@ -198,6 +199,7 @@ auto RDP::flushCommands() -> void {
   command.bufferBusy = 1;
   command.pipeBusy = 1;
   command.startGclk = 1;
+  isLastCommand = false;  //MesenSP
   if(command.end > command.current) {
     if(!mapIdentityWarned && !rdram.mapIdentity) {
       debug(unusual, "[RDP] started while RDRAM DeviceId map is non-identity");

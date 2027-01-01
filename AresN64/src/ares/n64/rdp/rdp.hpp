@@ -23,6 +23,13 @@ struct RDP : Thread, Memory::RCP<RDP> {
   auto main() -> void;
   auto power(bool reset) -> void;
   auto crash(const char *reason) -> void;
+  auto finish() -> void;  //MesenSP
+
+  //MesenSP: the commands run at once here. The console needs time for them: games expect that the RSP, which sends
+  //them, is done before the interrupt of the last command (Sync_Full) comes.
+  static constexpr u32 FinishClocks = 16000;  //85 microseconds
+  Thread* sender = nullptr;  //the processor that sent the commands
+  bool isLastCommand = false;  //no commands came after Sync_Full
 
   //render.cpp
   auto render() -> void;

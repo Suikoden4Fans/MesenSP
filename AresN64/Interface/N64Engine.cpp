@@ -646,6 +646,12 @@ namespace ares::Nintendo64
 			N64Engine::SetCurrentBlock(isActive, isConditional, endAddress);
 		}
 	}
+
+	//And this came after the block
+	static auto serializeGraphics(serializer& s) -> void
+	{
+		s(rdp.isLastCommand);
+	}
 }
 
 void N64Engine::SaveState(std::vector<uint8_t>& out)
@@ -654,6 +660,7 @@ void N64Engine::SaveState(std::vector<uint8_t>& out)
 	serializeMore(s);
 	serializeInstruction(s);
 	serializeBlock(s);
+	serializeGraphics(s);
 	out.insert(out.end(), s.data(), s.data() + s.size());
 }
 
@@ -674,6 +681,10 @@ bool N64Engine::LoadState(const uint8_t* data, uint32_t size)
 		serializeBlock(s);
 	} else {
 		SetCurrentBlock(false, false, 0);
+	}
+	rdp.isLastCommand = false;
+	if(s.size() < size) {
+		serializeGraphics(s);
 	}
 	vi.refreshed = false;
 	RefreshFrozen();

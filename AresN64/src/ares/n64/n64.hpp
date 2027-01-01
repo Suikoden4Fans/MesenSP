@@ -93,6 +93,7 @@ namespace ares::Nintendo64 {
       DD_BM_Request,
       DD_Motor_Mode,
       GDB_Poll,
+      DP_Finished,  //MesenSP
     };
   };
   extern Queue queue;

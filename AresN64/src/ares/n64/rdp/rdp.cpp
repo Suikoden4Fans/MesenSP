@@ -60,6 +60,7 @@ auto RDP::power(bool reset) -> void {
   fillRectangle_ = {};
   io.bist = {};
   io.test = {};
+  isLastCommand = false;  //MesenSP
   if(!reset) mapIdentityWarned = 0;
 }
 

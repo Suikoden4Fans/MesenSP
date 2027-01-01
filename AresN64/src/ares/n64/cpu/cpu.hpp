@@ -43,6 +43,7 @@ struct CPU : Thread {
   auto effectiveCount() const -> u64 { return (scc.count + pendingCount()) & CountMask; }
   auto forceSynchronize() -> void;
   auto updateClockTarget() -> void;  //MesenSP
+  s64 synchronizingClocks = 0;  //MesenSP: the time that the other chips get in synchronize()
   auto setInterruptPending(u32 bit, bool value) -> void;
   auto interruptPoll() -> void;
 

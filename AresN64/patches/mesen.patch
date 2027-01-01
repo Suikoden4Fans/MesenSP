@@ -30,7 +30,7 @@
    while(!vi.refreshed && GDB::server.reportPC(ipu.pc & 0xFFFFFFFF)) {
      if(instruction()) synchronize();
    }
-@@ -83,6 +84,7 @@
+@@ -83,9 +84,11 @@
  auto CPU::synchronize() -> void {
    auto clocks = Thread::clock;
    auto counted = countClock;
@@ -38,7 +38,11 @@
    Thread::clock = 0;
    countClock = 0;
    jitClockTarget = 0;
-@@ -95,6 +97,7 @@
++  synchronizingClocks = clocks;  //MesenSP
+ 
+    vi.clock -= clocks;
+    ai.clock -= clocks;
+@@ -95,6 +98,7 @@
    vi.main();
    ai.main();
    rsp.main();
@@ -46,7 +50,15 @@
    rdp.main();
    pif.main();
  
-@@ -157,18 +160,11 @@
+@@ -114,6 +118,7 @@
+     case Queue::DD_BM_Request:  return dd.bmRequest();
+     case Queue::DD_Motor_Mode:  return dd.motorChange();
+     case Queue::GDB_Poll:      return cpu.gdbPoll();
++    case Queue::DP_Finished:   return rdp.finish();  //MesenSP
+     }
+   });
+ 
+@@ -157,18 +162,11 @@
    auto access = devirtualize<Read, Word>(ipu.pc);
    if(!access) return true;
  
@@ -67,7 +79,7 @@
        block->execute(*this);
        return Thread::clock >= jitClockTarget;
      }
-@@ -184,6 +180,18 @@
+@@ -184,6 +182,18 @@
    return true;
  }
  
@@ -86,7 +98,7 @@
  auto CPU::instructionPrologue(u64 address, u32 instruction) -> void {
    debugger.instruction(address, instruction);
  }
-@@ -205,6 +213,7 @@
+@@ -205,6 +215,7 @@
  
  auto CPU::power(bool reset) -> void {
    Thread::reset();
@@ -96,15 +108,16 @@
    context.mode = Context::Mode::Kernel;
 --- a/ares/n64/cpu/cpu.hpp
 +++ b/ares/n64/cpu/cpu.hpp
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,8 @@
    auto pendingCount() const -> u64 { return (Thread::clock - countClock) >> 1; }
    auto effectiveCount() const -> u64 { return (scc.count + pendingCount()) & CountMask; }
    auto forceSynchronize() -> void;
 +  auto updateClockTarget() -> void;  //MesenSP
++  s64 synchronizingClocks = 0;  //MesenSP: the time that the other chips get in synchronize()
    auto setInterruptPending(u32 bit, bool value) -> void;
    auto interruptPoll() -> void;
  
-@@ -1070,6 +1071,10 @@
+@@ -1070,6 +1072,10 @@
        auto watchpointsActive() const -> bool { return data.bit(25); }
        auto setWatchpointsActive(bool value) -> void { data.bit(25) = value; }
  
@@ -115,7 +128,7 @@
        auto rdramMapIdentity() const -> bool { return data.bit(26); }
        auto setRdramMapIdentity(bool value) -> void { data.bit(26) = value; }
  
-@@ -1252,6 +1257,7 @@
+@@ -1252,6 +1258,7 @@
    } recompiler{*this};
    s64 jitClockTarget = 0;
    s64 countClock = 0;
@@ -212,6 +225,14 @@
  #include <xxhash.h>
  #include <float.h>
  #include <ares/ares.hpp>
+@@ -92,6 +93,7 @@
+       DD_BM_Request,
+       DD_Motor_Mode,
+       GDB_Poll,
++      DP_Finished,  //MesenSP
+     };
+   };
+   extern Queue queue;
 --- a/ares/n64/pi/dma.cpp
 +++ b/ares/n64/pi/dma.cpp
 @@ -26,6 +26,8 @@
@@ -241,6 +262,81 @@
  }
  
  auto PIF::dmaWrite(u32 address, u32 ramAddress) -> void {
+--- a/ares/n64/rdp/io.cpp
++++ b/ares/n64/rdp/io.cpp
+@@ -66,6 +66,7 @@
+ }
+ 
+ auto RDP::writeWord(u32 address, u32 data_, Thread& thread) -> void {
++  sender = &thread;  //MesenSP
+   address = (address & 0x1f) >> 2;
+   n32 data = data_;
+ 
+@@ -198,6 +199,7 @@
+   command.bufferBusy = 1;
+   command.pipeBusy = 1;
+   command.startGclk = 1;
++  isLastCommand = false;  //MesenSP
+   if(command.end > command.current) {
+     if(!mapIdentityWarned && !rdram.mapIdentity) {
+       debug(unusual, "[RDP] started while RDRAM DeviceId map is non-identity");
+--- a/ares/n64/rdp/rdp.cpp
++++ b/ares/n64/rdp/rdp.cpp
+@@ -60,6 +60,7 @@
+   fillRectangle_ = {};
+   io.bist = {};
+   io.test = {};
++  isLastCommand = false;  //MesenSP
+   if(!reset) mapIdentityWarned = 0;
+ }
+ 
+--- a/ares/n64/rdp/rdp.hpp
++++ b/ares/n64/rdp/rdp.hpp
+@@ -23,6 +23,13 @@
+   auto main() -> void;
+   auto power(bool reset) -> void;
+   auto crash(const char *reason) -> void;
++  auto finish() -> void;  //MesenSP
++
++  //MesenSP: the commands run at once here. The console needs time for them: games expect that the RSP, which sends
++  //them, is done before the interrupt of the last command (Sync_Full) comes.
++  static constexpr u32 FinishClocks = 16000;  //85 microseconds
++  Thread* sender = nullptr;  //the processor that sent the commands
++  bool isLastCommand = false;  //no commands came after Sync_Full
+ 
+   //render.cpp
+   auto render() -> void;
+--- a/ares/n64/rdp/render.cpp
++++ b/ares/n64/rdp/render.cpp
+@@ -615,12 +615,26 @@
+ 
+ //0x29
+ auto RDP::syncFull() -> void {
++  //MesenSP: the rest is in finish(), later
+   if(!command.crashed) {
+-    mi.raise(MI::IRQ::DP);
++    //the list of events starts at the last time that the processor gave the other chips their time
++    s64 elapsed = sender == &rsp ? cpu.synchronizingClocks + rsp.Thread::clock : cpu.Thread::clock;
++    cpu.queueInsert(Queue::DP_Finished, (elapsed > 0 ? elapsed : 0) + FinishClocks);
++    isLastCommand = true;
++  } else {
++    command.startGclk = 0;
++  }
++}
++
++//MesenSP
++auto RDP::finish() -> void {
++  if(command.crashed) return;
++  mi.raise(MI::IRQ::DP);
++  if(isLastCommand) {
+     command.bufferBusy = 0;
+     command.pipeBusy = 0;
++    command.startGclk = 0;
+   }
+-  command.startGclk = 0;
+ }
+ 
+ //0x2a
 --- a/ares/n64/rsp/dma.cpp
 +++ b/ares/n64/rsp/dma.cpp
 @@ -5,8 +5,11 @@
