@@ -147,7 +147,7 @@ struct CodeLineData
 	uint16_t Flags;
 
 	EffectiveAddressInfo EffectiveAddress;
-	uint32_t Value;
+	uint64_t Value;
 	CpuType LineCpuType;
 
 	uint8_t ByteCode[8];
@@ -569,5 +569,6 @@ struct DebugControllerState
 enum class ByteCodeFormat
 {
 	Bytes,
-	HexValue
+	HexValue,
+	BigEndianHexValue
 };

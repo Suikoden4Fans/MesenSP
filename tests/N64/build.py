@@ -26,11 +26,11 @@ TESTS = ["processor", "video", "graphics", "rsp", "sound", "input", "saves", "wr
 SAVES = {"none": 0, "eeprom4k": 1, "eeprom16k": 2, "sram": 3, "flash": 5, "sram128k": 6}
 
 
-def build_program(test, folder):
+def build_program(folder, files, *options):
 	base = os.path.join(folder, "program")
 	flags = "-EB -march=vr4300 -mabi=32 -mno-abicalls -fno-pic -msoft-float -G0 -mno-shared -O2 -ffreestanding -nostdlib -fno-builtin -fno-stack-protector -fno-strict-aliasing -Wall -Wextra -Wno-unused-function -Wno-main".split()
-	sources = [os.path.join(SRC, name) for name in ("start.s", "main.c", "rsp.s", "math.c")]
-	subprocess.run([GCC, *flags, "-DTEST=%d" % test, "-Wl,-EB", "-Wl,-T," + os.path.join(SRC, "test.ld"), "-Wl,--build-id=none", *sources, "-o", base + ".elf"], check=True)
+	sources = [os.path.join(SRC, name) for name in files]
+	subprocess.run([GCC, *flags, *options, "-Wl,-EB", "-Wl,-T," + os.path.join(SRC, "test.ld"), "-Wl,--build-id=none", *sources, "-o", base + ".elf"], check=True)
 	subprocess.run([PREFIX + "objcopy", "-O", "binary", base + ".elf", base + ".bin"], check=True)
 	with open(base + ".bin", "rb") as f:
 		return f.read()
@@ -63,7 +63,7 @@ def main():
 	files = {}
 	with tempfile.TemporaryDirectory() as temp:
 		for index, name in enumerate(TESTS):
-			program = build_program(index, temp)
+			program = build_program(temp, ("start.s", "main.c", "rsp.s", "math.c"), "-DTEST=%d" % index)
 			if name == "saves":
 				for save in SAVES:
 					if save != "none":
@@ -75,6 +75,7 @@ def main():
 			if name == "memory":
 				files["memory.n64"] = swap(files["memory.z64"], (3, 2, 1, 0))
 				files["memory.v64"] = swap(files["memory.z64"], (1, 0))
+		files["debug.z64"] = build_cartridge(build_program(temp, ("debug.s",)), "debug")
 
 	with zipfile.ZipFile(os.path.join(HERE, "programs.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
 		for name, content in files.items():

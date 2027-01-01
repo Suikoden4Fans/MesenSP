@@ -581,6 +581,8 @@ namespace Mesen.Interop
 				case MemoryType.N64RspDmem:
 				case MemoryType.N64RspImem:
 				case MemoryType.N64PrgRom:
+				case MemoryType.N64SaveRam:
+				case MemoryType.N64PifRam:
 					return true;
 
 				//Saturn

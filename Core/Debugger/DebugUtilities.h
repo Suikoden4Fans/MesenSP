@@ -93,9 +93,11 @@ public:
 			case CpuType::DreamcastSh4:
 			case CpuType::DreamcastArm7:
 			case CpuType::Psx:
+				return ByteCodeFormat::HexValue;
+
 			case CpuType::N64:
 			case CpuType::N64Rsp:
-				return ByteCodeFormat::HexValue;
+				return ByteCodeFormat::BigEndianHexValue;
 		}
 
 		return ByteCodeFormat::Bytes;
@@ -595,7 +597,7 @@ public:
 	{
 		return (
 			SupportsAccessInfo(memType) || memType == MemoryType::DreamcastWorkRam || memType == MemoryType::DreamcastSoundRam || memType == MemoryType::DreamcastBootRom ||
-			memType == MemoryType::N64WorkRam || memType == MemoryType::N64RspImem);
+			memType == MemoryType::N64WorkRam || memType == MemoryType::N64RspDmem || memType == MemoryType::N64RspImem);
 	}
 
 	//The addresses that the debugger uses don't have the bits that only select how the memory is used: this adds the ones that games use

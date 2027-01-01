@@ -35,6 +35,9 @@ struct N64Core::Impl
 	};
 	std::vector<FrozenByte> StoredFrozenBytes;
 
+	Hooks ActiveHooks;
+	void UpdateHooks();
+
 	bool Load();
 	bool Activate();
 	void Suspend();
@@ -81,6 +84,31 @@ public:
 static void LogMessage(void* context, bool isError, const char* message)
 {
 	((N64Core::Impl*)context)->Host->ProcessLogMessage(isError, message);
+}
+
+static IN64CoreHost* GetHost(void* context)
+{
+	return ((N64Core::Impl*)context)->Host;
+}
+
+static N64Engine::DebugHost GetDebugHost(N64Core::Impl* core)
+{
+	N64Engine::DebugHost out;
+	out.Context = core;
+	out.ProcessInstruction = [](void* context, uint32_t address, uint32_t opCode) { return GetHost(context)->ProcessInstruction(address, opCode); };
+	out.ProcessInterrupt = [](void* context, uint32_t returnAddress, uint32_t address, bool isInterrupt) { GetHost(context)->ProcessInterrupt(returnAddress, address, isInterrupt); };
+	out.ProcessRead = [](void* context, uint32_t address, uint32_t value, uint8_t size, bool isDma) {
+		GetHost(context)->ProcessRead(address, value, size, isDma);
+		return value;
+	};
+	out.ProcessWrite = [](void* context, uint32_t address, uint32_t value, uint8_t size, bool isDma) {
+		GetHost(context)->ProcessWrite(address, value, size, isDma);
+		return value;
+	};
+	out.ProcessRspInstruction = [](void* context, uint32_t address, uint32_t opCode) { return GetHost(context)->ProcessRspInstruction(address, opCode); };
+	out.ProcessRspRead = [](void* context, uint32_t address, uint32_t value, uint8_t size, bool isDma) { GetHost(context)->ProcessRspRead(address, value, size, isDma); };
+	out.ProcessRspWrite = [](void* context, uint32_t address, uint32_t value, uint8_t size, bool isDma) { GetHost(context)->ProcessRspWrite(address, value, size, isDma); };
+	return out;
 }
 
 static std::vector<uint8_t> ReadAll(N64MemoryId id)
@@ -170,6 +198,9 @@ std::unique_ptr<N64Core> N64Core::Create(IN64CoreHost* host, N64Settings& settin
 bool N64Core::Impl::Load()
 {
 	N64Engine::SetHost({ this, LogMessage });
+	N64Engine::SetDebugHost(GetDebugHost(this));
+	N64Engine::SetInstructionHooks(false, false);
+	N64Engine::SetAccessHooks(false, false);
 	N64Engine::SetVideoSettings(Video);
 
 	N64Engine::Options options = {};
@@ -235,6 +266,7 @@ bool N64Core::Impl::Activate()
 	}
 
 	activeCore = this;
+	UpdateHooks();
 	Host->ProcessMemoryMoved();
 	if(!ReadState(StoredState.data(), (uint32_t)StoredState.size())) {
 		Host->ProcessLogMessage(true, "The game can't continue.");
@@ -382,6 +414,119 @@ void N64Core::GetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool* o
 	} else {
 		memset(out, 0, count * sizeof(bool));
 	}
+}
+
+//---- Debugger ----
+
+void N64Core::Impl::UpdateHooks()
+{
+	N64Engine::SetInstructionHooks(ActiveHooks.Instructions, ActiveHooks.RspInstructions);
+	N64Engine::SetAccessHooks(ActiveHooks.Accesses, ActiveHooks.RspAccesses);
+}
+
+void N64Core::SetHooks(const Hooks& hooks)
+{
+	_impl->ActiveHooks = hooks;
+	if(activeCore == _impl.get()) {
+		_impl->UpdateHooks();
+	}
+}
+
+N64Registers N64Core::GetRegisters()
+{
+	return activeCore == _impl.get() ? N64Engine::GetRegisters() : N64Registers();
+}
+
+void N64Core::SetRegisters(const N64Registers& regs)
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::SetRegisters(regs);
+	}
+}
+
+uint64_t N64Core::GetRegister(int id)
+{
+	return activeCore == _impl.get() ? N64Engine::GetRegister(id) : 0;
+}
+
+uint32_t N64Core::GetInstructionAddress()
+{
+	return activeCore == _impl.get() ? N64Engine::GetInstructionAddress() : 0;
+}
+
+uint64_t N64Core::GetInstructionClock()
+{
+	return activeCore == _impl.get() ? N64Engine::GetInstructionClock() : 0;
+}
+
+uint32_t N64Core::GetPhysicalAddress(uint64_t address)
+{
+	return activeCore == _impl.get() ? N64Engine::GetPhysicalAddress(address) : 0xFFFFFFFF;
+}
+
+uint32_t N64Core::GetProgramCounter()
+{
+	return activeCore == _impl.get() ? N64Engine::GetProgramCounter() : 0xFFFFFFFF;
+}
+
+void N64Core::SetProgramCounter(uint32_t physicalAddress)
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::SetProgramCounter(physicalAddress);
+	}
+}
+
+N64RspRegisters N64Core::GetRspRegisters()
+{
+	return activeCore == _impl.get() ? N64Engine::GetRspRegisters() : N64RspRegisters();
+}
+
+void N64Core::SetRspRegisters(const N64RspRegisters& regs)
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::SetRspRegisters(regs);
+	}
+}
+
+uint32_t N64Core::GetRspRegister(int id)
+{
+	return activeCore == _impl.get() ? N64Engine::GetRspRegister(id) : 0;
+}
+
+uint32_t N64Core::GetRspProgramCounter()
+{
+	return activeCore == _impl.get() ? N64Engine::GetRspProgramCounter() : 0;
+}
+
+bool N64Core::IsRspHalted()
+{
+	return activeCore != _impl.get() || N64Engine::IsRspHalted();
+}
+
+void N64Core::SetRspProgramCounter(uint32_t address)
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::SetRspProgramCounter(address);
+	}
+}
+
+void N64Core::NeedInstructions(bool isRsp)
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::NeedInstructions(isRsp);
+	}
+}
+
+void N64Core::ForgetInstructions()
+{
+	if(activeCore == _impl.get()) {
+		N64Engine::ForgetInstructions();
+	}
+}
+
+bool N64Core::IsStateLoaded()
+{
+	return activeCore == _impl.get() && N64Engine::IsStateLoaded();
 }
 
 //---- Saves ----

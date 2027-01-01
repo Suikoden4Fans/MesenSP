@@ -1288,6 +1288,34 @@ private:
 		Check("running game: power cycle, other game, second console", ok);
 	}
 
+	void CheckDebugger()
+	{
+		DebuggerChecker([this](string name, bool ok) { Check(name, ok); }).Run(_folder);
+	}
+
+	void CheckKnownInstructions()
+	{
+		bool ok = true;
+		for(const char* name : { "debug", "processor", "rsp", "graphics", "sound" }) {
+			ok &= KnownInstructionChecker().Run(_folder / (string(name) + ".z64"));
+		}
+		Check("debugger: windows without the instructions that it already knows", ok);
+	}
+
+	void CheckInstructionAddresses()
+	{
+		bool ok = true;
+		EffectiveAddressChecker checker;
+		for(const char* name : { "debug", "rsp", "processor" }) {
+			ok &= checker.Run(_folder / (string(name) + ".z64"), 50);
+		}
+		string missing = checker.GetMissingInstructions();
+		if(!missing.empty()) {
+			std::cout << "  instructions that weren't checked:" << missing << "\n";
+		}
+		Check("debugger: addresses used by the instructions", ok && !checker.HasError() && missing.empty());
+	}
+
 public:
 	FeatureChecks(fs::path folder, fs::path home) : _folder(folder), _home(home) {}
 
@@ -1313,6 +1341,9 @@ public:
 		run("states", &FeatureChecks::CheckSaveStates);
 		run("states", &FeatureChecks::CheckReset);
 		run("thread", &FeatureChecks::CheckRunningGame);
+		run("debugger", &FeatureChecks::CheckDebugger);
+		run("known", &FeatureChecks::CheckKnownInstructions);
+		run("addresses", &FeatureChecks::CheckInstructionAddresses);
 		KeyManager::RegisterKeyManager(nullptr);
 		return _failures == 0 ? 0 : 1;
 	}

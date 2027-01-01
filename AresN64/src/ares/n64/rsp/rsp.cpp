@@ -31,6 +31,7 @@ auto RSP::unload() -> void {
 }
 
 auto RSP::main() -> void {
+  if(N64Debug::isRspHooked) return N64Debug::RunRsp();  //MesenSP
   while(Thread::clock < 0) {
     auto clock = Thread::clock;
 

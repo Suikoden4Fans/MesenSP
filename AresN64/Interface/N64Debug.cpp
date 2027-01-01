@@ -8,9 +8,15 @@ namespace N64Debug
 {
 	bool hookReads = false;
 	bool hookWrites = false;
-	bool isRamFrozen = false;
-	bool isRspFrozen = false;
 }
+
+static bool isRamFrozen = false;
+static bool isRspFrozen = false;
+
+//The debugger sees the accesses
+static bool hookAccesses = false;
+static bool hookRspAccesses = false;
+static N64Engine::DebugHost host = {};
 
 //In the order of the engine (see N64Engine::GetByteOrder), like the memories
 struct FrozenMemory
@@ -37,9 +43,10 @@ static FrozenMemory* GetFrozenMemory(N64MemoryId id)
 
 static void UpdateHooks()
 {
-	N64Debug::isRamFrozen = frozenRam.Count > 0;
-	N64Debug::isRspFrozen = frozenDmem.Count > 0 || frozenImem.Count > 0;
-	N64Debug::hookWrites = N64Debug::isRamFrozen || N64Debug::isRspFrozen;
+	isRamFrozen = frozenRam.Count > 0;
+	isRspFrozen = frozenDmem.Count > 0 || frozenImem.Count > 0;
+	N64Debug::hookReads = hookAccesses;
+	N64Debug::hookWrites = hookAccesses || isRamFrozen || isRspFrozen;
 }
 
 void N64Engine::SetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool isFrozen)
@@ -126,6 +133,49 @@ void N64Engine::UpdateFrozen(N64MemoryId id, uint32_t offset, uint8_t value)
 	}
 }
 
+void N64Engine::SetDebugHost(const DebugHost& newHost)
+{
+	host = newHost;
+	SetRunHost(newHost);
+}
+
+void N64Engine::SetAccessHooks(bool processor, bool rsp)
+{
+	hookAccesses = processor;
+	hookRspAccesses = rsp;
+	UpdateHooks();
+}
+
+bool N64Engine::HasRspAccessHooks()
+{
+	return hookRspAccesses;
+}
+
+static uint32_t ReadValue(N64MemoryId id, uint32_t offset)
+{
+	uint8_t data[4];
+	N64Engine::ReadMemory(id, offset, 4, data);
+	return ((uint32_t)data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+}
+
+//Copies between memories: 4 bytes at a time. (The values are those after the copy, the debugger can't change them.)
+template<typename F>
+static void ProcessDma(uint32_t address, uint32_t size, F process)
+{
+	N64MemoryId id = N64MemoryId::WorkRam;
+	uint32_t start = 0;
+	if(address >= 0x10000000 && address < 0x1FC00000) {
+		id = N64MemoryId::PrgRom;
+		start = 0x10000000;
+	} else if(address >= 0x08000000 && address < 0x10000000) {
+		id = N64MemoryId::SaveRam;
+		start = 0x08000000;
+	}
+	for(uint32_t i = 0; i < size; i += 4) {
+		process(host.Context, address + i, ReadValue(id, address + i - start), 4, true);
+	}
+}
+
 //The frozen bytes of a part of a memory get their values back
 static void Restore(const FrozenMemory& frozen, N64MemoryId id, uint32_t start, uint32_t end)
 {
@@ -146,16 +196,39 @@ static void Restore(const FrozenMemory& frozen, N64MemoryId id, uint32_t start, 
 	}
 }
 
+void N64Engine::RestoreRam()
+{
+	if(isRamFrozen) {
+		Restore(frozenRam, N64MemoryId::WorkRam, 0, 0x800000);
+	}
+}
+
 void N64Debug::RestoreRam(uint32_t address, uint32_t size)
 {
 	if(isRamFrozen) {
 		Restore(frozenRam, N64MemoryId::WorkRam, address, address + size);
 	}
+	if(hookAccesses) {
+		ProcessDma(address, size, host.ProcessWrite);
+	}
 }
 
-void N64Debug::RestoreRam()
+void N64Debug::ProcessDmaRead(uint32_t address, uint32_t size)
 {
-	RestoreRam(0, 0x800000);
+	if(hookAccesses) {
+		ProcessDma(address, size, host.ProcessRead);
+	}
+}
+
+void N64Debug::ProcessRspDma(bool isImem, uint32_t address, uint32_t size, bool isWrite)
+{
+	if(hookRspAccesses) {
+		for(uint32_t i = 0; i < size; i += 4) {
+			const uint32_t offset = (address + i) & 0xFFF;
+			const uint32_t value = ReadValue(isImem ? N64MemoryId::RspImem : N64MemoryId::RspDmem, offset);
+			(isWrite ? host.ProcessRspWrite : host.ProcessRspRead)(host.Context, (isImem ? 0x1000 : 0) + offset, value, 4, true);
+		}
+	}
 }
 
 void N64Debug::RestoreRsp()
@@ -166,8 +239,27 @@ void N64Debug::RestoreRsp()
 	}
 }
 
+//Accesses of 8 bytes are shown as 2 accesses of 4 bytes
+template<typename F>
+static uint64_t ShowAccess(uint32_t address, uint32_t size, uint64_t value, F process)
+{
+	if(size < 8) {
+		return process(host.Context, address, (uint32_t)value, (uint8_t)size, false);
+	}
+	const uint64_t upper = process(host.Context, address, (uint32_t)(value >> 32), 4, false);
+	return (upper << 32) | process(host.Context, address + 4, (uint32_t)value, 4, false);
+}
+
+uint64_t N64Debug::ProcessRead(uint32_t address, uint32_t size, uint64_t value)
+{
+	return hookAccesses ? ShowAccess(address, size, value, host.ProcessRead) : value;
+}
+
 uint64_t N64Debug::ProcessWrite(uint32_t address, uint32_t size, uint64_t value)
 {
+	if(hookAccesses) {
+		value = ShowAccess(address, size, value, host.ProcessWrite);
+	}
 	if(isRamFrozen && address < frozenRam.Mask.size()) {
 		for(uint32_t i = 0; i < size; i++) {
 			const uint32_t position = (address + i) ^ 3;
@@ -183,7 +275,9 @@ uint64_t N64Debug::ProcessWrite(uint32_t address, uint32_t size, uint64_t value)
 void N64Debug::ProcessUncachedWrite(uint32_t address)
 {
 	if(address < 0x800000) {
-		RestoreRam(address & ~127u, 256);
+		if(isRamFrozen) {
+			Restore(frozenRam, N64MemoryId::WorkRam, address & ~127u, (address & ~127u) + 256);
+		}
 	} else if(address >= 0x04000000 && address < 0x04040000) {
 		RestoreRsp();
 	}

@@ -22,6 +22,7 @@
     <ClCompile Include="Interface\N64Ares.cpp" />
     <ClCompile Include="Interface\N64Core.cpp" />
     <ClCompile Include="Interface\N64Debug.cpp" />
+    <ClCompile Include="Interface\N64DebugRun.cpp" />
     <ClCompile Include="Interface\N64Engine.cpp" />
     <ClCompile Include="Interface\N64Rom.cpp" />
     <ClCompile Include="Interface\N64Vulkan.cpp" />

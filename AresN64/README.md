@@ -12,7 +12,9 @@ ISC (`src/LICENSE`). The pictures are drawn by [paraLLEl-RDP](https://github.com
 - `Interface/`: this project's code around it.
   - `N64Core`: the only class that the rest of the emulator uses (`Core/N64` calls it).
   - `N64Engine`: what `N64Core` needs from ares: start, frames, controllers, memories, cheats, states.
-  - `N64Debug`: frozen bytes.
+  - `N64Debug`: frozen bytes, and the memory accesses and copies that the debugger wants to know.
+  - `N64DebugRun.cpp`: runs the programs of both processors one instruction after the other while the debugger's windows need it, and its
+    registers.
   - `N64Vulkan`: between ares and paraLLEl-RDP (takes the place of ares' `n64/vulkan/vulkan.cpp`).
   - `N64Rom`, `N64GameList.inc`: the cartridge's header, its security chip, and the list of games with their type of save (made from the
     list of ares' `mia`).
@@ -47,6 +49,7 @@ paraLLEl-RDP: don't report them there.
 
 ## What is used
 
-- The recompilers of both processors (`sljit`), for computers with an x86-64 processor (SSE4.1) or an ARM64 processor.
+- The recompilers of both processors (`sljit`), for computers with an x86-64 processor (SSE4.1) or an ARM64 processor. Their interpreters
+  are only used while the debugger's windows are open.
 - A graphics card with Vulkan 1.1 and a recent driver. Without it, games run, but most of them have no picture.
 - Not used: the 64DD (disk drive), the Aleck 64 (arcade), the Transfer Pak, ares' own debugger.

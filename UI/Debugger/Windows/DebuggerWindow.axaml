@@ -97,6 +97,12 @@
 		<DataTemplate DataType="{x:Type sv:PsxStatusViewModel}">
 			<sv:PsxStatusView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type sv:N64StatusViewModel}">
+			<sv:N64StatusView />
+		</DataTemplate>
+		<DataTemplate DataType="{x:Type sv:N64RspStatusViewModel}">
+			<sv:N64RspStatusView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type sv:AtariStatusViewModel}">
 			<sv:AtariStatusView />
 		</DataTemplate>

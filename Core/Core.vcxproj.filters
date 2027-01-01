@@ -3315,6 +3315,12 @@
     <ClInclude Include="N64\Debugger\N64Debugger.h">
       <Filter>N64\Debugger</Filter>
     </ClInclude>
+    <ClInclude Include="N64\Debugger\N64DisUtils.h">
+      <Filter>N64\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\Debugger\N64TraceLogger.h">
+      <Filter>N64\Debugger</Filter>
+    </ClInclude>
     <ClInclude Include="N64\Input\IN64Device.h">
       <Filter>N64\Input</Filter>
     </ClInclude>
@@ -3941,6 +3947,12 @@
     <ClCompile Include="N64\Debugger\N64Debugger.cpp">
       <Filter>N64\Debugger</Filter>
     </ClCompile>
+    <ClCompile Include="N64\Debugger\N64DisUtils.cpp">
+      <Filter>N64\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="N64\Debugger\N64TraceLogger.cpp">
+      <Filter>N64\Debugger</Filter>
+    </ClCompile>
     <ClCompile Include="N64\Input\N64Controller.cpp">
       <Filter>N64\Input</Filter>
     </ClCompile>
@@ -3969,6 +3981,9 @@
       <Filter>Debugger</Filter>
     </ClCompile>
     <ClCompile Include="Debugger\ExpressionEvaluator.Psx.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.N64.cpp">
       <Filter>Debugger</Filter>
     </ClCompile>
   </ItemGroup>

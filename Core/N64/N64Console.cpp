@@ -7,6 +7,8 @@
 #include "N64/Debugger/N64Debugger.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/DebugUtilities.h"
+#include "Debugger/ITraceLogger.h"
+#include "Debugger/ScriptManager.h"
 #include "Shared/BatteryManager.h"
 #include "Shared/CheatManager.h"
 #include "Shared/CpuType.h"
@@ -284,6 +286,7 @@ void N64Console::UpdateVibration(const N64Frame& frame)
 void N64Console::RunFrame()
 {
 	_core->SetVideoSettings(GetVideoSettings());
+	UpdateHooks();
 	_emu->ProcessEvent(EventType::StartFrame, CpuType::N64);
 
 	N64Input input;
@@ -462,9 +465,138 @@ N64Debugger* N64Console::GetDebugger(CpuType type)
 void N64Console::ProcessDebuggerEndOfFrame()
 {
 	if(_emu->InternalGetDebugger()) {
-		//The debugger's windows can always stop the console here
-		GetDebugger(CpuType::N64)->ProcessEndOfFrame();
+		//The debugger's windows can always stop the console here, also when the debugger isn't called for each instruction
+		UpdateInstruction(CpuType::N64);
+		UpdateInstruction(CpuType::N64Rsp);
+		GetDebugger(CpuType::N64)->ProcessEndOfFrame(_hooks.Instructions);
+		GetDebugger(CpuType::N64Rsp)->ProcessEndOfFrame(_hooks.RspInstructions);
 	}
+}
+
+bool N64Console::NeedInstructionHooks(CpuType type)
+{
+	//Games are slower when the debugger is called before each instruction: only do it for the tools that need it
+	Debugger* debugger = _emu->InternalGetDebugger();
+	EmuSettings* settings = _emu->GetSettings();
+	const DebuggerFlags windowFlag = type == CpuType::N64Rsp ? DebuggerFlags::N64RspDebuggerEnabled : DebuggerFlags::N64DebuggerEnabled;
+	return settings->CheckDebuggerFlag(windowFlag) || settings->CheckDebuggerFlag(DebuggerFlags::ProcessorToolsEnabled) || debugger->GetTraceLogger(type)->IsEnabled() || debugger->GetCpuDebugger(type)->IsStepBackRequested() || debugger->GetScriptManager()->HasCpuMemoryCallbacks();
+}
+
+void N64Console::UpdateHooks()
+{
+	N64Core::Hooks hooks;
+	if(_emu->InternalGetDebugger()) {
+		hooks.Instructions = NeedInstructionHooks(CpuType::N64);
+		hooks.RspInstructions = NeedInstructionHooks(CpuType::N64Rsp);
+		hooks.Accesses = hooks.Instructions && GetDebugger(CpuType::N64)->NeedAccesses();
+		hooks.RspAccesses = hooks.RspInstructions && GetDebugger(CpuType::N64Rsp)->NeedAccesses();
+	}
+	_hooks = hooks;
+	_core->SetHooks(hooks);
+}
+
+//Both windows can be used while one of the processors is stopped
+void N64Console::ProcessDebuggerChanges()
+{
+	GetDebugger(CpuType::N64)->ProcessChanges();
+	GetDebugger(CpuType::N64Rsp)->ProcessChanges();
+}
+
+void N64Console::UpdateInstruction(CpuType type)
+{
+	if(type == CpuType::N64Rsp) {
+		const N64RspRegisters regs = _core->GetRspRegisters();
+		_instructions[1] = { regs.PC, regs.OpCode };
+	} else {
+		const N64Registers regs = _core->GetRegisters();
+		_instructions[0] = { DebugUtilities::GetN64PhysicalPosition(regs.PhysicalPC), regs.OpCode };
+	}
+}
+
+void N64Console::SetProgramCounter(uint32_t position, CpuType type)
+{
+	if(type == CpuType::N64Rsp) {
+		_core->SetRspProgramCounter(position);
+	} else {
+		_core->SetProgramCounter(DebugUtilities::GetN64Address(position) & 0x1FFFFFFF);
+	}
+}
+
+uint32_t N64Console::GetPosition(uint64_t address)
+{
+	return DebugUtilities::GetN64PhysicalPosition(_core->GetPhysicalAddress(address));
+}
+
+N64CpuState N64Console::GetCpuState()
+{
+	const N64Registers regs = _core->GetRegisters();
+	N64CpuState state = {};
+	state.CycleCount = _core->GetClock();
+	memcpy(state.R, regs.R, sizeof(state.R));
+	state.HI = regs.HI;
+	state.LO = regs.LO;
+	state.PC = regs.PC;
+	memcpy(state.Cop0, regs.Cop0, sizeof(state.Cop0));
+	memcpy(state.F, regs.F, sizeof(state.F));
+	state.FpuControl = regs.FpuControl;
+	state.LoadLinked = regs.LoadLinked;
+	state.IsDelaySlot = regs.IsDelaySlot;
+	return state;
+}
+
+void N64Console::SetCpuState(const N64CpuState& state)
+{
+	N64Registers regs = _core->GetRegisters();
+	const uint64_t pc = regs.PC;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	regs.HI = state.HI;
+	regs.LO = state.LO;
+	memcpy(regs.Cop0, state.Cop0, sizeof(regs.Cop0));
+	memcpy(regs.F, state.F, sizeof(regs.F));
+	regs.FpuControl = state.FpuControl;
+	_core->SetRegisters(regs);
+	const uint32_t address = _core->GetPhysicalAddress(state.PC);
+	if(state.PC != pc && address != 0xFFFFFFFF) {
+		_core->SetProgramCounter(address);
+	}
+	UpdateInstruction(CpuType::N64);
+}
+
+N64RspState N64Console::GetRspState()
+{
+	const N64RspRegisters regs = _core->GetRspRegisters();
+	N64RspState state = {};
+	state.CycleCount = _core->GetClock();
+	memcpy(state.R, regs.R, sizeof(state.R));
+	state.PC = regs.PC;
+	memcpy(state.V, regs.V, sizeof(state.V));
+	memcpy(state.Accumulator, regs.Accumulator, sizeof(state.Accumulator));
+	state.VCO = regs.VCO;
+	state.VCC = regs.VCC;
+	state.VCE = regs.VCE;
+	state.Status = regs.Status;
+	state.DmaMemoryAddress = regs.DmaMemoryAddress;
+	state.DmaRamAddress = regs.DmaRamAddress;
+	state.IsDelaySlot = regs.IsDelaySlot;
+	state.Halted = regs.Halted;
+	return state;
+}
+
+void N64Console::SetRspState(const N64RspState& state)
+{
+	N64RspRegisters regs = _core->GetRspRegisters();
+	const uint32_t pc = regs.PC;
+	memcpy(regs.R, state.R, sizeof(regs.R));
+	memcpy(regs.V, state.V, sizeof(regs.V));
+	memcpy(regs.Accumulator, state.Accumulator, sizeof(regs.Accumulator));
+	regs.VCO = state.VCO;
+	regs.VCC = state.VCC;
+	regs.VCE = state.VCE;
+	_core->SetRspRegisters(regs);
+	if(state.PC != pc) {
+		_core->SetRspProgramCounter(state.PC);
+	}
+	UpdateInstruction(CpuType::N64Rsp);
 }
 
 AddressInfo N64Console::GetAbsoluteAddress(uint32_t relAddress, CpuType cpuType)
@@ -579,6 +711,8 @@ N64PpuState N64Console::GetPpuState()
 N64State N64Console::GetState()
 {
 	N64State state = {};
+	state.Cpu = GetCpuState();
+	state.Rsp = GetRspState();
 	state.Ppu = GetPpuState();
 	return state;
 }
@@ -597,14 +731,98 @@ void N64Console::ProcessLogMessage(bool isError, const char* message)
 	}
 }
 
+//---- Debugger: called by the engine ----
+
+template<CpuType type>
+uint8_t N64Console::ProcessInstruction(const N64Instruction& instruction)
+{
+	_instructionNeeds = N64InstructionNeeds::SeeAgain | N64InstructionNeeds::SeeNext;
+	_instructions[type == CpuType::N64Rsp ? 1 : 0] = instruction;
+	_emu->ProcessInstruction<type>();
+	return _instructionNeeds;
+}
+
+uint8_t N64Console::ProcessInstruction(uint32_t address, uint32_t opCode)
+{
+	return ProcessInstruction<CpuType::N64>({ DebugUtilities::GetN64PhysicalPosition(address), opCode });
+}
+
+uint8_t N64Console::ProcessRspInstruction(uint32_t address, uint32_t opCode)
+{
+	return ProcessInstruction<CpuType::N64Rsp>({ address, opCode });
+}
+
+void N64Console::ProcessInterrupt(uint32_t returnAddress, uint32_t address, bool isInterrupt)
+{
+	_emu->ProcessInterrupt<CpuType::N64>(DebugUtilities::GetN64PhysicalPosition(returnAddress), DebugUtilities::GetN64PhysicalPosition(address), false);
+}
+
+template<CpuType type>
+void N64Console::ProcessRead(uint32_t position, uint32_t& value, uint8_t size, bool isDma)
+{
+	const MemoryOperationType opType = isDma ? MemoryOperationType::DmaRead : MemoryOperationType::Read;
+	switch(size) {
+		case 1: _emu->ProcessMemoryRead<type, 1>(position, value, opType); break;
+		case 2: _emu->ProcessMemoryRead<type, 2>(position, value, opType); break;
+		case 4: _emu->ProcessMemoryRead<type, 4>(position, value, opType); break;
+	}
+}
+
+template<CpuType type>
+void N64Console::ProcessWrite(uint32_t position, uint32_t& value, uint8_t size, bool isDma)
+{
+	const MemoryOperationType opType = isDma ? MemoryOperationType::DmaWrite : MemoryOperationType::Write;
+	switch(size) {
+		case 1: _emu->ProcessMemoryWrite<type, 1>(position, value, opType); break;
+		case 2: _emu->ProcessMemoryWrite<type, 2>(position, value, opType); break;
+		case 4: _emu->ProcessMemoryWrite<type, 4>(position, value, opType); break;
+	}
+}
+
+void N64Console::ProcessRead(uint32_t address, uint32_t& value, uint8_t size, bool isDma)
+{
+	const uint32_t position = DebugUtilities::GetN64PhysicalPosition(address);
+	if(position < DebugUtilities::N64MemorySize) {
+		ProcessRead<CpuType::N64>(position, value, size, isDma);
+	}
+}
+
+void N64Console::ProcessWrite(uint32_t address, uint32_t& value, uint8_t size, bool isDma)
+{
+	const uint32_t position = DebugUtilities::GetN64PhysicalPosition(address);
+	if(position < DebugUtilities::N64MemorySize) {
+		ProcessWrite<CpuType::N64>(position, value, size, isDma);
+	}
+}
+
+void N64Console::ProcessRspRead(uint32_t address, uint32_t value, uint8_t size, bool isDma)
+{
+	ProcessRead<CpuType::N64Rsp>(address, value, size, isDma);
+}
+
+void N64Console::ProcessRspWrite(uint32_t address, uint32_t value, uint8_t size, bool isDma)
+{
+	ProcessWrite<CpuType::N64Rsp>(address, value, size, isDma);
+}
+
 void N64Console::Serialize(Serializer& s)
 {
 	SV(_controlManager);
 	SV(_frameCount);
 
 	if(s.GetFormat() == SerializeFormat::Map) {
-		//Used by Lua scripts: only the position on the screen
+		//Used by Lua scripts: only the processors' registers and the position on the screen
 		N64State state = GetState();
+		SVArray(state.Cpu.R, 32);
+		SV(state.Cpu.PC);
+		SV(state.Cpu.HI);
+		SV(state.Cpu.LO);
+		SVArray(state.Cpu.Cop0, 32);
+		SVArray(state.Cpu.F, 32);
+		SV(state.Cpu.FpuControl);
+		SVArray(state.Rsp.R, 32);
+		SV(state.Rsp.PC);
+		SV(state.Rsp.Status);
 		SV(state.Ppu.Scanline);
 		SV(state.Ppu.Cycle);
 		return;
@@ -617,6 +835,11 @@ void N64Console::Serialize(Serializer& s)
 		uint8_t* stateData = s.ReadArray("stateData.data()", stateSize);
 		if(!stateData || !_core->LoadState(stateData, stateSize)) {
 			s.SetErrorFlag();
+		}
+
+		if(_emu->InternalGetDebugger()) {
+			GetDebugger(CpuType::N64)->UpdatePreviousInstruction();
+			GetDebugger(CpuType::N64Rsp)->UpdatePreviousInstruction();
 		}
 	}
 }

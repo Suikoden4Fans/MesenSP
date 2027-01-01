@@ -2,12 +2,13 @@
 //
 // n64-check programs DIR EXPECTED [--record]
 //   Runs every program listed in EXPECTED and compares the checksums of what it showed (picture), stored (RAM) and
-//   played (sound) with the ones in the list: normally, and with the memory viewer. --record writes a new list from the files in DIR.
+//   played (sound) with the ones in the list: normally, with the memory viewer, and with the debugger, which has its own results (its
+//   time is the one of the engine's interpreters, not the one of the recompilers). --record writes a new list from the files in DIR.
 //
 // n64-check features DIR [PART...]
 //   Controllers, accessories, mouse, vibration, cheats, frozen memory, memory viewer, saves, files, video settings, save states, several
-//   consoles and a game that runs in its own thread.
-//   Only runs the given parts: input, pictures, cheats, freeze, memory, saves, files, states, thread.
+//   consoles, a game that runs in its own thread, and the debugger.
+//   Only runs the given parts: input, pictures, cheats, freeze, memory, saves, files, states, thread, debugger, known, addresses.
 //
 // n64-check run ROM FRAMES PICTURE.ppm
 //
@@ -170,7 +171,11 @@ public:
 	}
 
 	//The application does this when it opens or closes the window
-	void OpenDebuggerWindow(bool isOpen) { Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::N64DebuggerEnabled, isOpen); }
+	void OpenDebuggerWindow(bool isOpen, bool isRspOpen = false)
+	{
+		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::N64DebuggerEnabled, isOpen);
+		Emu.GetSettings()->SetDebuggerFlag(DebuggerFlags::N64RspDebuggerEnabled, isRspOpen);
+	}
 
 	vector<uint32_t> GetPicture()
 	{
@@ -267,7 +272,8 @@ static constexpr uint32_t FrameCount = 120;
 enum class RunMode
 {
 	Normal,
-	MemoryViewer
+	MemoryViewer,
+	Debugger
 };
 
 static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunMode::Normal)
@@ -283,6 +289,9 @@ static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunM
 
 	if(mode != RunMode::Normal) {
 		test.InitDebugger();
+		if(mode == RunMode::Debugger) {
+			test.OpenDebuggerWindow(true, true);
+		}
 	}
 
 	TestInput input;
@@ -323,6 +332,7 @@ static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunM
 	test.Emu.GetSoundMixer()->UnregisterAudioProvider(&sound);
 	test.Emu.UnregisterInputProvider(&input);
 	if(mode != RunMode::Normal) {
+		test.OpenDebuggerWindow(false);
 		test.Emu.StopDebugger();
 	}
 	return true;
@@ -340,14 +350,16 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		std::sort(files.begin(), files.end());
 
 		std::ofstream out(listFile);
-		out << "# Program (tests/N64/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of 120 frames\n";
+		out << "# Program (tests/N64/src), then the checksums (CRC32) of the file and of the pictures, the RAM and the sound of 120 frames,\n";
+		out << "# then the same with the debugger\n";
 		for(const fs::path& path : files) {
 			ProgramResult result;
-			if(!RunProgram(path, result)) {
+			ProgramResult debuggerResult;
+			if(!RunProgram(path, result) || !RunProgram(path, debuggerResult, RunMode::Debugger)) {
 				std::cerr << "could not load " << path << "\n";
 				return 1;
 			}
-			out << path.filename().string() << result.ToString() << "\n";
+			out << path.filename().string() << result.ToString() << " |" << debuggerResult.ToString() << "\n";
 		}
 		std::cout << files.size() << " programs recorded\n";
 		return 0;
@@ -361,11 +373,12 @@ static int CheckPrograms(string folder, string listFile, bool record)
 		if(line.empty() || line[0] == '#') {
 			continue;
 		}
-		size_t separator = line.find(' ');
+		const size_t separator = line.find(' ');
+		const size_t debuggerSeparator = line.find(" |");
 		string name = line.substr(0, separator);
-		static constexpr const char* modes[] = { "", " (with the memory viewer)" };
-		string expected = line.substr(separator);
-		for(int i = 0; i < 2; i++) {
+		static constexpr const char* modes[] = { "", " (with the memory viewer)", " (with the debugger)" };
+		for(int i = 0; i < 3; i++) {
+			const string expected = i == (int)RunMode::Debugger ? line.substr(debuggerSeparator + 2) : line.substr(separator, debuggerSeparator - separator);
 			ProgramResult result;
 			count++;
 			if(!RunProgram(fs::path(folder) / name, result, (RunMode)i)) {
@@ -408,6 +421,7 @@ public:
 	}
 };
 
+#include "debugger.h"
 #include "features.h"
 
 //For a look at a program: writes the last picture

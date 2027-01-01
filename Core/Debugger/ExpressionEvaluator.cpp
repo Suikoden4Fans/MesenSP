@@ -87,6 +87,8 @@ unordered_map<string, int64_t>* ExpressionEvaluator::GetAvailableTokens()
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: return &GetDreamcastTokens();
 		case CpuType::Psx: return &GetPsxTokens();
+		case CpuType::N64: return &GetN64Tokens();
+		case CpuType::N64Rsp: return &GetN64RspTokens();
 	}
 
 	return nullptr;
@@ -97,6 +99,8 @@ uint32_t ExpressionEvaluator::GetRealAddress(int64_t address)
 	switch(_cpuType) {
 		case CpuType::DreamcastSh4: return GetDreamcastRealAddress((uint32_t)address);
 		case CpuType::Psx: return DebugUtilities::GetPsxPosition((uint32_t)address);
+		case CpuType::N64:
+		case CpuType::N64Rsp: return DebugUtilities::GetMemoryAddress(_cpuMemory, (uint32_t)address);
 		default: return (uint32_t)address;
 	}
 }
@@ -471,6 +475,8 @@ int64_t ExpressionEvaluator::Evaluate(ExpressionData& data, EvalResultType& resu
 								case CpuType::DreamcastSh4:
 								case CpuType::DreamcastArm7: token = GetDreamcastTokenValue(token, resultType); break;
 								case CpuType::Psx: token = GetPsxTokenValue(token, resultType); break;
+								case CpuType::N64:
+								case CpuType::N64Rsp: token = GetN64TokenValue(token, resultType); break;
 							}
 						}
 						break;

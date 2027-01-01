@@ -31,6 +31,7 @@
 #include "Dreamcast/DreamcastConsole.h"
 #include "Dreamcast/DreamcastTypes.h"
 #include "PSX/Debugger/PsxDisUtils.h"
+#include "N64/Debugger/N64DisUtils.h"
 #include "PSX/PsxTypes.h"
 #include "Shared/EmuSettings.h"
 
@@ -108,6 +109,8 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::DreamcastArm7: NdsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::DreamcastSh4: Sh4DisUtils::GetDisassembly(*this, out, memoryAddr, settings); break;
 		case CpuType::Psx: PsxDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::N64:
+		case CpuType::N64Rsp: N64DisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 
 		default:
 			throw std::runtime_error("GetDisassembly - Unsupported CPU type");
@@ -194,6 +197,8 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		}
 
 		case CpuType::Psx: return PsxDisUtils::GetEffectiveAddress(GetFullOpCode<CpuType::Psx>(), *(PsxCpuState*)cpuState);
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::GetEffectiveAddress(GetFullOpCode<CpuType::N64>(), *(BaseState*)cpuState, cpuType, (N64Console*)debugger->GetConsole());
 
 		case CpuType::DreamcastSh4: {
 			EffectiveAddressInfo result = Sh4DisUtils::GetEffectiveAddress((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>(), _flags, *(DreamcastSh4State*)cpuState);
@@ -253,6 +258,8 @@ uint32_t DisassemblyInfo::GetFullOpCode()
 		case CpuType::DreamcastArm7: return _byteCode[0] | (_byteCode[1] << 8) | (_opSize == 4 ? ((_byteCode[2] << 16) | (_byteCode[3] << 24)) : 0);
 		case CpuType::DreamcastSh4: return _byteCode[0] | (_byteCode[1] << 8);
 		case CpuType::Psx: return _byteCode[0] | (_byteCode[1] << 8) | (_byteCode[2] << 16) | ((uint32_t)_byteCode[3] << 24);
+		case CpuType::N64:
+		case CpuType::N64Rsp: return ((uint32_t)_byteCode[0] << 24) | (_byteCode[1] << 16) | (_byteCode[2] << 8) | _byteCode[3];
 		case CpuType::Ws: return WsDisUtils::GetFullOpCode(*this);
 	}
 }
@@ -281,8 +288,13 @@ void DisassemblyInfo::GetByteCode(uint8_t copyBuffer[8])
 void DisassemblyInfo::GetByteCode(string& out, bool lowerCase)
 {
 	FastString str(lowerCase);
-	if(DebugUtilities::GetByteCodeFormat(_cpuType) == ByteCodeFormat::HexValue) {
+	ByteCodeFormat format = DebugUtilities::GetByteCodeFormat(_cpuType);
+	if(format == ByteCodeFormat::HexValue) {
 		for(int i = _opSize - 1; i >= 0; i--) {
+			str.WriteAll(HexUtilities::ToHex(_byteCode[i]));
+		}
+	} else if(format == ByteCodeFormat::BigEndianHexValue) {
+		for(int i = 0; i < _opSize; i++) {
 			str.WriteAll(HexUtilities::ToHex(_byteCode[i]));
 		}
 	} else {
@@ -327,6 +339,8 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::DreamcastSh4: return Sh4DisUtils::GetOpSize();
 		case CpuType::DreamcastArm7: return 4;
 		case CpuType::Psx: return PsxDisUtils::GetOpSize();
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::GetOpSize();
 	}
 
 	throw std::runtime_error("GetOpSize - Unsupported CPU type");
@@ -363,6 +377,8 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::DreamcastArm7: return NdsDisUtils::IsJumpToSub(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 		case CpuType::DreamcastSh4: return Sh2DisUtils::IsJumpToSub((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 		case CpuType::Psx: return PsxDisUtils::IsJumpToSub(GetFullOpCode<CpuType::Psx>());
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::IsJumpToSub(GetFullOpCode<CpuType::N64>(), _cpuType);
 	}
 
 	throw std::runtime_error("IsJumpToSub - Unsupported CPU type");
@@ -399,6 +415,8 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::DreamcastArm7: return NdsDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 		case CpuType::DreamcastSh4: return Sh2DisUtils::IsReturnInstruction((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 		case CpuType::Psx: return PsxDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::Psx>());
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::IsReturnInstruction(GetFullOpCode<CpuType::N64>()) || N64DisUtils::IsReturnFromException(GetFullOpCode<CpuType::N64>(), _cpuType);
 	}
 
 	throw std::runtime_error("IsReturnInstruction - Unsupported CPU type");
@@ -422,6 +440,8 @@ bool DisassemblyInfo::CanDisassembleNextOp()
 		case CpuType::SaturnM68k: return !IsReturnInstruction();
 		case CpuType::DreamcastSh4: return Sh4DisUtils::IsValid((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>()); //(The built-in BIOS has no real code)
 		case CpuType::Psx: return PsxDisUtils::IsValid(GetFullOpCode<CpuType::Psx>());
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::IsValid(GetFullOpCode<CpuType::N64>(), _cpuType) && !IsReturnInstruction(); //(ERET)
 		default: return true;
 	}
 }
@@ -439,6 +459,8 @@ bool DisassemblyInfo::HasFinalDelaySlot()
 		case CpuType::SaturnSlave:
 		case CpuType::DreamcastSh4:
 		case CpuType::Psx: return IsUnconditionalJump() || IsReturnInstruction();
+		case CpuType::N64:
+		case CpuType::N64Rsp: return IsUnconditionalJump() || N64DisUtils::IsReturnInstruction(GetFullOpCode<CpuType::N64>()); //(Not ERET)
 		default: return false;
 	}
 }
@@ -474,6 +496,8 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::DreamcastArm7: return NdsDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 		case CpuType::DreamcastSh4: return Sh2DisUtils::IsUnconditionalJump((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 		case CpuType::Psx: return PsxDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::Psx>());
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::N64>(), _cpuType);
 	}
 
 	throw std::runtime_error("IsUnconditionalJump - Unsupported CPU type");
@@ -515,6 +539,8 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::DreamcastArm7: return NdsDisUtils::IsConditionalJump(GetFullOpCode<CpuType::NdsArm9>(), _flags);
 		case CpuType::DreamcastSh4: return Sh2DisUtils::IsConditionalJump((uint16_t)GetFullOpCode<CpuType::DreamcastSh4>());
 		case CpuType::Psx: return PsxDisUtils::IsConditionalJump(GetFullOpCode<CpuType::Psx>());
+		case CpuType::N64:
+		case CpuType::N64Rsp: return N64DisUtils::IsConditionalJump(GetFullOpCode<CpuType::N64>(), _cpuType);
 	}
 
 	throw std::runtime_error("IsJump - Unsupported CPU type");
@@ -530,7 +556,7 @@ void DisassemblyInfo::UpdateCpuFlags(uint8_t& cpuFlags)
 	}
 }
 
-uint32_t DisassemblyInfo::GetMemoryValue(EffectiveAddressInfo effectiveAddress, MemoryDumper* memoryDumper, MemoryType memType)
+uint64_t DisassemblyInfo::GetMemoryValue(EffectiveAddressInfo effectiveAddress, MemoryDumper* memoryDumper, MemoryType memType)
 {
 	MemoryType effectiveMemType = effectiveAddress.Type == MemoryType::None ? memType : effectiveAddress.Type;
 	switch(effectiveAddress.ValueSize) {
@@ -538,5 +564,6 @@ uint32_t DisassemblyInfo::GetMemoryValue(EffectiveAddressInfo effectiveAddress, 
 		case 1: return memoryDumper->GetMemoryValue(effectiveMemType, effectiveAddress.Address);
 		case 2: return memoryDumper->GetMemoryValue16(effectiveMemType, effectiveAddress.Address);
 		case 4: return memoryDumper->GetMemoryValue32(effectiveMemType, effectiveAddress.Address);
+		case 8: return ((uint64_t)memoryDumper->GetMemoryValue32(effectiveMemType, effectiveAddress.Address) << 32) | memoryDumper->GetMemoryValue32(effectiveMemType, effectiveAddress.Address + 4); //(Nintendo 64: big-endian)
 	}
 }

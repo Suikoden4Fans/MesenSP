@@ -164,6 +164,7 @@ struct N64Registers
 	uint64_t LO = 0;
 	uint64_t PC = 0; //Address of the next instruction
 	uint64_t NextPC = 0; //Address of the one after it
+	uint32_t PhysicalPC = 0; //$FFFFFFFF: the virtual memory has nothing at this address
 	uint32_t OpCode = 0; //Next instruction
 	bool IsDelaySlot = false; //The next instruction is in the delay slot of a jump
 
@@ -179,7 +180,7 @@ struct N64Registers
 struct N64RspRegisters
 {
 	uint32_t R[32] = {};
-	uint16_t PC = 0; //Address of the next instruction
+	uint16_t PC = 0; //Address of the next instruction: $1000 to $1FFC
 	uint32_t OpCode = 0;
 	bool IsDelaySlot = false;
 	bool Halted = true;
@@ -195,6 +196,16 @@ struct N64RspRegisters
 	uint32_t DmaRamAddress = 0;
 };
 
+//A game runs the same instructions again and again. The debugger sees each one once, and all the ones that it asks for.
+namespace N64InstructionNeeds
+{
+	enum N64InstructionNeeds : uint8_t
+	{
+		SeeAgain = 1, //This instruction, each time that it runs
+		SeeNext = 2 //The next instructions, until it says something else
+	};
+}
+
 //What the engine calls
 class IN64CoreHost
 {
@@ -204,6 +215,20 @@ public:
 	//The memories aren't at the same place anymore
 	virtual void ProcessMemoryMoved() = 0;
 	virtual void ProcessLogMessage(bool isError, const char* message) = 0;
+
+	//Debugger (see SetHooks). The addresses are physical ones: $00000000 to $1FFFFFFF.
+	//Returns what the debugger needs next (N64InstructionNeeds)
+	virtual uint8_t ProcessInstruction(uint32_t address, uint32_t opCode) = 0;
+	//All the exceptions. isInterrupt: false for the others (system calls, virtual memory...)
+	virtual void ProcessInterrupt(uint32_t returnAddress, uint32_t address, bool isInterrupt) = 0;
+	//isDma: copies between the cartridge, the RAM and the RSP's memories
+	virtual void ProcessRead(uint32_t address, uint32_t& value, uint8_t size, bool isDma) = 0;
+	virtual void ProcessWrite(uint32_t address, uint32_t& value, uint8_t size, bool isDma) = 0;
+
+	//The RSP's program: $000 to $FFF is its data memory, $1000 to $1FFF its instruction memory
+	virtual uint8_t ProcessRspInstruction(uint32_t address, uint32_t opCode) = 0;
+	virtual void ProcessRspRead(uint32_t address, uint32_t value, uint8_t size, bool isDma) = 0;
+	virtual void ProcessRspWrite(uint32_t address, uint32_t value, uint8_t size, bool isDma) = 0;
 };
 
 //A Nintendo 64. The engine only has one console, but MesenSP needs several objects at the same time (when it changes the game, the
@@ -263,6 +288,41 @@ public:
 	//Frozen bytes keep their value, whatever writes to them (RDRAM and the RSP's memories)
 	void SetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool isFrozen);
 	void GetFrozen(N64MemoryId id, uint32_t offset, uint32_t count, bool* out);
+
+	//Debugger: what the engine gives to its host. The console is slower with the instructions, and doesn't use its recompiler then.
+	struct Hooks
+	{
+		bool Instructions = false;
+		bool Accesses = false;
+		bool RspInstructions = false;
+		bool RspAccesses = false;
+	};
+	void SetHooks(const Hooks& hooks);
+
+	N64Registers GetRegisters();
+	void SetRegisters(const N64Registers& regs); //Not the program counter
+	uint64_t GetRegister(int id); //One of the 32 registers of the processor
+	//The instruction that runs, in ProcessInstruction, ProcessRead and ProcessWrite (physical address)
+	uint32_t GetInstructionAddress();
+	uint64_t GetInstructionClock(); //When it started
+	//$FFFFFFFF: the virtual memory has nothing at this address
+	uint32_t GetPhysicalAddress(uint64_t address);
+	uint32_t GetProgramCounter(); //Physical address, too
+	void SetProgramCounter(uint32_t physicalAddress);
+
+	N64RspRegisters GetRspRegisters();
+	void SetRspRegisters(const N64RspRegisters& regs); //Only the scalar and the vector registers
+	uint32_t GetRspRegister(int id);
+	uint32_t GetRspProgramCounter();
+	bool IsRspHalted();
+	void SetRspProgramCounter(uint32_t address);
+
+	//The debugger must see the next instructions (N64InstructionNeeds::SeeNext)
+	void NeedInstructions(bool isRsp);
+	//The debugger must see all the instructions again: what it needs has changed
+	void ForgetInstructions();
+	//A state was loaded while ProcessInstruction was running: the debugger is at the instruction of this state now
+	bool IsStateLoaded();
 
 	//Contents of the save file, empty when the game has none
 	std::vector<uint8_t> GetSaveData();

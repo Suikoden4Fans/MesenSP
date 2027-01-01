@@ -35,6 +35,7 @@ auto CPU::unload() -> void {
 }
 
 auto CPU::main() -> void {
+  N64Debug::RunProcessor();  //MesenSP: only does something while the debugger needs the instructions
   while(!vi.refreshed && GDB::server.reportPC(ipu.pc & 0xFFFFFFFF)) {
     if(instruction()) synchronize();
   }
@@ -159,18 +160,11 @@ auto CPU::instruction() -> bool {
   auto access = devirtualize<Read, Word>(ipu.pc);
   if(!access) return true;
 
-  if(Accuracy::CPU::Recompiler && recompiler.enabled && access.cache) {
+  if(Accuracy::CPU::Recompiler && recompiler.enabled && access.cache && !N64Debug::isProcessorHooked) {  //MesenSP
     if(vaddrAlignedError<Word>(access.vaddr, false)) return true;
     auto block = recompiler.block(ipu.pc, access.paddr);
     if(block) {
-      if(Thread::clock >= jitClockTarget) {
-        s64 timerDelta = (s64)scc.compare - (s64)effectiveCount();
-        if(timerDelta < 0) timerDelta = 0;
-        s64 queueDelta = queue.timeToNextEvent();
-        if(queueDelta < 0) queueDelta = 0;
-        s64 capBudget = min<s64>(Accuracy::CPU::JitInterleaving, min(timerDelta, queueDelta));
-        jitClockTarget = Thread::clock + capBudget;
-      }
+      updateClockTarget();
       block->execute(*this);
       return Thread::clock >= jitClockTarget;
     }
@@ -184,6 +178,18 @@ auto CPU::instruction() -> bool {
   instructionEpilogue<0>();
   pipeline.end();
   return true;
+}
+
+//MesenSP: was a part of the function above
+auto CPU::updateClockTarget() -> void {
+  if(Thread::clock >= jitClockTarget) {
+    s64 timerDelta = (s64)scc.compare - (s64)effectiveCount();
+    if(timerDelta < 0) timerDelta = 0;
+    s64 queueDelta = queue.timeToNextEvent();
+    if(queueDelta < 0) queueDelta = 0;
+    s64 capBudget = min<s64>(Accuracy::CPU::JitInterleaving, min(timerDelta, queueDelta));
+    jitClockTarget = Thread::clock + capBudget;
+  }
 }
 
 auto CPU::instructionPrologue(u64 address, u32 instruction) -> void {

@@ -126,13 +126,22 @@ enum class RowDataType
 	FR0,
 	FR15 = FR0 + 15,
 
-	//PlayStation: 32 registers
+	//PlayStation, Nintendo 64: 32 registers
 	Mips0,
 	Mips31 = Mips0 + 31,
 	HI,
 	LO,
 	CAUSE,
-	EPC
+	EPC,
+
+	//Nintendo 64: registers of the coprocessor for fractions, and of the RSP's vectors
+	Fpr0,
+	Fpr31 = Fpr0 + 31,
+	Vector0,
+	Vector31 = Vector0 + 31,
+	VCO,
+	VCC,
+	VCE
 };
 
 struct TraceLogPpuState
@@ -240,11 +249,13 @@ protected:
 		EffectiveAddressInfo effectiveAddress = info.GetEffectiveAddress(_debugger, cpuState, cpuType);
 		if(effectiveAddress.Address >= 0 && effectiveAddress.ValueSize > 0) {
 			MemoryType effectiveMemType = effectiveAddress.Type == MemoryType::None ? memType : effectiveAddress.Type;
-			uint32_t value = info.GetMemoryValue(effectiveAddress, _memoryDumper, effectiveMemType);
+			uint64_t value = info.GetMemoryValue(effectiveAddress, _memoryDumper, effectiveMemType);
 			if(rowPart.DisplayInHex) {
 				output += "= $";
-				if(effectiveAddress.ValueSize == 4) {
-					WriteStringValue(output, HexUtilities::ToHex32(value), rowPart);
+				if(effectiveAddress.ValueSize == 8) {
+					WriteIntValue(output, value, rowPart);
+				} else if(effectiveAddress.ValueSize == 4) {
+					WriteStringValue(output, HexUtilities::ToHex32((uint32_t)value), rowPart);
 				} else if(effectiveAddress.ValueSize == 2) {
 					WriteIntValue(output, (uint16_t)value, rowPart);
 				} else {

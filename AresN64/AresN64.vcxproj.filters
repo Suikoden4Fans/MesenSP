@@ -282,6 +282,9 @@
     <ClCompile Include="Interface\N64Debug.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="Interface\N64DebugRun.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="Interface\N64Engine.cpp">
       <Filter>Interface</Filter>
     </ClCompile>

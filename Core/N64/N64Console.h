@@ -27,6 +27,11 @@ private:
 
 	bool _vibration = false;
 
+	//Next instruction of each processor, for the debugger
+	N64Instruction _instructions[2] = {};
+	uint8_t _instructionNeeds = 0; //N64InstructionNeeds
+	N64Core::Hooks _hooks;
+
 	//Contents of the save files
 	vector<uint8_t> _savedData;
 	vector<uint8_t> _savedPaks[N64Input::DeviceCount];
@@ -46,6 +51,11 @@ private:
 	void UpdateCheats();
 	void ProcessDebuggerEndOfFrame();
 	N64Debugger* GetDebugger(CpuType type);
+	bool NeedInstructionHooks(CpuType type);
+
+	template<CpuType type> uint8_t ProcessInstruction(const N64Instruction& instruction);
+	template<CpuType type> void ProcessRead(uint32_t position, uint32_t& value, uint8_t size, bool isDma);
+	template<CpuType type> void ProcessWrite(uint32_t position, uint32_t& value, uint8_t size, bool isDma);
 
 public:
 	static vector<string> GetSupportedExtensions() { return { ".z64", ".n64", ".v64" }; }
@@ -97,6 +107,21 @@ public:
 	void ReadMemory(MemoryType type, uint32_t offset, uint32_t count, uint8_t* out);
 	void WriteMemory(MemoryType type, uint32_t offset, uint8_t value);
 
+	//Debugger
+	const N64Instruction& GetInstruction(CpuType type) { return _instructions[type == CpuType::N64Rsp ? 1 : 0]; }
+	void UpdateInstruction(CpuType type);
+	void SetInstructionNeeds(uint8_t needs) { _instructionNeeds = needs; }
+	void UpdateHooks();
+	void ProcessDebuggerChanges();
+	void SetProgramCounter(uint32_t position, CpuType type);
+	//Address used by the processor -> address of the debugger (above N64MemorySize when there is nothing)
+	uint32_t GetPosition(uint64_t address);
+
+	N64CpuState GetCpuState();
+	void SetCpuState(const N64CpuState& state);
+	N64RspState GetRspState();
+	void SetRspState(const N64RspState& state);
+
 	N64PpuState GetPpuState();
 	N64State GetState();
 	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
@@ -108,4 +133,11 @@ public:
 	//Called by the engine
 	void ProcessMemoryMoved() override;
 	void ProcessLogMessage(bool isError, const char* message) override;
+	uint8_t ProcessInstruction(uint32_t address, uint32_t opCode) override;
+	void ProcessInterrupt(uint32_t returnAddress, uint32_t address, bool isInterrupt) override;
+	void ProcessRead(uint32_t address, uint32_t& value, uint8_t size, bool isDma) override;
+	void ProcessWrite(uint32_t address, uint32_t& value, uint8_t size, bool isDma) override;
+	uint8_t ProcessRspInstruction(uint32_t address, uint32_t opCode) override;
+	void ProcessRspRead(uint32_t address, uint32_t value, uint8_t size, bool isDma) override;
+	void ProcessRspWrite(uint32_t address, uint32_t value, uint8_t size, bool isDma) override;
 };

@@ -27,6 +27,7 @@ auto PI::dmaWrite() -> void {
   u32 pageMask = (1 << (bsd.pageSize + 2)) - 1;
   bool addressSelected = false;
   u32 start = io.dramAddress;  //MesenSP
+  N64Debug::ProcessDmaRead(io.pbusAddress, length);  //MesenSP
 
   while(length > 0) {
     i32 misalign = io.dramAddress & 7;

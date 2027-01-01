@@ -5,6 +5,22 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.8
+
+### Added
+
+- **Nintendo 64** ([findings](docs/research/n64-verification-findings.md)), with the core of [ares](https://github.com/ares-emulator/ares) and
+  [paraLLEl-RDP](https://github.com/Themaister/parallel-rdp):
+  - Cartridges as `.z64`, `.n64` and `.v64`, also in `.zip` and `.7z`. No BIOS and no plugins. A graphics card with Vulkan is needed.
+  - Controllers with the analog stick and vibration, for 4 players, and the mouse. A Rumble Pak or a Controller Pak in each controller.
+  - The memory of the cartridge (EEPROM, SRAM and flash: the type is known for the games that were sold) and Controller Paks (`.mpk` files).
+  - The resolution of the console, or 2, 4 or 8 times more. With or without the Expansion Pak.
+  - Save states, rewind, movies, and GameShark codes.
+  - Memory viewer with freeze and unfreeze, and memory search, with the addresses of the console (`$80000000` for the work RAM).
+  - Debugger for both processors (VR4300 and RSP): breakpoints with conditions, steps (also backwards for the main processor), disassembly,
+    names for the console's registers, registers with 32 or 64 bits, vectors of the RSP, call stack, trace logger, profiler, watch and Lua.
+    Games are slower while its window is open.
+
 ## 2.2.1.7
 
 ### Added

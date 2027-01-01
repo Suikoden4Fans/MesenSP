@@ -1,0 +1,154 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.Debugger.StatusViews"
+	xmlns:c="using:Mesen.Controls"
+	mc:Ignorable="d" d:DesignWidth="540" d:DesignHeight="600"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:N64StatusViewModel"
+	x:Class="Mesen.Debugger.StatusViews.N64StatusView"
+>
+	<Design.DataContext>
+		<vm:N64StatusViewModel />
+	</Design.DataContext>
+
+	<UserControl.Styles>
+		<StyleInclude Source="/Styles/DebugStatusStyles.xaml" />
+		<Style Selector="ItemsControl.Integer">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:N64Register">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="28" />
+						<c:MesenNumericTextBox Value="{Binding Shown}" Hex="True" Max="{Binding Max}" Margin="0 1 3 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="ItemsControl.System">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:N64Register">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="64" />
+						<c:MesenNumericTextBox Value="{Binding Shown}" Hex="True" Max="{Binding Max}" Margin="0 1 3 1" IsEnabled="{Binding !IsReadOnly}" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="ItemsControl.Float">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:N64Register">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="28" />
+						<c:MesenNumericTextBox Value="{Binding Shown}" Hex="True" Max="{Binding Max}" Margin="0 1 1 1" />
+						<TextBox Text="{Binding Number}" Width="95" Margin="0 1 5 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="TextBlock.Title">
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="Margin" Value="4 6 0 1" />
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer>
+		<StackPanel IsEnabled="{Binding EditAllowed}">
+			<WrapPanel>
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers1}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers2}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers3}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers4}" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers5}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Orientation="Horizontal" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+				<CheckBox IsChecked="{Binding IsDelaySlot}" Content="Delay slot" IsEnabled="False" />
+				<CheckBox IsChecked="{Binding LoadLinked}" Content="LL" IsEnabled="False" />
+				<CheckBox IsChecked="{Binding Show64Bits}" Content="Show 64 bits" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>SR:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegSR}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>IM:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding IntMask}" Hex="True" Max="0xFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<CheckBox IsChecked="{Binding FlagIE}" Content="IE" />
+				<CheckBox IsChecked="{Binding FlagEXL}" Content="EXL" />
+				<CheckBox IsChecked="{Binding FlagERL}" Content="ERL" />
+				<CheckBox IsChecked="{Binding FlagUX}" Content="UX" />
+				<CheckBox IsChecked="{Binding FlagSX}" Content="SX" />
+				<CheckBox IsChecked="{Binding FlagKX}" Content="KX" />
+				<CheckBox IsChecked="{Binding FlagBEV}" Content="BEV" />
+				<CheckBox IsChecked="{Binding FlagFR}" Content="FR" />
+				<CheckBox IsChecked="{Binding FlagCU0}" Content="CU0" />
+				<CheckBox IsChecked="{Binding FlagCU1}" Content="CU1" />
+			</WrapPanel>
+			<WrapPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>CAUSE:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegCAUSE}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>EPC:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegEPC}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Exception:</TextBlock>
+					<TextBlock Text="{Binding Exception}" />
+				</StackPanel>
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Scanline:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Scanline}" IsEnabled="False" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Cycle:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Cycle}" IsEnabled="False" />
+				</StackPanel>
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Stack (SP)</TextBlock>
+			<TextBox
+				TextWrapping="Wrap"
+				Height="66"
+				Margin="4 0 4 0"
+				AcceptsReturn="True"
+				IsReadOnly="True"
+				ScrollViewer.VerticalScrollBarVisibility="Visible"
+				Text="{Binding StackPreview}"
+			/>
+
+			<TextBlock Classes="Title">Floating point</TextBlock>
+			<WrapPanel>
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatRegisters1}" />
+				<ItemsControl Classes="Float" ItemsSource="{Binding FloatRegisters2}" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>FCSR:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegFCSR}" Hex="True" Max="0x0183FFFF" />
+				</StackPanel>
+				<CheckBox IsChecked="{Binding FlagC}" Content="C" />
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Virtual memory, timer and others</TextBlock>
+			<WrapPanel>
+				<ItemsControl Classes="System" ItemsSource="{Binding SystemRegisters1}" />
+				<ItemsControl Classes="System" ItemsSource="{Binding SystemRegisters2}" />
+				<ItemsControl Classes="System" ItemsSource="{Binding SystemRegisters3}" />
+			</WrapPanel>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

@@ -245,10 +245,10 @@ namespace Mesen.Interop
 
 			//Return the number of characters used:
 			//Bytes is shown as 00 11 22 33 (3 chars per byte, minus 1)
-			//HexValue is shown as 33221100 (2 chars per byte)
+			//HexValue is shown as 33221100, BigEndianHexValue as 00112233 (2 chars per byte)
 			return cpuType.GetByteCodeFormat() switch {
 				ByteCodeFormat.Bytes => size * 3 - 1,
-				ByteCodeFormat.HexValue => size * 2,
+				ByteCodeFormat.HexValue or ByteCodeFormat.BigEndianHexValue => size * 2,
 				_ => throw new Exception("Invalid byte code format"),
 			};
 		}
@@ -256,7 +256,8 @@ namespace Mesen.Interop
 		public static ByteCodeFormat GetByteCodeFormat(this CpuType type)
 		{
 			return type switch {
-				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastSh4 or CpuType.DreamcastArm7 or CpuType.Psx or CpuType.N64 or CpuType.N64Rsp => ByteCodeFormat.HexValue,
+				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastSh4 or CpuType.DreamcastArm7 or CpuType.Psx => ByteCodeFormat.HexValue,
+				CpuType.N64 or CpuType.N64Rsp => ByteCodeFormat.BigEndianHexValue,
 				_ => ByteCodeFormat.Bytes
 			};
 		}

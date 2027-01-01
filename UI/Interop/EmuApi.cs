@@ -229,7 +229,8 @@ namespace Mesen.Interop
 	public enum ByteCodeFormat
 	{
 		Bytes,
-		HexValue
+		HexValue,
+		BigEndianHexValue
 	}
 
 	public struct InteropDipSwitchInfo

@@ -304,6 +304,8 @@ void Debugger::ProcessInstruction()
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: GetDebugger<type, DreamcastDebugger>()->ProcessInstruction(); break;
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->ProcessInstruction(); break;
+		case CpuType::N64:
+		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->ProcessInstruction(); break;
 	}
 
 	debugger->AllowChangeProgramCounter = false;
@@ -357,6 +359,8 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: GetDebugger<type, DreamcastDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
+		case CpuType::N64:
+		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -425,6 +429,8 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: GetDebugger<type, DreamcastDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
+		case CpuType::N64:
+		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -1075,6 +1081,8 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: ((DreamcastDebugger*)_debuggers[(int)cpuType].Debugger.get())->SetCpuState(srcState); break;
 		case CpuType::Psx: GetDebugger<CpuType::Psx, PsxDebugger>()->SetCpuState((PsxCpuState&)srcState); break;
+		case CpuType::N64: GetDebugger<CpuType::N64, N64Debugger>()->SetCpuState(srcState); break;
+		case CpuType::N64Rsp: GetDebugger<CpuType::N64Rsp, N64Debugger>()->SetCpuState(srcState); break;
 	}
 }
 
@@ -1503,6 +1511,8 @@ template void Debugger::ProcessInstruction<CpuType::SaturnM68k>();
 template void Debugger::ProcessInstruction<CpuType::DreamcastSh4>();
 template void Debugger::ProcessInstruction<CpuType::DreamcastArm7>();
 template void Debugger::ProcessInstruction<CpuType::Psx>();
+template void Debugger::ProcessInstruction<CpuType::N64>();
+template void Debugger::ProcessInstruction<CpuType::N64Rsp>();
 
 template void Debugger::ProcessMemoryRead<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1560,6 +1570,12 @@ template void Debugger::ProcessMemoryRead<CpuType::DreamcastArm7, 4>(uint32_t ad
 template void Debugger::ProcessMemoryRead<CpuType::Psx, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Psx, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Psx, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template bool Debugger::ProcessMemoryWrite<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1616,6 +1632,12 @@ template bool Debugger::ProcessMemoryWrite<CpuType::DreamcastArm7, 4>(uint32_t a
 template bool Debugger::ProcessMemoryWrite<CpuType::Psx, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Psx, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Psx, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Read>(uint32_t addr, uint8_t& value);
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Write>(uint32_t addr, uint8_t& value);
@@ -1678,6 +1700,7 @@ template void Debugger::ProcessInterrupt<CpuType::SaturnM68k>(uint32_t originalP
 template void Debugger::ProcessInterrupt<CpuType::DreamcastSh4>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::DreamcastArm7>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::Psx>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::N64>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 
 template void Debugger::ProcessPpuRead<CpuType::Snes>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);
 template void Debugger::ProcessPpuRead<CpuType::Gameboy>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);

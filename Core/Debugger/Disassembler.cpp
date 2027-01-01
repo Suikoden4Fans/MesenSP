@@ -53,8 +53,11 @@ void Disassembler::InitSource(MemoryType type)
 	bool isSaturnRam = type >= MemoryType::SaturnWorkRamHigh && type <= MemoryType::SaturnSoundRam;
 	bool isDreamcastRam = type >= MemoryType::DreamcastWorkRam && type <= MemoryType::DreamcastSoundRam;
 	bool isPsxRam = type == MemoryType::PsxWorkRam;
-	const uint8_t* content = (isNdsRam || isSaturnRam || isDreamcastRam || isPsxRam) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
-	_sources[(int)type] = { decltype(DisassemblerSource::Cache)(size), size, content, isSaturnRam ? 1u : 0u };
+	bool isN64Ram = type == MemoryType::N64WorkRam || type == MemoryType::N64RspImem || type == MemoryType::N64RspDmem;
+	const uint8_t* content = (isNdsRam || isSaturnRam || isDreamcastRam || isPsxRam || isN64Ram) && size > 0 ? _memoryDumper->GetMemoryBuffer(type) : nullptr;
+	//(Nintendo 64: see N64Core::GetMemory)
+	uint32_t contentXor = isSaturnRam ? 1 : (type == MemoryType::N64WorkRam || type == MemoryType::N64RspImem ? 3 : 0);
+	_sources[(int)type] = { decltype(DisassemblerSource::Cache)(size), size, content, contentXor };
 }
 
 DisassemblerSource& Disassembler::GetSource(MemoryType type)
@@ -71,10 +74,13 @@ bool DisassemblerSource::IsOutdated(uint32_t address)
 
 	const uint8_t* byteCode = disInfo.GetByteCode();
 	const uint32_t size = std::min<uint32_t>(disInfo.GetOpSize(), Size - address);
-	if(size == 4 && ContentXor == 0) {
+	if(size == 4 && (ContentXor == 0 || (ContentXor == 3 && (address & 3) == 0))) {
 		uint32_t cached, current;
 		memcpy(&cached, byteCode, 4);
 		memcpy(&current, Content + address, 4);
+		if(ContentXor == 3) {
+			current = (current >> 24) | ((current >> 8) & 0xFF00) | ((current << 8) & 0xFF0000) | (current << 24);
+		}
 		return cached != current;
 	}
 
@@ -118,7 +124,7 @@ uint32_t Disassembler::BuildCache(AddressInfo& addrInfo, uint8_t cpuFlags, CpuTy
 		return src.Cache[address].GetOpSize();
 	}
 
-	int32_t jumpSize = type == CpuType::Psx ? 4 : 2; //Size of the jumps that have a delay slot
+	int32_t jumpSize = type == CpuType::Psx || type == CpuType::N64 || type == CpuType::N64Rsp ? 4 : 2; //Size of the jumps that have a delay slot
 	bool isLastInstruction = address >= jumpSize && src.Cache[address - jumpSize].HasFinalDelaySlot();
 	do {
 		DisassemblyInfo& disInfo = src.Cache[address];
@@ -712,7 +718,9 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 					break;
 				}
 
-				case CpuType::Psx: {
+				case CpuType::Psx:
+				case CpuType::N64:
+				case CpuType::N64Rsp: {
 					if(!disInfo.IsInitialized()) {
 						disInfo = DisassemblyInfo(row.Address.Address, 0, lineCpuType, row.Address.Type, _memoryDumper);
 					} else {

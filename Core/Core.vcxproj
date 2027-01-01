@@ -243,6 +243,8 @@
     <ClInclude Include="Dreamcast\Input\DreamcastMouse.h" />
     <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h" />
     <ClInclude Include="N64\Debugger\N64Debugger.h" />
+    <ClInclude Include="N64\Debugger\N64DisUtils.h" />
+    <ClInclude Include="N64\Debugger\N64TraceLogger.h" />
     <ClInclude Include="N64\Input\IN64Device.h" />
     <ClInclude Include="N64\Input\N64Controller.h" />
     <ClInclude Include="N64\Input\N64Mouse.h" />
@@ -1211,6 +1213,8 @@
     <ClCompile Include="Dreamcast\DreamcastControlManager.cpp" />
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp" />
     <ClCompile Include="N64\Debugger\N64Debugger.cpp" />
+    <ClCompile Include="N64\Debugger\N64DisUtils.cpp" />
+    <ClCompile Include="N64\Debugger\N64TraceLogger.cpp" />
     <ClCompile Include="N64\Input\N64Controller.cpp" />
     <ClCompile Include="N64\N64Console.cpp" />
     <ClCompile Include="N64\N64ControlManager.cpp" />
@@ -1221,6 +1225,7 @@
     <ClCompile Include="Shared\AnalogKey.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Dreamcast.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Psx.cpp" />
+    <ClCompile Include="Debugger\ExpressionEvaluator.N64.cpp" />
     <ClCompile Include="Debugger\ExpressionEvaluator.Atari.cpp" />
     <None Include="Shared\Processors\Z80\Z80Engine.inl" />
     <ClCompile Include="SMS\SmsFmAudio.cpp" />

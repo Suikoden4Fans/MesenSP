@@ -169,6 +169,10 @@ auto CPU::read(PhysAccess access) -> maybe<u64> {
   GDB::server.reportMemRead(access.vaddr, Size);
   u32 paddr = access.paddr;
   if(context.littleEndian()) paddr = reverseEndianPaddr<Size>(paddr);
+  if(N64Debug::hookReads) {  //MesenSP
+    u64 data = access.cache ? dcache.read<Size>(access.vaddr, paddr) : busRead<Size>(paddr);
+    return N64Debug::ProcessRead(paddr, Size, data);
+  }
   if(access.cache) return dcache.read<Size>(access.vaddr, paddr);
   return busRead<Size>(paddr);
 }
@@ -246,6 +250,7 @@ auto CPU::emuxException(u8 kind) -> void {
   scc.cacheError.unused = kind;
 }
 
+template auto CPU::devirtualize<Read, Word>(u64, bool, bool) -> PhysAccess;  //MesenSP: for the debugger
 template auto CPU::writeDebug<Byte>(u64, u64) -> bool;
 template auto CPU::writeDebug<Half>(u64, u64) -> bool;
 template auto CPU::writeDebug<Word>(u64, u64) -> bool;

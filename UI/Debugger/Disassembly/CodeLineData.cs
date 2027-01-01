@@ -33,7 +33,11 @@ namespace Mesen.Debugger
 				if(OpSize > 0 && _byteCodeString == "") {
 					string format = ConfigManager.Config.Debug.Debugger.UseLowerCaseDisassembly ? "x2" : "X2";
 					string output = "";
-					if(CpuType.GetByteCodeFormat() == ByteCodeFormat.HexValue) {
+					if(CpuType.GetByteCodeFormat() == ByteCodeFormat.BigEndianHexValue) {
+						for(int i = 0; i < OpSize; i++) {
+							output += ByteCode[i].ToString(format);
+						}
+					} else if(CpuType.GetByteCodeFormat() == ByteCodeFormat.HexValue) {
 						for(int i = OpSize - 1; i >= 0; i--) {
 							output += ByteCode[i].ToString(format);
 						}
@@ -54,7 +58,7 @@ namespace Mesen.Debugger
 		public bool ShowEffectiveAddress = false;
 		public Int64 EffectiveAddress = -1;
 		public MemoryType EffectiveAddressType = MemoryType.None;
-		public UInt32 Value = 0;
+		public UInt64 Value = 0;
 		public byte ValueSize = 0;
 
 		public string GetEffectiveAddressString(string format, out CodeSegmentType segmentType)
@@ -94,6 +98,8 @@ namespace Mesen.Debugger
 				return " = $" + Value.ToString(ConfigManager.Config.Debug.Debugger.UseLowerCaseDisassembly ? "x4" : "X4");
 			} else if(ValueSize == 4) {
 				return " = $" + Value.ToString(ConfigManager.Config.Debug.Debugger.UseLowerCaseDisassembly ? "x8" : "X8");
+			} else if(ValueSize == 8) {
+				return " = $" + Value.ToString(ConfigManager.Config.Debug.Debugger.UseLowerCaseDisassembly ? "x16" : "X16");
 			} else {
 				return "";
 			}
@@ -193,7 +199,7 @@ namespace Mesen.Debugger
 		public UInt16 Flags;
 
 		public EffectiveAddressInfo EffectiveAddress;
-		public UInt32 Value;
+		public UInt64 Value;
 		public CpuType LineCpuType;
 
 		[MarshalAs(UnmanagedType.ByValArray, SizeConst = 8)]

@@ -2,6 +2,13 @@
 #include "pch.h"
 #include "Shared/BaseState.h"
 
+//Next instruction of a processor, with an address of the debugger (see DebugUtilities::GetN64Position)
+struct N64Instruction
+{
+	uint32_t Address;
+	uint32_t OpCode;
+};
+
 struct N64CpuState : public BaseState
 {
 	uint64_t CycleCount;

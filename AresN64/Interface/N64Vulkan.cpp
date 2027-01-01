@@ -315,7 +315,7 @@ namespace ares::Nintendo64
 
 			if(::RDP::Op(code) == ::RDP::Op::SyncFull) {
 				implementation->processor->wait_for_timeline(implementation->processor->signal_timeline());
-				N64Debug::RestoreRam();
+				N64Engine::RestoreRam();
 				rdp.syncFull();
 			}
 

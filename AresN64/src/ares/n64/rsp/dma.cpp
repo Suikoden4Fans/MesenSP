@@ -26,6 +26,8 @@ auto RSP::dmaTransferStart(Thread& thread) -> void {
 
 auto RSP::dmaTransferStep() -> void {
   if(dma.busy.read) {
+    N64Debug::ProcessDmaRead(dma.current.dramAddress, dma.current.length + 8);  //MesenSP
+    u32 start = dma.current.pbusAddress;  //MesenSP
     if constexpr(Accuracy::RSP::Recompiler) {
       if(dma.current.pbusRegion) {
         recompiler.invalidate(dma.current.pbusAddress, dma.current.length + 8);
@@ -48,9 +50,11 @@ auto RSP::dmaTransferStep() -> void {
       dma.current.pbusAddress += 8;
     }
     N64Debug::RestoreRsp();  //MesenSP
+    N64Debug::ProcessRspDma(dma.current.pbusRegion, start, dma.current.length + 8, true);  //MesenSP
   }
   if(dma.busy.write) {
     N64Debug::RestoreRsp();  //MesenSP
+    N64Debug::ProcessRspDma(dma.current.pbusRegion, dma.current.pbusAddress, dma.current.length + 8, false);  //MesenSP
     u32 start = dma.current.dramAddress;  //MesenSP
     for(u32 i = 0; i <= dma.current.length; i += 8) {
       if(dma.current.pbusRegion) {

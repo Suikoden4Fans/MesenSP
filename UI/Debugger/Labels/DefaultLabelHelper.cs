@@ -46,6 +46,8 @@ namespace Mesen.Debugger.Labels
 				SetDreamcastDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.Psx)) {
 				SetPsxDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.N64)) {
+				SetN64DefaultLabels();
 			}
 		}
 
@@ -1789,6 +1791,137 @@ namespace Mesen.Debugger.Labels
 			addLabel(0x4500, 0x80, "DSP_MIXS", "DSP Channel Mix");
 			addLabel(0x4580, 0x40, "DSP_EFREG", "DSP Output");
 			addLabel(0x45C0, 0x08, "DSP_EXTS", "DSP Disc Sound Input");
+		}
+
+		private static void SetN64DefaultLabels()
+		{
+			//Work RAM: the processor continues at these addresses after an exception
+			LabelManager.SetLabel(0x000, MemoryType.N64WorkRam, "TLB_REFILL_HANDLER", "Exceptions: Virtual Memory");
+			LabelManager.SetLabel(0x080, MemoryType.N64WorkRam, "XTLB_REFILL_HANDLER", "Exceptions: Virtual Memory (64 bits)");
+			LabelManager.SetLabel(0x100, MemoryType.N64WorkRam, "CACHE_ERROR_HANDLER", "Exceptions: Error in the Cache");
+			LabelManager.SetLabel(0x180, MemoryType.N64WorkRam, "EXCEPTION_HANDLER", "Exceptions and Interrupts");
+
+			//Work RAM: written by the boot program for the games made with Nintendo's library
+			AddLabel(MemoryType.N64WorkRam, 0x300, 4, "osTvType", "Boot: 0: PAL, 1: NTSC, 2: MPAL");
+			AddLabel(MemoryType.N64WorkRam, 0x304, 4, "osRomType", "Boot: 0: Cartridge, 1: 64DD");
+			AddLabel(MemoryType.N64WorkRam, 0x308, 4, "osRomBase", "Boot: Address of the Cartridge");
+			AddLabel(MemoryType.N64WorkRam, 0x30C, 4, "osResetType", "Boot: 0: Power On, 1: Reset Button");
+			AddLabel(MemoryType.N64WorkRam, 0x310, 4, "osCicId", "Boot: Version of the Protection Chip");
+			AddLabel(MemoryType.N64WorkRam, 0x314, 4, "osVersion", "Boot: Version of the Console");
+			AddLabel(MemoryType.N64WorkRam, 0x318, 4, "osMemSize", "Boot: Size of the Work RAM");
+
+			Action<uint, string, (uint offset, string label, string desc)[]> addLabels = (start, prefix, labels) => {
+				foreach((uint offset, string label, string desc) in labels) {
+					AddLabel(MemoryType.N64Memory, N64MemoryMap.GetPosition(0xA0000000 + start + offset), 4, label, prefix + desc);
+				}
+			};
+
+			addLabels(0x04040000, "RSP: ", [
+				(0x00, "SP_DMA_SPADDR", "Copy: Address in the Memories of the RSP"),
+				(0x04, "SP_DMA_RAMADDR", "Copy: Address in the Work RAM"),
+				(0x08, "SP_DMA_RDLEN", "Copy: Size, from the Work RAM to the RSP"),
+				(0x0C, "SP_DMA_WRLEN", "Copy: Size, from the RSP to the Work RAM"),
+				(0x10, "SP_STATUS", "Status (read), Control (write)"),
+				(0x14, "SP_DMA_FULL", "Copy: Another One Waits"),
+				(0x18, "SP_DMA_BUSY", "Copy: Running"),
+				(0x1C, "SP_SEMAPHORE", "Semaphore")
+			]);
+			addLabels(0x04080000, "RSP: ", [
+				(0x00, "SP_PC", "Program Counter"),
+				(0x04, "SP_IBIST", "Test of the Program Memory")
+			]);
+
+			addLabels(0x04100000, "RDP: ", [
+				(0x00, "DPC_START", "Start of the List of Commands"),
+				(0x04, "DPC_END", "End of the List of Commands"),
+				(0x08, "DPC_CURRENT", "Current Position in the List"),
+				(0x0C, "DPC_STATUS", "Status (read), Control (write)"),
+				(0x10, "DPC_CLOCK", "Clock"),
+				(0x14, "DPC_BUF_BUSY", "Time Used by the List"),
+				(0x18, "DPC_PIPE_BUSY", "Time Used by the Drawing"),
+				(0x1C, "DPC_TMEM_BUSY", "Time Used by the Textures")
+			]);
+			addLabels(0x04200000, "RDP: ", [
+				(0x00, "DPS_TBIST", "Test of the Texture Memory"),
+				(0x04, "DPS_TEST_MODE", "Test Mode"),
+				(0x08, "DPS_BUFTEST_ADDR", "Test: Address"),
+				(0x0C, "DPS_BUFTEST_DATA", "Test: Data")
+			]);
+
+			addLabels(0x04300000, "MIPS Interface: ", [
+				(0x00, "MI_MODE", "Mode"),
+				(0x04, "MI_VERSION", "Version of the Chips"),
+				(0x08, "MI_INTERRUPT", "Interrupts: Status"),
+				(0x0C, "MI_MASK", "Interrupts: Mask")
+			]);
+
+			addLabels(0x04400000, "Video: ", [
+				(0x00, "VI_CTRL", "Control"),
+				(0x04, "VI_ORIGIN", "Address of the Picture"),
+				(0x08, "VI_WIDTH", "Width of the Picture in the Memory"),
+				(0x0C, "VI_V_INTR", "Interrupt Line"),
+				(0x10, "VI_V_CURRENT", "Current Line (write: ends the interrupt)"),
+				(0x14, "VI_BURST", "Synchronization and Color Burst"),
+				(0x18, "VI_V_TOTAL", "Number of Lines"),
+				(0x1C, "VI_H_TOTAL", "Length of a Line"),
+				(0x20, "VI_H_TOTAL_LEAP", "Length of a Line (PAL)"),
+				(0x24, "VI_H_VIDEO", "First and Last Pixel of a Line"),
+				(0x28, "VI_V_VIDEO", "First and Last Line"),
+				(0x2C, "VI_V_BURST", "First and Last Line of the Color Burst"),
+				(0x30, "VI_X_SCALE", "Horizontal Scale"),
+				(0x34, "VI_Y_SCALE", "Vertical Scale"),
+				(0x38, "VI_TEST_ADDR", "Test: Address"),
+				(0x3C, "VI_STAGED_DATA", "Test: Data")
+			]);
+
+			addLabels(0x04500000, "Sound: ", [
+				(0x00, "AI_DRAM_ADDR", "Address"),
+				(0x04, "AI_LENGTH", "Size"),
+				(0x08, "AI_CONTROL", "Control"),
+				(0x0C, "AI_STATUS", "Status (write: ends the interrupt)"),
+				(0x10, "AI_DACRATE", "Frequency"),
+				(0x14, "AI_BITRATE", "Bit Rate")
+			]);
+
+			addLabels(0x04600000, "Cartridge: ", [
+				(0x00, "PI_DRAM_ADDR", "Copy: Address in the Work RAM"),
+				(0x04, "PI_CART_ADDR", "Copy: Address in the Cartridge"),
+				(0x08, "PI_RD_LEN", "Copy: Size, from the Work RAM to the Cartridge"),
+				(0x0C, "PI_WR_LEN", "Copy: Size, from the Cartridge to the Work RAM"),
+				(0x10, "PI_STATUS", "Status (read), Control (write)"),
+				(0x14, "PI_BSD_DOM1_LAT", "Area 1 (ROM): Latency"),
+				(0x18, "PI_BSD_DOM1_PWD", "Area 1 (ROM): Pulse Width"),
+				(0x1C, "PI_BSD_DOM1_PGS", "Area 1 (ROM): Page Size"),
+				(0x20, "PI_BSD_DOM1_RLS", "Area 1 (ROM): Release"),
+				(0x24, "PI_BSD_DOM2_LAT", "Area 2 (Saves): Latency"),
+				(0x28, "PI_BSD_DOM2_PWD", "Area 2 (Saves): Pulse Width"),
+				(0x2C, "PI_BSD_DOM2_PGS", "Area 2 (Saves): Page Size"),
+				(0x30, "PI_BSD_DOM2_RLS", "Area 2 (Saves): Release")
+			]);
+
+			addLabels(0x04700000, "Work RAM: ", [
+				(0x00, "RI_MODE", "Mode"),
+				(0x04, "RI_CONFIG", "Configuration"),
+				(0x08, "RI_CURRENT_LOAD", "Current Load"),
+				(0x0C, "RI_SELECT", "Selection"),
+				(0x10, "RI_REFRESH", "Refresh"),
+				(0x14, "RI_LATENCY", "Latency"),
+				(0x18, "RI_ERROR", "Error"),
+				(0x1C, "RI_BANK_STATUS", "Status of the Banks")
+			]);
+
+			addLabels(0x04800000, "Controllers: ", [
+				(0x00, "SI_DRAM_ADDR", "Copy: Address in the Work RAM"),
+				(0x04, "SI_PIF_AD_RD64B", "Copy: 64 Bytes, from the PIF to the Work RAM"),
+				(0x08, "SI_PIF_AD_WR4B", "Copy: 4 Bytes, from the Work RAM to the PIF"),
+				(0x10, "SI_PIF_AD_WR64B", "Copy: 64 Bytes, from the Work RAM to the PIF"),
+				(0x14, "SI_PIF_AD_RD4B", "Copy: 4 Bytes, from the PIF to the Work RAM"),
+				(0x18, "SI_STATUS", "Status (write: ends the interrupt)")
+			]);
+
+			//64 bytes: questions for the controllers and their answers
+			AddLabel(MemoryType.N64PifRam, 0, 0x3F, "PIF_RAM", "Controllers: Commands and Answers");
+			AddLabel(MemoryType.N64PifRam, 0x3F, 1, "PIF_CONTROL", "Controllers: Control");
 		}
 
 		private static void SetPsxDefaultLabels()

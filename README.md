@@ -7,6 +7,7 @@ SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these con
 
 | Console | Files (also in `.zip` and `.7z`) | BIOS |
 |---|---|---|
+| **Nintendo 64** | `.z64`, `.n64`, `.v64` | not needed |
 | **Sony PlayStation** | `.cue`, `.chd`, `.ccd`, `.m3u`, `.exe` (not zipped) | not needed for most games |
 | **Sega Dreamcast** | `.gdi`, `.cdi`, `.chd`, `.cue`, `.m3u` (not zipped) | not needed for most games |
 | **Sega Saturn** | `.cue`, `.chd`, `.ccd`, `.m3u` (not zipped) | needed |
@@ -25,14 +26,15 @@ Save states, rewind, movies, the memory viewer, memory search and the debugger w
 
 ## Where it comes from
 
-- **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn, Sega Dreamcast and Sony
-  PlayStation, with the projects below.
+- **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn, Sega Dreamcast, Sony
+  PlayStation and Nintendo 64, with the projects below.
 - **[Mesen](https://github.com/SourMesen/Mesen2)**, by Sour, and **[MesenCE](https://github.com/nesdev-org/MesenCE)** (Mesen Community
   Edition), by its contributors: the emulator, with its other consoles.
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
   example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
   verification (TLA+). This version is based on it, and was developed in the same way.
-- **[Mednafen](https://mednafen.github.io)** (Sony PlayStation and Sega Saturn), **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux)**
+- **[ares](https://github.com/ares-emulator/ares)** with **[paraLLEl-RDP](https://github.com/Themaister/parallel-rdp)** (Nintendo 64),
+  **[Mednafen](https://mednafen.github.io)** (Sony PlayStation and Sega Saturn), **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux)**
   (the built-in BIOS of the PlayStation), **[Flycast](https://github.com/flyinghead/flycast)** (Sega Dreamcast),
   **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
   **[melonDS](https://github.com/melonDS-emu/melonDS)** (Nintendo DS), **[Stella](https://github.com/stella-emu/stella)** (Atari 2600),
@@ -98,6 +100,27 @@ ROMs otherwise.
   [md-oracle-testing-strategy.md](docs/research/md-oracle-testing-strategy.md).
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
+
+## Nintendo 64 (this fork)
+
+Cartridges as `.z64`, `.n64` or `.v64`, also in `.zip` and `.7z`. No file of the console is needed. The graphics card draws the pictures: it
+needs a recent driver with Vulkan.
+
+- **Emulation:** the core of [ares](https://github.com/ares-emulator/ares) with [paraLLEl-RDP](https://github.com/Themaister/parallel-rdp) (see
+  [AresN64](AresN64/README.md)): both processors, and the graphics chip with the same calculations as the real one. No plugins. NTSC and PAL,
+  with or without the Expansion Pak.
+- **Input:** 4 controllers with the analog stick and vibration (Rumble Pak), and the mouse.
+- **Saves:** the memory of the cartridge, which is known for the games that were sold, and a Controller Pak (`.mpk` files, like in other
+  emulators) for each controller.
+- **Picture:** the resolution of the console, or 2, 4 or 8 times more: Settings → Nintendo 64 → Video.
+- **Tools:** GameShark codes, save states, rewind, movies, Lua, and the debugger for both processors (the VR4300, and the RSP with its
+  vectors): breakpoints, steps (also backwards for the main processor), disassembly with the names of the console's registers, call stack,
+  trace logger, profiler, watch, memory viewer (with freeze and unfreeze) and memory search. The addresses are the ones of the console
+  (`$80000000` for the work RAM, `$B0000000` for the cartridge). Games are slower while the debugger's window is open.
+- **Not yet:** the 64DD and the Transfer Pak, steps backwards for the RSP, and the windows for tiles, sprites, colors, events and registers in
+  the debugger.
+
+Every test, with its sources: [n64-verification-findings.md](docs/research/n64-verification-findings.md).
 
 ## Sony PlayStation (this fork)
 

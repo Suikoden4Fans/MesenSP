@@ -341,7 +341,7 @@ void N64Engine::RunFrame(N64Frame& frame)
 		}
 	}
 	ai.stream->blocks().clear();
-	N64Debug::RestoreRam();
+	RestoreRam();
 	ProcessCheats();
 
 	root->run();
@@ -371,11 +371,6 @@ double N64Engine::GetFps()
 	}
 	double lines = vi.io.halfLinesPerField.bit(0) ? (vi.io.halfLinesPerField + 1) / 2 : (vi.io.halfLinesPerField + 1) / 2.0;
 	return (double)Nintendo64::system.videoFrequency() / ((vi.io.quarterLineDuration + 1) * lines);
-}
-
-uint64_t N64Engine::GetClock()
-{
-	return cpu.totalClocks + cpu.Thread::clock;
 }
 
 void N64Engine::GetScreenPosition(uint32_t& line, uint32_t& clock)
@@ -625,12 +620,24 @@ namespace ares::Nintendo64
 		s(cpu.totalClocks);
 		s(vulkan);
 	}
+
+	//These aren't in the states of version 2.2.1.8's first build: they come last
+	static auto serializeInstruction(serializer& s) -> void
+	{
+		bool isShown = N64Engine::IsInstructionShown();
+		s(cpu.jitClockTarget);
+		s(isShown);
+		if(s.reading()) {
+			N64Engine::SetStateLoaded(isShown);
+		}
+	}
 }
 
 void N64Engine::SaveState(std::vector<uint8_t>& out)
 {
 	serializer s = Nintendo64::system.serialize(false);
 	serializeMore(s);
+	serializeInstruction(s);
 	out.insert(out.end(), s.data(), s.data() + s.size());
 }
 
@@ -641,6 +648,12 @@ bool N64Engine::LoadState(const uint8_t* data, uint32_t size)
 		return false;
 	}
 	serializeMore(s);
+	if(s.size() < size) {
+		serializeInstruction(s);
+	} else {
+		cpu.jitClockTarget = 0;
+		SetStateLoaded(false);
+	}
 	vi.refreshed = false;
 	RefreshFrozen();
 	return s.size() == size;

@@ -228,6 +228,17 @@ enum EvalValues : int64_t
 	GteControl0,
 	GteControl31 = GteControl0 + 31,
 
+	Fpr0,
+	Fpr31 = Fpr0 + 31,
+	RegBADVADDR,
+	RegCOUNT,
+	RegCOMPARE,
+	RegENTRYHI,
+	RegVCO,
+	RegVCC,
+	RegVCE,
+	RspHalted,
+
 	FirstLabelIndex,
 };
 
@@ -333,6 +344,10 @@ private:
 
 	unordered_map<string, int64_t>& GetPsxTokens();
 	int64_t GetPsxTokenValue(int64_t token, EvalResultType& resultType);
+
+	unordered_map<string, int64_t>& GetN64Tokens();
+	unordered_map<string, int64_t>& GetN64RspTokens();
+	int64_t GetN64TokenValue(int64_t token, EvalResultType& resultType);
 
 	//Address in a register of the processor -> address in _cpuMemory
 	uint32_t GetRealAddress(int64_t address);

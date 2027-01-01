@@ -74,6 +74,6 @@ public:
 
 	EffectiveAddressInfo GetEffectiveAddress(Debugger* debugger, void* cpuState, CpuType type);
 
-	uint32_t GetMemoryValue(EffectiveAddressInfo effectiveAddress, MemoryDumper* memoryDumper, MemoryType memType);
+	uint64_t GetMemoryValue(EffectiveAddressInfo effectiveAddress, MemoryDumper* memoryDumper, MemoryType memType);
 };
 

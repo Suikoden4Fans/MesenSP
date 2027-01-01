@@ -2,20 +2,21 @@
 
 The console (`Core/N64`) uses the Nintendo 64 core of ares with paraLLEl-RDP (`AresN64/`, with the small changes of
 `patches/mesen.patch`). These checks are for everything around it (cartridges, controllers, saves, picture, save states, cheats, memory
-viewer, frozen memory), for what the engine expects from the program that uses it, and a comparison with pictures of a real console.
+viewer, frozen memory, debugger), for what the engine expects from the program that uses it, and a comparison with pictures of a real console.
 
 ## How it is checked
 
 `mise run test:n64`:
 
 1. The files in `AresN64/src` are ares', plus the patch (`AresN64/vendor.py check`).
-2. Seventeen cartridges written for this (`tests/N64/src`): the processor (arithmetic, fractions, memory, cache, TLB, exceptions, timer), all the
+2. Eighteen cartridges written for this (`tests/N64/src`): the processor (arithmetic, fractions, memory, cache, TLB, exceptions, timer), all the
    video modes (NTSC and PAL), the graphics chip (triangles with depth, textures), the RSP with its vectors and its copies, sound with two
    rates, controllers with their accessories, 5 types of saved data, every kind of write for the frozen memory, known values for the memory
-   viewer, and the 3 orders of the bytes of cartridge files. They start with libdragon's boot program (public domain) and contain no code
+   viewer, functions, exceptions, interrupts, virtual memory and each load, store and jump of both processors for the debugger, and the 3
+   orders of the bytes of cartridge files. They start with libdragon's boot program (public domain) and contain no code
    from Nintendo. Each one runs for 120 frames with input. The pictures, the memory and the sound must be the recorded ones, also with the
-   memory viewer and with garbage in new memory. The recorded results are those of the recompilers: another mode of the engine has
-   another sound (timing).
+   memory viewer and with garbage in new memory. The recorded results are those of the recompilers. The debugger has its own recorded
+   results: those of the engine's interpreters, whose time is a little different (N12).
 3. `n64-check features`: buttons, stick and vibration, keyboard, mouse, accessories (also plugged in later, and the automatic ones), Controller
    Paks and their files; pictures with all the resolutions; GameShark codes; bytes frozen in the RDRAM and in the RSP's memories, while the
    processor (each size, with and without its cache, through the TLB), the RSP, the cartridge, the controllers' chip and the graphics chip
@@ -23,6 +24,13 @@ viewer, frozen memory), for what the engine expects from the program that uses i
    saved, no file); files in `.zip`, with another extension, damaged; the region; without the Expansion Pak; save states of 10 programs in
    the same console, in a new one, after another resolution and after another console has used the engine; damaged states; the reset
    button; and a game that runs in its own thread while another thread pauses it, changes memory, saves, loads and rewinds.
+   The debugger, with `debug.z64`: the place, the registers and the call stack after steps into, over and out of functions (`JAL`, `JALR`,
+   branches with a call, recursion, a function in virtual memory), exceptions and interrupts, also between a call and its function;
+   breakpoints with conditions on instructions and on reads and writes of each size, by the processor and by copies; frame and line steps, and
+   steps back; registers, the next instruction and the program changed while it is stopped; save states; its window opened and closed;
+   trace logger, disassembly, profiler, memory map, search, and a Lua script. The same for the RSP (without steps back), alone and
+   together with the main processor. For each instruction of a frame, the registers and the addresses that the debugger shows must be the ones
+   that the instruction uses.
 4. `mise run test:ui-addresses`: the addresses that the application shows and the user types.
 
 Everything but the change of the resolution also works without a graphics card with Vulkan: the game runs without the picture of the
@@ -132,6 +140,56 @@ Limits of the engine that these programs show (not changed):
 - **Problem:** paraLLEl-RDP wants to know the threads that use it. A game is opened by one thread and runs in another: the library wrote an error message for
   each of its calls.
 - **Change:** the thread is registered when it enters the engine.
+
+### N12. The debugger runs the programs one instruction after the other
+
+- **Problem:** a debugger must see each instruction, but ares' recompilers run whole blocks, and its interpreters give the other chips their time
+  after each instruction. That is slow, and a little different from the recompilers: programs that wait for a chip see it a few instructions
+  earlier or later.
+- **Change:** while a window of the debugger needs the instructions, `N64DebugRun.cpp` runs them with ares' interpreters, and the other chips
+  get their time at the same moments as with the recompilers. Normal play, the memory viewer and frozen bytes still use the recompilers.
+- **Check:** the memory, the pictures and the number of clocks of six programs are the same with this loop and with ares' own interpreters, with
+  and without the debugger's calls. The recorded results contain one line for each of both ways.
+- **Limit:** opening the debugger's window can move an event of a game by a few instructions. Steps, breakpoints and steps back always give
+  the same result as long as it is open.
+
+### N13. What the tests of the debugger found
+
+- **Saved in the middle of an instruction's display:** a state that was made when the debugger had already shown the next instruction showed it
+  again after loading: the trace logger had it twice. **Fixed:** the state contains this. (States of the first test version still load.)
+- After a breakpoint on a memory access, **step back** stayed at the same instruction: the clock was the one of the access instead of the
+  start of its instruction. **Fixed.**
+- **RSP:** the bytes that `SPV`, `SUV`, `SHV`, `SFV`, `LPV` and others read or write weren't the ones that the debugger named (breakpoints on
+  memory). They now come from a list that follows the same rules as the engine, compared with the memory before and after each of them.
+- **Lua:** `emu.memType` had no names for the last memories (`psxWorkRam`, and those of the Nintendo 64): the library that reads the names
+  of the C++ values stopped at 160. Found by the PlayStation's script test, before any release had this problem. **Fixed**, and the
+  compiler now checks it.
+- **Registers for fractions:** when a game only uses 16 of them (bit FR of the status register is 0), the upper half of each one is the odd
+  register after it. The engine keeps them together: the debugger showed odd registers that never changed. **Fixed.**
+- The **virtual address** of a function that is called while its page isn't in the processor's table isn't known: the call stack shows it
+  after the first instruction.
+
+### N14. The disassembler
+
+- **Main processor:** the text of 600,000 random instructions is the one of GNU's `objdump`, with the addresses of the jumps. Not the same on
+  purpose: `objdump` names `SSNOP` and `EHB`, which this processor doesn't have (they do nothing).
+- **RSP:** 200,000 random instructions, compared with ares' own disassembler: the same.
+- The bytes of an instruction are shown as the number that they are for this processor (`3C1A8000`).
+
+### N15. Speed with the debugger
+
+`debug.z64`, a program that keeps both processors busy, on the computer of these tests (without a graphics card):
+
+| | Frames per second |
+|---|---|
+| Normal | 88 |
+| Memory viewer open | 87 |
+| Debugger open | 25 |
+| Debugger of the RSP open, too | 23 |
+| Trace logger | 5 |
+
+The engine only calls the debugger for instructions that a window needs (calls, returns, breakpoints, steps...), and shows it each of the
+others once in a frame, like on the PlayStation. Most of the time is the one of the interpreters. A step back takes 0.15 seconds.
 
 ## Not bugs
 

@@ -4437,6 +4437,7 @@ E
 			<Value ID="OpenSaturnSlaveDebugger">Slave SH-2 Debugger</Value>
 			<Value ID="OpenSaturnM68kDebugger">68000 Debugger (sound)</Value>
 			<Value ID="OpenDreamcastArm7Debugger">ARM7 Debugger (sound)</Value>
+			<Value ID="OpenN64RspDebugger">RSP Debugger</Value>
 			<Value ID="OpenSa1Debugger">SA-1 Debugger</Value>
 			<Value ID="OpenSt018Debugger">ST018 Debugger</Value>
 			<Value ID="OpenGsuDebugger">GSU Debugger</Value>

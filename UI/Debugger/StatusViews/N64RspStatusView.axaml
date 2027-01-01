@@ -1,0 +1,102 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.Debugger.StatusViews"
+	xmlns:c="using:Mesen.Controls"
+	mc:Ignorable="d" d:DesignWidth="540" d:DesignHeight="600"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:N64RspStatusViewModel"
+	x:Class="Mesen.Debugger.StatusViews.N64RspStatusView"
+>
+	<Design.DataContext>
+		<vm:N64RspStatusViewModel />
+	</Design.DataContext>
+
+	<UserControl.Styles>
+		<StyleInclude Source="/Styles/DebugStatusStyles.xaml" />
+		<Style Selector="ItemsControl.Integer">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:N64RspRegister">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="28" />
+						<c:MesenNumericTextBox Value="{Binding Value}" Hex="True" Max="0xFFFFFFFF" Margin="0 1 3 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="ItemsControl.Vector">
+			<Setter Property="ItemTemplate">
+				<DataTemplate DataType="vm:N64RspVector">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="{Binding Label}" MinWidth="50" />
+						<TextBox Text="{Binding Text}" MinWidth="285" Margin="0 1 3 1" />
+					</StackPanel>
+				</DataTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="TextBlock.Title">
+			<Setter Property="FontWeight" Value="Bold" />
+			<Setter Property="Margin" Value="4 6 0 1" />
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer>
+		<StackPanel IsEnabled="{Binding EditAllowed}">
+			<WrapPanel>
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers1}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers2}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers3}" />
+				<ItemsControl Classes="Integer" ItemsSource="{Binding Registers4}" />
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<CheckBox IsChecked="{Binding IsHalted}" Content="Stopped (no program)" IsEnabled="False" />
+				<CheckBox IsChecked="{Binding IsDelaySlot}" Content="Delay slot" IsEnabled="False" />
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Status:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegStatus}" Hex="True" Max="0x7FFF" IsEnabled="False" />
+				</StackPanel>
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Copy: RSP address:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding DmaMemoryAddress}" Hex="True" Max="0x1FFF" IsEnabled="False" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>RDRAM address:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding DmaRamAddress}" Hex="True" Max="0xFFFFFF" IsEnabled="False" />
+				</StackPanel>
+			</WrapPanel>
+			<WrapPanel Margin="0 5 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Scanline:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Scanline}" IsEnabled="False" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Cycle:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Cycle}" IsEnabled="False" />
+				</StackPanel>
+			</WrapPanel>
+
+			<TextBlock Classes="Title">Vectors</TextBlock>
+			<WrapPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>VCO:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegVCO}" Hex="True" Max="0xFFFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>VCC:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegVCC}" Hex="True" Max="0xFFFF" Margin="0 1 3 1" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>VCE:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegVCE}" Hex="True" Max="0xFF" Margin="0 1 3 1" />
+				</StackPanel>
+			</WrapPanel>
+			<ItemsControl Classes="Vector" ItemsSource="{Binding Accumulator}" />
+			<ItemsControl Classes="Vector" ItemsSource="{Binding Vectors}" />
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

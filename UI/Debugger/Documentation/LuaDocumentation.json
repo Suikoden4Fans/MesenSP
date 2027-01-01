@@ -574,7 +574,9 @@
 		{ "name": "saturnM68k", "description": "Saturn - Sound CPU - 68000" },
 		{ "name": "dreamcastSh4", "description": "Dreamcast - Main CPU - SH-4" },
 		{ "name": "dreamcastArm7", "description": "Dreamcast - Sound CPU - ARM7" },
-		{ "name": "psx", "description": "PlayStation - Main CPU - R3000A" }
+		{ "name": "psx", "description": "PlayStation - Main CPU - R3000A" },
+		{ "name": "n64", "description": "Nintendo 64 - Main CPU - VR4300" },
+		{ "name": "n64Rsp", "description": "Nintendo 64 - RSP (graphics and sound)" }
 	]
 },
 {
@@ -637,6 +639,8 @@
 		{ "name": "dreamcastSh4Memory", "description": "Dreamcast - SH-4 memory" },
 		{ "name": "dreamcastArm7Memory", "description": "Dreamcast - ARM7 memory" },
 		{ "name": "psxMemory", "description": "PlayStation - CPU memory" },
+		{ "name": "n64Memory", "description": "Nintendo 64 - CPU memory" },
+		{ "name": "n64RspMemory", "description": "Nintendo 64 - RSP memory ($0000: data, $1000: program)" },
 
 		{ "name": "snesDebug", "description": "SNES - S-CPU memory (no read/write side-effects)" },
 		{ "name": "spcDebug", "description": "SNES - SPC memory (no read/write side-effects)" },
@@ -667,6 +671,8 @@
 		{ "name": "dreamcastSh4Debug", "description": "Dreamcast - SH-4 memory (no read/write side-effects)" },
 		{ "name": "dreamcastArm7Debug", "description": "Dreamcast - ARM7 memory (no read/write side-effects)" },
 		{ "name": "psxDebug", "description": "PlayStation - CPU memory (no read/write side-effects)" },
+		{ "name": "n64Debug", "description": "Nintendo 64 - CPU memory (no read/write side-effects)" },
+		{ "name": "n64RspDebug", "description": "Nintendo 64 - RSP memory (no read/write side-effects)" },
 
 		{ "name": "snesPrgRom", "description": "SNES - PRG ROM" },
 		{ "name": "snesWorkRam", "description": "SNES - Work RAM" },
@@ -808,7 +814,17 @@
 		{ "name": "psxSoundRam", "description": "PlayStation - Sound RAM" },
 		{ "name": "psxMemoryCard1", "description": "PlayStation - Memory card in slot 1" },
 		{ "name": "psxMemoryCard2", "description": "PlayStation - Memory card in slot 2" },
-		{ "name": "psxBootRom", "description": "PlayStation - BIOS: $BFC00000" }
+		{ "name": "psxBootRom", "description": "PlayStation - BIOS: $BFC00000" },
+		{ "name": "n64WorkRam", "description": "Nintendo 64 - Work RAM: $80000000" },
+		{ "name": "n64RspDmem", "description": "Nintendo 64 - Data memory of the RSP: $A4000000" },
+		{ "name": "n64RspImem", "description": "Nintendo 64 - Program memory of the RSP: $A4001000" },
+		{ "name": "n64PrgRom", "description": "Nintendo 64 - Cartridge: $B0000000" },
+		{ "name": "n64SaveRam", "description": "Nintendo 64 - Saves in the cartridge (SRAM and flash: $A8000000)" },
+		{ "name": "n64ControllerPak1", "description": "Nintendo 64 - Controller Pak in controller 1" },
+		{ "name": "n64ControllerPak2", "description": "Nintendo 64 - Controller Pak in controller 2" },
+		{ "name": "n64ControllerPak3", "description": "Nintendo 64 - Controller Pak in controller 3" },
+		{ "name": "n64ControllerPak4", "description": "Nintendo 64 - Controller Pak in controller 4" },
+		{ "name": "n64PifRam", "description": "Nintendo 64 - Memory of the PIF (controllers): $BFC007C0" }
 	]
 },
 {

@@ -29,6 +29,7 @@ auto CPU::Exception::trigger(u32 code, u32 coprocessor, bool tlbMiss) -> void {
   self.pipeline.setPc(vectorBase + vectorOffset);
   self.pipeline.exception();  //todo: only call this between instruction prologue/epilogue
   self.context.setMode();
+  if(N64Debug::isProcessorHooked) N64Debug::ProcessException(code == 0);  //MesenSP
 }
 
 auto CPU::Exception::interrupt()               -> void { trigger( 0); }

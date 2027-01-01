@@ -54,6 +54,9 @@
 #define checkinitdone() if(!_context->CheckInitDone()) { error("This function cannot be called outside a callback"); }
 #define checksavestateconditions() if(!_context->IsSaveStateAllowed()) { error("This function must be called inside an exec memory operation callback for the main CPU"); }
 
+//Scripts don't know the names of the values above the limit, without any message
+static_assert((int)MemoryType::None < MAGIC_ENUM_RANGE_MAX, "MAGIC_ENUM_RANGE_MAX is too small for MemoryType");
+
 Debugger* LuaApi::_debugger = nullptr;
 Emulator* LuaApi::_emu = nullptr;
 MemoryDumper* LuaApi::_memoryDumper = nullptr;
