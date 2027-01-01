@@ -31,6 +31,7 @@ private:
 	N64Instruction _instructions[2] = {};
 	uint8_t _instructionNeeds = 0; //N64InstructionNeeds
 	N64Core::Hooks _hooks;
+	N64Core::Hooks _previousHooks; //At the start of the last frame
 
 	//Contents of the save files
 	vector<uint8_t> _savedData;
@@ -112,6 +113,7 @@ public:
 	void UpdateInstruction(CpuType type);
 	void SetInstructionNeeds(uint8_t needs) { _instructionNeeds = needs; }
 	void UpdateHooks();
+	void StartRewindSegment();
 	void ProcessDebuggerChanges();
 	void SetProgramCounter(uint32_t position, CpuType type);
 	//Address used by the processor -> address of the debugger (above N64MemorySize when there is nothing)

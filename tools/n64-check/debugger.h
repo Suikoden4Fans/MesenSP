@@ -951,8 +951,30 @@ private:
 		Expect(newClock < clock && newClock > clock - ClocksPerLine, "step back from the end of a frame: " + std::to_string(newClock) + ", before " + std::to_string(clock));
 		_test.OpenDebuggerWindow(true);
 		Step(1, StepType::PpuFrame);
-		_test.Emu.GetSettings()->GetPreferences().RewindBufferSize = 0;
 		Done("step back");
+
+		//The window was just opened: the last states come from the time when the recompilers ran the game
+		for(int frames : { 1, 20, 29, 45 }) {
+			for(bool isRspOpen : { false, true }) {
+				_test.OpenDebuggerWindow(false);
+				Step(frames, StepType::PpuFrame);
+				_test.OpenDebuggerWindow(true, isRspOpen);
+				RunTo(Get(CallFunction));
+				vector<Position> positions;
+				for(int i = 0; i < 4; i++) {
+					positions.push_back(GetPosition());
+					Step(1, StepType::Step);
+				}
+				for(int i = 3; i >= 0; i--) {
+					Step((int)StepBackType::Instruction, StepType::StepBack);
+					ExpectPosition(GetPosition(), positions[i], "step back to instruction " + std::to_string(i) + ", " + std::to_string(frames) + " frames after the window was closed");
+				}
+			}
+		}
+		_test.OpenDebuggerWindow(true);
+		Step(1, StepType::PpuFrame);
+		_test.Emu.GetSettings()->GetPreferences().RewindBufferSize = 0;
+		Done("step back just after the window was opened");
 	}
 
 	void CheckViews()

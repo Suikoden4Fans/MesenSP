@@ -287,6 +287,7 @@ void N64Console::RunFrame()
 {
 	_core->SetVideoSettings(GetVideoSettings());
 	UpdateHooks();
+	StartRewindSegment();
 	_emu->ProcessEvent(EventType::StartFrame, CpuType::N64);
 
 	N64Input input;
@@ -493,6 +494,18 @@ void N64Console::UpdateHooks()
 	}
 	_hooks = hooks;
 	_core->SetHooks(hooks);
+}
+
+//The time of the recompilers is a little different from the one of the debugger. A step back that started at a state from before the
+//debugger's window was opened would find another moment of the game.
+void N64Console::StartRewindSegment()
+{
+	const bool isChanged = _hooks.Instructions != _previousHooks.Instructions || _hooks.RspInstructions != _previousHooks.RspInstructions;
+	_previousHooks = _hooks;
+	Debugger* debugger = _emu->InternalGetDebugger();
+	if(isChanged && !_emu->IsRunAheadFrame() && !(debugger && debugger->GetCpuDebugger(CpuType::N64)->IsStepBackRequested())) {
+		_emu->GetRewindManager()->StartNewSegment();
+	}
 }
 
 //Both windows can be used while one of the processors is stopped

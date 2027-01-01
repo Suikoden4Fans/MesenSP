@@ -151,7 +151,9 @@ Limits of the engine that these programs show (not changed):
 - **Check:** the memory, the pictures and the number of clocks of six programs are the same with this loop and with ares' own interpreters, with
   and without the debugger's calls. The recorded results contain one line for each of both ways.
 - **Limit:** opening the debugger's window can move an event of a game by a few instructions. Steps, breakpoints and steps back always give
-  the same result as long as it is open.
+  the same result as long as it is open. A step back never starts at a state from before it was opened (the rewind function makes a new one
+  then): the first version did, and went to another moment of the game. Found on Windows, where the window had just been opened (test "step
+  back just after the window was opened").
 
 ### N13. What the tests of the debugger found
 

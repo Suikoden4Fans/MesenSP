@@ -86,6 +86,9 @@ public:
 	void RecordInput(vector<shared_ptr<BaseControlDevice>> devices) override;
 	bool SetInput(BaseControlDevice* device) override;
 
+	//The console continues in another way than before (a save state was loaded...): a new state is made, steps back start there
+	void StartNewSegment();
+
 	void StartRewinding(bool forDebugger = false);
 	void StopRewinding(bool forDebugger = false, bool deleteFutureData = false);
 	bool IsRewinding();
