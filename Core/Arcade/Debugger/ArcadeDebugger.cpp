@@ -184,7 +184,7 @@ void ArcadeDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationT
 		_memoryAccessCounter->ProcessMemoryExec(addressInfo, _console->GetMasterClock());
 	} else {
 		ReadResult result = _memoryAccessCounter->ProcessMemoryRead(addressInfo, _console->GetMasterClock());
-		if(result == ReadResult::FirstUninitRead) {
+		if(result == ReadResult::FirstUninitRead && !(_isM68k && (_prevOpCode & 0xFF00) == 0x4200)) { //(CLR reads the memory before it clears it)
 			_debugger->Log(string(_isM68k ? "[68K]" : "[Z80]") + " Uninitialized memory read: $" + HexUtilities::ToHex24(addr));
 		}
 	}
@@ -243,7 +243,10 @@ void ArcadeDebugger::ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, b
 	_prevStackPointer = originalSp;
 	ProcessCallStackUpdates(ret, originalPc, originalSp);
 	ResetPrevOpCode();
-	_debugger->InternalProcessInterrupt(_cpuType, *this, *_step.get(), ret, originalPc, dest, currentPc, ret, originalPc, originalSp, forNmi);
+
+	//(There is no event viewer for these boards)
+	_callstackManager->Push(ret, originalPc, dest, currentPc, ret, originalPc, originalSp, forNmi ? StackFrameFlags::Nmi : StackFrameFlags::Irq);
+	_step->ProcessNmiIrq(forNmi);
 }
 
 void ArcadeDebugger::ProcessEndOfFrame()

@@ -7,7 +7,8 @@ namespace Mesen.Config;
 
 public partial class ArcadeConfig : BaseConfig<ArcadeConfig>
 {
-	[ObservableProperty] public partial ConsoleOverrideConfig ConfigOverrides { get; set; } = new();
+	//The screens of the machines are 4:3 (or 3:4), but the picture has 384 x 224 pixels: it's too wide without this
+	[ObservableProperty] public partial ConsoleOverrideConfig ConfigOverrides { get; set; } = new() { OverrideAspectRatio = true, AspectRatio = VideoAspectRatio.Auto };
 
 	[ObservableProperty] public partial ArcadeControllerConfig Port1 { get; set; } = new();
 	[ObservableProperty] public partial ArcadeControllerConfig Port2 { get; set; } = new();

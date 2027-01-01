@@ -214,7 +214,7 @@ unique_ptr<ArcadeRomSet> ArcadeRomLoader::Load(const string& path, bool& isArcad
 		for(string& file : missingFiles) {
 			list += (list.empty() ? "" : ", ") + file;
 		}
-		MessageManager::Log("Missing files: " + list);
+		MessageManager::Log("Missing files: " + list + (isMainVersion ? "" : string(" (main version: ") + match.Game->Parent + ".zip)"));
 		if(!isMainVersion && archives[1].Files.empty()) {
 			MessageManager::DisplayMessage("Error", "ArcadeNeedsMainVersion", string(match.Game->Parent) + ".zip");
 		} else {

@@ -182,11 +182,11 @@ def random_graphics(size, seed):
 	return out
 
 
-def make_game(game, script, sound=b"", samples=b"", seed=1, graphics=None):
+def make_game(game, script, sound=b"", samples=b"", seed=1, graphics=None, code="main.bin"):
 	"""Returns the files of the game."""
 	files = {}
 	program = bytearray(0x40000)
-	main = (HERE / "main.bin").read_bytes()
+	main = (HERE / code).read_bytes()
 	program[:len(main)] = main
 	data = script.get()
 	assert len(data) <= TABLES - SCRIPT and len(script.tables) <= RANDOM_WORDS - TABLES, "the script is too long"
@@ -557,6 +557,13 @@ def qsound_program(game, seed, steps=40):
 	return encrypt_program(program, len(code) - 8, game["change"])
 
 
+def debug_sound_program(game):
+	"""debug.asm"""
+	is_encrypted = game["change"] in KABUKI_KEYS
+	code = (HERE / ("debug-qsound.bin" if is_encrypted else "debug-sound.bin")).read_bytes()
+	return encrypt_program(code + bytes(0x8000 - len(code)), len(code[:0x200].rstrip(b"\0")), game["change"])
+
+
 def qsound_samples(seed, size):
 	"""Waves with other lengths and strengths"""
 	rng = random.Random(seed)
@@ -698,6 +705,10 @@ def write_tests(out):
 	waiting.scene(0xFFFF)
 	for name in ["sf2", "ffight", "captcomm", "forgottn", "mpumpkin", "willow", "1941", "dino", "ganbare"]:
 		write("checks", name, waiting, sound=qsound_program(games[name], 1) if name == "dino" else random_sound(1, 1), graphics=b"")
+
+	#Programs for the checks of the debugger (the one of the Z80 is encrypted for "dino", like the real one)
+	for name in ["sf2", "dino"]:
+		write("debugger", name, waiting, code="debug.bin", sound=debug_sound_program(games[name]), graphics=b"")
 
 	#Files with the checksums of the real ones. The version for Japan only has the files that are different.
 	parent, version = (make_game(games[name], waiting, sound=random_sound(1, 1), graphics=b"") for name in ("sf2", "sf2j"))
