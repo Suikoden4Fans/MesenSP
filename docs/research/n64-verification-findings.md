@@ -256,7 +256,8 @@ this large in loops that do nothing but wait for a chip.
 - **Change** (`RDP::syncFull` and `RDP::finish`, in `patches/mesen.patch`): the interrupt of the last command (`Sync_Full`) comes 85 microseconds later,
   and the graphics chip says that it is busy until then. mupen64plus-core uses the same time for all games (4000 steps of the counter at 46.875 MHz,
   `rsp_core.c`). **Judgment call:** it is a fixed time. The real one depends on the picture, and is longer, but this would also slow down the games.
-- **Check:** the same four random players, each [...] frames without a stop. `rsp.z64` contains a program of the RSP that does the same as the game's
+- **Check:** the same four random players for 36,000 and 3 times 9,000 frames (fights, map, files, options): no stop. 408 free programs of Peter
+  Lemon show the same pictures as before. `rsp.z64` contains a program of the RSP that does the same as the game's
   (`test_order`): the order was wrong 70 of 70 times before, and is right 70 of 70 times now, also with the debugger ("the RSP is done before the
   graphics chip" in `n64-check features`).
 - ares has the same problem in its last version. (Not reported: it doesn't accept contributions made with AI tools.)
