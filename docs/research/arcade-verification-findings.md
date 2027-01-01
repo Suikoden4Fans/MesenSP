@@ -9,6 +9,9 @@ is ymfm's. The rest (EEPROM, clock chip, files, controls, save states, debugger)
 There are no games in the tests, and no file of a game was used here: everything was checked with programs that were written for it, in files
 with the names of the real ones. MAME ran the same files.
 
+The owner of the project tried real games on Windows: Knights of the Round (USA 911127) and Warriors of Fate (USA 921031, with an encrypted sound program
+and QSound) can be played, and their pictures are right.
+
 ## How it is checked
 
 `mise run test:arcade`:
