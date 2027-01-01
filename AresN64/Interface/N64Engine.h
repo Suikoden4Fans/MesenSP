@@ -79,6 +79,9 @@ namespace N64Engine
 	void SetStateLoaded(bool isShown);
 	bool IsInstructionShown();
 	bool IsStateLoaded();
+	//The recompiler's block that the processor is in (only while the debugger runs the instructions)
+	void GetCurrentBlock(bool& isActive, bool& isConditional, uint32_t& endAddress);
+	void SetCurrentBlock(bool isActive, bool isConditional, uint32_t endAddress);
 
 	N64Registers GetRegisters();
 	void SetRegisters(const N64Registers& regs);

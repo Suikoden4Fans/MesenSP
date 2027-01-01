@@ -69,6 +69,15 @@ static bool isRspRunning = false;
 static u32 instructionAddress = 0; //Of the instruction that runs
 static u64 instructionClock = 0; //When it started
 
+//The recompiler's block that the processor is in. The other chips only get their time at its end.
+struct CurrentBlock
+{
+	bool IsActive = false;
+	bool IsConditional = false; //The last instruction was a conditional jump
+	u32 EndAddress = 0;
+};
+static CurrentBlock currentBlock;
+
 void N64Engine::SetRunHost(const DebugHost& newHost)
 {
 	host = newHost;
@@ -81,6 +90,7 @@ void N64Engine::SetInstructionHooks(bool processor, bool rspProgram)
 		processorCode.Resize(processor ? rdram.ram.size / 4 : 0);
 		processorCode.NeedNext = true;
 		isShown = false;
+		currentBlock = {};
 	}
 	if(N64Debug::isRspHooked != rspProgram) {
 		N64Debug::isRspHooked = rspProgram;
@@ -131,9 +141,41 @@ static bool hasInterrupt()
 	return (cpu.scc.cause.interruptPending & status.interruptMask) && status.interruptEnable && !status.exceptionLevel && !status.errorLevel;
 }
 
+//An instruction of one of the recompiler's blocks
+static void runBlockInstruction(const CPU::PhysAccess& access, bool isFirst)
+{
+	//Its code only looks at the instruction cache at the start of the block and of each line
+	if((isFirst || !(access.vaddr & 0x1f)) && !cpu.icache.line(access.vaddr).hit(access.paddr)) {
+		cpu.icacheFillLine(access.vaddr, access.paddr);
+	}
+	const u32 opCode = peekInstruction(access);
+	const u32 jumpToSelf = 2 << 26 | u32(access.vaddr >> 2 & 0x3ff'ffff);
+	const bool isWaiting = opCode == 0x1000'ffff || opCode == jumpToSelf;
+
+	cpu.pipeline.begin();
+	cpu.decoderEXECUTE(opCode);
+	cpu.ipu.r[0].u64 = 0;
+	const bool isBlockEnded = cpu.pipeline.state & CPU::Pipeline::EndBlock;
+	cpu.pipeline.end();
+	cpu.step((isWaiting ? 64 : 1) * 2);
+
+	//The time is only checked after jumps, exceptions and changes of the code that is running, and at the end
+	const CPU::OpInfo info = cpu.decoderEXECUTEInfo(opCode);
+	const bool isAfterConditional = currentBlock.IsConditional;
+	const bool isTimeUp = cpu.Thread::clock >= cpu.jitClockTarget;
+	currentBlock.IsConditional = info.branch() && !info.unconditionalJump();
+	if(isBlockEnded || access.paddr + 4 == currentBlock.EndAddress || (isAfterConditional && isTimeUp)) {
+		currentBlock = {};
+		if(isTimeUp) {
+			cpu.synchronize();
+		}
+	}
+}
+
 static void runInstruction()
 {
-	if(hasInterrupt() || cpu.scc.nmiPending || cpu.scc.sysadFrozen) {
+	//(Like the recompiler: interrupts are only possible between 2 blocks)
+	if(!currentBlock.IsActive && (hasInterrupt() || cpu.scc.nmiPending || cpu.scc.sysadFrozen)) {
 		isShown = false;
 		cpu.instruction();
 		cpu.synchronize();
@@ -164,11 +206,23 @@ static void runInstruction()
 	}
 	isShown = false;
 
-	//The other chips get their time after the same number of clocks as with the recompiler, but after any instruction: this doesn't
-	//depend on what the debugger does (steps back need this)
-	cpu.updateClockTarget();
-	cpu.instruction();
-	if(cpu.Thread::clock >= cpu.jitClockTarget || !access.cache) {
+	//The other chips must get their time at the same places as without the debugger: some programs wait for a line of the picture, and only
+	//see it if they look at the right moment. The recompiler is asked for its block (this makes the code, but doesn't run it), and the
+	//instructions of the block run here.
+	const bool isFirst = !currentBlock.IsActive;
+	if(isFirst && access && access.cache && !(access.vaddr & 3)) {
+		if(auto block = cpu.recompiler.block(cpu.ipu.pc, access.paddr)) {
+			cpu.updateClockTarget();
+			cpu.recompiler.activeBlock = block;
+			currentBlock = { true, false, block->endAddress };
+		}
+	}
+	if(currentBlock.IsActive && access) {
+		runBlockInstruction(access, isFirst);
+	} else {
+		//Programs that don't use the cache
+		currentBlock = {};
+		cpu.instruction();
 		cpu.synchronize();
 	}
 }
@@ -409,6 +463,18 @@ bool N64Engine::IsStateLoaded()
 	return isStateLoaded;
 }
 
+void N64Engine::GetCurrentBlock(bool& isActive, bool& isConditional, uint32_t& endAddress)
+{
+	isActive = currentBlock.IsActive;
+	isConditional = currentBlock.IsConditional;
+	endAddress = currentBlock.EndAddress;
+}
+
+void N64Engine::SetCurrentBlock(bool isActive, bool isConditional, uint32_t endAddress)
+{
+	currentBlock = { isActive, isConditional, endAddress };
+}
+
 uint64_t N64Engine::GetInstructionClock()
 {
 	return instructionClock;
@@ -527,6 +593,7 @@ uint64_t N64Engine::GetRegister(int id)
 
 void N64Engine::SetProgramCounter(uint32_t address)
 {
+	currentBlock = {};
 	cpu.pipeline.setPc(getVirtualAddress(address));
 }
 

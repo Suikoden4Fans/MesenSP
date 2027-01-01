@@ -4,6 +4,7 @@ SECTIONS
 {
 	. = 0x80000400;
 	.text : { *(.start) *(.text .text.*) }
+	.page : ALIGN(4096) { *(.page) }
 	.rodata : ALIGN(16) { *(.rodata .rodata.*) }
 	.data : ALIGN(16) { *(.data .data.*) *(.sdata .sdata.*) }
 	.rsp : ALIGN(16) { *(.rsp) }

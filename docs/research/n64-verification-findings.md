@@ -146,14 +146,20 @@ Limits of the engine that these programs show (not changed):
 - **Problem:** a debugger must see each instruction, but ares' recompilers run whole blocks, and its interpreters give the other chips their time
   after each instruction. That is slow, and a little different from the recompilers: programs that wait for a chip see it a few instructions
   earlier or later.
-- **Change:** while a window of the debugger needs the instructions, `N64DebugRun.cpp` runs them with ares' interpreters, and the other chips
-  get their time at the same moments as with the recompilers. Normal play, the memory viewer and frozen bytes still use the recompilers.
-- **Check:** the memory, the pictures and the number of clocks of six programs are the same with this loop and with ares' own interpreters, with
-  and without the debugger's calls. The recorded results contain one line for each of both ways.
-- **Limit:** opening the debugger's window can move an event of a game by a few instructions. Steps, breakpoints and steps back always give
-  the same result as long as it is open. A step back never starts at a state from before it was opened (the rewind function makes a new one
-  then): the first version did, and went to another moment of the game. Found on Windows, where the window had just been opened (test "step
-  back just after the window was opened").
+- **Change:** while a window of the debugger needs the instructions, `N64DebugRun.cpp` runs them one by one with ares' interpreters, but in the
+  blocks of the recompiler. Where the recompiler would start a block, it is asked for it (this makes its code, but doesn't run it). The other
+  chips get their time, and interrupts are possible, only at the end of such a block. Normal play, the memory viewer and frozen bytes still use
+  the recompilers.
+- **Why the blocks matter:** the first version of this loop gave the other chips their time after every instruction that took long enough. One
+  of the free programs of Peter Lemon (`CPUTest/CP1/TIMINGNTSC`, only used for this comparison) then never went on: the video chip got its time
+  between two writes of the program, and after that it never was in the line that the program waits for. Found by running 408 of these
+  programs with and without the debugger's windows. Now it comes to its end.
+- **Check:** the recorded results contain one line with and one without the debugger for each program. The test program `debug.z64` has a call at
+  the end of 4 KB: only there, a block ends between a jump and its next instruction, and an interrupt is possible there.
+- **Limit:** opening the debugger's window can move an event of a game by a few instructions (N16). Steps, breakpoints and steps back always
+  give the same result as long as it is open. A step back never starts at a state from before it was opened (the rewind function makes a new
+  one then): the first version did, and went to another moment of the game. Found on Windows, where the window had just been opened (test
+  "step back just after the window was opened").
 
 ### N13. What the tests of the debugger found
 
@@ -207,3 +213,31 @@ others once in a frame, like on the PlayStation. Most of the time is the one of 
 - A game without the "done" signal to the controllers' chip stops after 5 seconds: the real console does this, too.
 - Frames per second of 59.83 (NTSC) and 49.92 (PAL): the console's real values.
 - The colors of 16-bit pictures go up to 248, not 255: the video chip doesn't fill the lower bits.
+
+### N16. The recompiler's clocks (not changed)
+
+With the blocks of N12, three things are left that make the time with the debugger different from normal play. They come from ares' recompiler
+(the same in its last published version, v148), which differs from its interpreter there:
+
+- **Clocks that count twice:** it adds the clocks of some instructions together. When one of them needs more than the processor's caches (data that
+  isn't in the cache, or a register of another chip), they are added for this, and again after it: up to 8 instructions.
+- **Instruction cache:** it looks at the cache at the start of its code and of each line, but not when it enters this code in the middle.
+- **Stores of 3, 5, 6 or 7 bytes** (`SWL`, `SWR`, `SDL`, `SDR`) use the cache once, and in the interpreter once for each part of 1, 2 or 4 bytes.
+
+To be sure that nothing else is different, the first two were taken out of a copy for a test: the clock, the registers and the memory of
+`graphics.z64` were then the same in each of 60 frames with and without the debugger, and so were 800,000 moments of the boot program where the
+other chips get their time. The first differences in `processor.z64` and `debug.z64` were stores of the third kind.
+
+The first one can be seen in the program of N12. It counts how often a loop with one calculation and one read from the video chip runs in a
+frame, and contains the numbers of a real console:
+
+| | Real console | Normal play | Debugger |
+|---|---|---|---|
+| `ADD.D` | 53175 | 49203 | 56492 |
+| `ADD.S` | 53173 | 43580 | 56492 |
+| `ABS.D` | 56095 | 56493 | 61013 |
+| `CEIL.W.S` | 49985 | 43581 | 52598 |
+
+Both additions take the same time on the console and with the debugger, but not in normal play: it depends on their place in the cache's line.
+**Judgment call:** normal play keeps the time of ares, which its users have tested with many more games than this project can. The difference only is
+this large in loops that do nothing but wait for a chip.

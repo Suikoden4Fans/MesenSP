@@ -269,6 +269,11 @@ call_pointer:
 	nop
 after_call_pointer:
 	sw $v0, 24($s1)
+call_page_function:
+	jal page_function
+	li $a0, 7
+after_call_page_function:
+	sw $v0, 0x38($s1)
 
 	# The page of this function isn't in the virtual memory: the processor calls handle_memory first
 	mtc0 $zero, $0
@@ -511,6 +516,24 @@ handle_memory:
 end_handle_memory:
 	eret
 
+# $v0 = $a0 + 10. The jump is the last instruction of 4 KB: the emulation looks for interrupts there, before the next instruction.
+.section .page, "ax"
+	.space 4096 - 12
+page_function:
+	addiu $sp, $sp, -24
+	sw $ra, 16($sp)
+call_page_sub:
+	jal page_sub_function
+	addiu $a0, $a0, 10
+after_call_page_sub:
+	lw $ra, 16($sp)
+	nop
+	jr $ra
+	addiu $sp, $sp, 24
+page_sub_function:
+	jr $ra
+	move $v0, $a0
+
 .section .rodata
 .align 2
 # Same order as DebuggerChecker::Label
@@ -523,6 +546,7 @@ labels:
 	.word function, call_sub, after_call_sub, sub_function, stack_function, recursive_function, call_self, after_call_self, pointer_function
 	.word mapped_function, call_in_mapped, after_call_in_mapped, mapped_sub_function
 	.word handle_exception, handle_trap, handle_interrupt, handle_vblank, handle_timer, end_handler, handle_memory, end_handle_memory
+	.word call_page_function, after_call_page_function, page_function, call_page_sub, after_call_page_sub
 	.word rsp_loop - debug_rsp, rsp_call - debug_rsp, rsp_after_call - debug_rsp, rsp_store - debug_rsp, rsp_pair - debug_rsp
 	.word rsp_store_vector - debug_rsp, rsp_copy - debug_rsp, rsp_end - debug_rsp, rsp_function - debug_rsp
 labels_end:

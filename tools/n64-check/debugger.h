@@ -76,6 +76,11 @@ private:
 		EndHandler,
 		HandleMemory,
 		EndHandleMemory,
+		CallPageFunction,
+		AfterCallPageFunction,
+		PageFunction,
+		CallPageSub,
+		AfterCallPageSub,
 
 		//In the RSP's memory
 		RspLoop,
@@ -421,12 +426,13 @@ private:
 	void CheckInterruptedCalls()
 	{
 		//Find interrupts between a call and its delay slot (the call is made again after them), between the delay slot and the function, and
-		//at the end of the function
+		//at the end of the function. (The first ones are only possible if the call is the last instruction of 4 KB, see N64DebugRun.cpp)
+		Expect((Get(CallPageSub) & 0xFFF) == 0xFFC, "place of the call: " + HexUtilities::ToHex32(Get(CallPageSub)));
 		RunTo(Get(Loop));
 		size_t count = GetCallstack().size();
 		uint32_t period = 3511;
 		WriteRam(TimerPeriod, period);
-		std::map<uint32_t, bool> found = { { Get(CallSub), false }, { Get(SubFunction), false }, { Get(AfterCallSub), false }, { Get(CallTrap), false }, { Get(AfterCallTrap), false } };
+		std::map<uint32_t, bool> found = { { Get(CallPageSub), false }, { Get(SubFunction), false }, { Get(AfterCallSub), false }, { Get(AfterCallTrap), false } };
 		int interrupts = 0;
 		SetBreakpoints({ CreateBreakpoint(BreakpointTypeFlags::Execute, Map, Get(HandleTimer), Get(HandleTimer)) });
 		auto isFound = [&](std::pair<uint32_t, bool> item) { return item.second; };
@@ -452,7 +458,9 @@ private:
 			Expect(frames.back().Flags == StackFrameFlags::Irq, name + ": type of the last function");
 			if(returnAddress == Get(SubFunction)) {
 				Expect(frames.size() >= 2 && IsFrame(frames[frames.size() - 2], Get(CallSub), Get(SubFunction), Get(AfterCallSub)), name + ": function before the interrupt");
-			} else if(returnAddress == Get(CallSub) || returnAddress == Get(AfterCallSub)) {
+			} else if(returnAddress == Get(CallPageSub)) {
+				Expect(frames.size() >= 2 && IsFrame(frames[frames.size() - 2], Get(CallPageFunction), Get(PageFunction), Get(AfterCallPageFunction)), name + ": function before the interrupt");
+			} else if(returnAddress == Get(AfterCallSub)) {
 				Expect(frames.size() >= 2 && IsFrame(frames[frames.size() - 2], Get(CallFunction), Get(Function), Get(AfterCallFunction)), name + ": function before the interrupt");
 			}
 			Step(1, StepType::StepOut);

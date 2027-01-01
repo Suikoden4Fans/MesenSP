@@ -631,6 +631,21 @@ namespace ares::Nintendo64
 			N64Engine::SetStateLoaded(isShown);
 		}
 	}
+
+	//These came after it
+	static auto serializeBlock(serializer& s) -> void
+	{
+		bool isActive = false;
+		bool isConditional = false;
+		u32 endAddress = 0;
+		N64Engine::GetCurrentBlock(isActive, isConditional, endAddress);
+		s(isActive);
+		s(isConditional);
+		s(endAddress);
+		if(s.reading()) {
+			N64Engine::SetCurrentBlock(isActive, isConditional, endAddress);
+		}
+	}
 }
 
 void N64Engine::SaveState(std::vector<uint8_t>& out)
@@ -638,6 +653,7 @@ void N64Engine::SaveState(std::vector<uint8_t>& out)
 	serializer s = Nintendo64::system.serialize(false);
 	serializeMore(s);
 	serializeInstruction(s);
+	serializeBlock(s);
 	out.insert(out.end(), s.data(), s.data() + s.size());
 }
 
@@ -653,6 +669,11 @@ bool N64Engine::LoadState(const uint8_t* data, uint32_t size)
 	} else {
 		cpu.jitClockTarget = 0;
 		SetStateLoaded(false);
+	}
+	if(s.size() < size) {
+		serializeBlock(s);
+	} else {
+		SetCurrentBlock(false, false, 0);
 	}
 	vi.refreshed = false;
 	RefreshFrozen();
