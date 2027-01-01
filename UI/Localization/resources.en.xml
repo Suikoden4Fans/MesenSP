@@ -2189,6 +2189,7 @@ E
 		<Message ID="MesenUpToDate">You are running the latest version of Super Mesen Plus.</Message>
 		<Message ID="PatchAndReset">Patch and reset the current game?</Message>
 		<Message ID="SelectRomIps">Please select a ROM for this patch file.</Message>
+		<Message ID="UnableToStartFileInUse">Super Mesen Plus can't start, because another program is using this file:&#xA;{0}&#xA;&#xA;Close all the windows of Super Mesen Plus, wait a minute (after an update, OneDrive or a virus scanner can need this time), and start it again.</Message>
 		<Message ID="UnableToStartMissingSdl">Super Mesen Plus could not launch because SDL2 could not be found. Install SDL2 using your package manager and try again.&#xA;&#xA;Error details:&#xA;{0}</Message>
 		<Message ID="UnableToStartMissingDependencies">Super Mesen Plus could not launch because of missing dependencies.&#xA;&#xA;Error details:&#xA;{0}</Message>
 		<Message ID="UnexpectedError">An unexpected error has occurred.&#xA;&#xA;Error details:&#xA;{0}</Message>

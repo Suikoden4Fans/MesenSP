@@ -5,6 +5,14 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.9
+
+### Fixed
+
+- Start after an update ([findings](docs/research/application-findings.md)): the application stopped with "missing dependencies" when another
+  program used its library at this moment (OneDrive, a virus scanner, or the application itself, started twice). It waits for the file now, and
+  a library of the previous version that is still open is replaced, too.
+
 ## 2.2.1.8
 
 ### Added

@@ -1,8 +1,12 @@
-# Super Mesen Plus 2.2.1.8
+# Super Mesen Plus 2.2.1.9
 
 By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
-## New console: Nintendo 64
+## Fixed: a message instead of the first start of a new version
+
+Some users saw "could not launch because of missing dependencies" when they started a new version for the first time ("... because it is being used by another process"). Another program used one of its files at this moment: OneDrive, a virus scanner, or Super Mesen Plus itself, when it was started twice. Now it waits for the file. If the file stays in use, the message says what to do.
+
+## New console: Nintendo 64 (since 2.2.1.8)
 
 - Open your game with File → Open: `.z64`, `.n64` or `.v64`, also in a `.zip` or `.7z` file.
 - **No BIOS is needed**, and no plugins.

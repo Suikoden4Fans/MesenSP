@@ -9,8 +9,8 @@
     <RootNamespace>Mesen</RootNamespace>
     <StartupObject>Mesen.Program</StartupObject>
     <!-- The version of MesenCE that this project is based on, followed by the number of this project's release (see release.yml) -->
-    <Version>2.2.1.8</Version>
-    <FileVersion>2.2.1.8</FileVersion>
+    <Version>2.2.1.9</Version>
+    <FileVersion>2.2.1.9</FileVersion>
     <!-- Name in the properties of the .exe file, and in Windows' task manager -->
     <AssemblyTitle>Super Mesen Plus</AssemblyTitle>
     <Product>Super Mesen Plus</Product>

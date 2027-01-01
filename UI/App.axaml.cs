@@ -50,12 +50,19 @@ namespace Mesen
 				} else {
 					//Test if the core can be loaded, and display an error message popup if not
 					try {
+						if(DependencyHelper.OutdatedLibrary != null) {
+							//The one of another version would be used, and isn't compatible
+							throw new IOException(DependencyHelper.OutdatedLibrary);
+						}
 						EmuApi.TestDll();
 					} catch(Exception ex) {
 						bool sdlMissing = ex.Message.Contains("SDL2", StringComparison.InvariantCultureIgnoreCase);
+						string core = Path.Combine(ConfigManager.HomeFolder, "MesenCore.dll");
 
 						string errorMessage;
-						if(sdlMissing) {
+						if(DependencyHelper.OutdatedLibrary != null || DependencyHelper.IsInUse(core)) {
+							errorMessage = ResourceHelper.GetMessage("UnableToStartFileInUse", DependencyHelper.OutdatedLibrary ?? core);
+						} else if(sdlMissing) {
 							errorMessage = ResourceHelper.GetMessage("UnableToStartMissingSdl", ex.Message);
 						} else {
 							errorMessage = ResourceHelper.GetMessage("UnableToStartMissingDependencies", ex.Message + Environment.NewLine + ex.StackTrace);

@@ -107,7 +107,7 @@ namespace Mesen
 						libraryName = libraryName + ".dylib";
 					}
 				}
-				return NativeLibrary.Load(Path.Combine(ConfigManager.HomeFolder, libraryName));
+				return DependencyHelper.LoadLibrary(Path.Combine(ConfigManager.HomeFolder, libraryName));
 			}
 			return IntPtr.Zero;
 		}
