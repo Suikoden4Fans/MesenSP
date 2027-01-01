@@ -1269,7 +1269,11 @@ private:
 			TestConsole second;
 			ok &= Load(second, "game (Disc 1).gdi");
 			second.Run(20);
-			ok &= second.GetResult(0) > 0;
+			//(Its memory can only be read while it is in the engine, and the first console can take the engine again at any time)
+			ok &= WaitFor([&]() {
+				second.Run(1);
+				return second.GetResult(0) > 0;
+			});
 			ok &= isRunning();
 		}
 		ok &= isRunning();

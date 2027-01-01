@@ -1026,7 +1026,11 @@ private:
 			for(int i = 0; i < 20; i++) {
 				second.Run(1);
 			}
-			ok &= second.GetResult(0) > 0;
+			//(Its memory can only be read while it is in the engine, and the first console can take the engine again at any time)
+			ok &= WaitFor([&]() {
+				second.Run(1);
+				return second.GetResult(0) > 0;
+			});
 			ok &= isRunning();
 		}
 		ok &= isRunning();
