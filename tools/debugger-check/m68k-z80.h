@@ -895,6 +895,13 @@ private:
 		cfg.UseLowerCaseDisassembly = false;
 		expectLines(GetLines(Main, Get(CallFunction), 12), { Hex(Get(CallFunction)) + " BSR.W MyFunction" });
 		expectLines(GetLines(Sound, GetSound(SoundCall), 12), { Hex(GetSound(SoundCall)) + " CALL MySound" });
+
+		//Names of the registers: in the processor's memory (see DefaultLabelHelper.cs)
+		DisassemblySearchOptions labelSearch = {};
+		labels->SetLabel(_target.SwitchesAddress, _target.MainMemory, "MY_SWITCHES", "");
+		labels->SetLabel(_target.SoundCommand, _target.SoundMemory, "MY_COMMAND", "");
+		Expect(_debugger->GetDisassemblySearch()->SearchDisassembly(Sound, "(my_command)", 0, labelSearch) > 0, "name of a register in the Z80's program");
+		Expect(_debugger->GetDisassemblySearch()->SearchDisassembly(Main, "(my_switches).l", 0, labelSearch) > 0, "name of a register in the disassembly");
 		labels->ClearLabels();
 		Done("disassembly");
 
