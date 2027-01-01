@@ -1817,10 +1817,10 @@ namespace Mesen.Debugger.Labels
 			};
 
 			addLabels(0x04040000, "RSP: ", [
-				(0x00, "SP_DMA_SPADDR", "Copy: Address in the Memories of the RSP"),
-				(0x04, "SP_DMA_RAMADDR", "Copy: Address in the Work RAM"),
-				(0x08, "SP_DMA_RDLEN", "Copy: Size, from the Work RAM to the RSP"),
-				(0x0C, "SP_DMA_WRLEN", "Copy: Size, from the RSP to the Work RAM"),
+				(0x00, "SP_MEM_ADDR", "Copy: Address in the Memories of the RSP"),
+				(0x04, "SP_DRAM_ADDR", "Copy: Address in the Work RAM"),
+				(0x08, "SP_RD_LEN", "Copy: Size, from the Work RAM to the RSP"),
+				(0x0C, "SP_WR_LEN", "Copy: Size, from the RSP to the Work RAM"),
 				(0x10, "SP_STATUS", "Status (read), Control (write)"),
 				(0x14, "SP_DMA_FULL", "Copy: Another One Waits"),
 				(0x18, "SP_DMA_BUSY", "Copy: Running"),
@@ -1837,9 +1837,9 @@ namespace Mesen.Debugger.Labels
 				(0x08, "DPC_CURRENT", "Current Position in the List"),
 				(0x0C, "DPC_STATUS", "Status (read), Control (write)"),
 				(0x10, "DPC_CLOCK", "Clock"),
-				(0x14, "DPC_BUF_BUSY", "Time Used by the List"),
-				(0x18, "DPC_PIPE_BUSY", "Time Used by the Drawing"),
-				(0x1C, "DPC_TMEM_BUSY", "Time Used by the Textures")
+				(0x14, "DPC_BUFBUSY", "Time Used by the List"),
+				(0x18, "DPC_PIPEBUSY", "Time Used by the Drawing"),
+				(0x1C, "DPC_TMEM", "Time Used by the Textures")
 			]);
 			addLabels(0x04200000, "RDP: ", [
 				(0x00, "DPS_TBIST", "Test of the Texture Memory"),
@@ -1851,22 +1851,22 @@ namespace Mesen.Debugger.Labels
 			addLabels(0x04300000, "MIPS Interface: ", [
 				(0x00, "MI_MODE", "Mode"),
 				(0x04, "MI_VERSION", "Version of the Chips"),
-				(0x08, "MI_INTERRUPT", "Interrupts: Status"),
-				(0x0C, "MI_MASK", "Interrupts: Mask")
+				(0x08, "MI_INTR", "Interrupts: Status"),
+				(0x0C, "MI_INTR_MASK", "Interrupts: Mask")
 			]);
 
 			addLabels(0x04400000, "Video: ", [
-				(0x00, "VI_CTRL", "Control"),
+				(0x00, "VI_CONTROL", "Control"),
 				(0x04, "VI_ORIGIN", "Address of the Picture"),
 				(0x08, "VI_WIDTH", "Width of the Picture in the Memory"),
-				(0x0C, "VI_V_INTR", "Interrupt Line"),
-				(0x10, "VI_V_CURRENT", "Current Line (write: ends the interrupt)"),
+				(0x0C, "VI_INTR", "Interrupt Line"),
+				(0x10, "VI_CURRENT", "Current Line (write: ends the interrupt)"),
 				(0x14, "VI_BURST", "Synchronization and Color Burst"),
-				(0x18, "VI_V_TOTAL", "Number of Lines"),
-				(0x1C, "VI_H_TOTAL", "Length of a Line"),
-				(0x20, "VI_H_TOTAL_LEAP", "Length of a Line (PAL)"),
-				(0x24, "VI_H_VIDEO", "First and Last Pixel of a Line"),
-				(0x28, "VI_V_VIDEO", "First and Last Line"),
+				(0x18, "VI_V_SYNC", "Number of Lines"),
+				(0x1C, "VI_H_SYNC", "Length of a Line"),
+				(0x20, "VI_LEAP", "Length of a Line (PAL)"),
+				(0x24, "VI_H_START", "First and Last Pixel of a Line"),
+				(0x28, "VI_V_START", "First and Last Line"),
 				(0x2C, "VI_V_BURST", "First and Last Line of the Color Burst"),
 				(0x30, "VI_X_SCALE", "Horizontal Scale"),
 				(0x34, "VI_Y_SCALE", "Vertical Scale"),
@@ -1876,7 +1876,7 @@ namespace Mesen.Debugger.Labels
 
 			addLabels(0x04500000, "Sound: ", [
 				(0x00, "AI_DRAM_ADDR", "Address"),
-				(0x04, "AI_LENGTH", "Size"),
+				(0x04, "AI_LEN", "Size"),
 				(0x08, "AI_CONTROL", "Control"),
 				(0x0C, "AI_STATUS", "Status (write: ends the interrupt)"),
 				(0x10, "AI_DACRATE", "Frequency"),
@@ -1912,10 +1912,10 @@ namespace Mesen.Debugger.Labels
 
 			addLabels(0x04800000, "Controllers: ", [
 				(0x00, "SI_DRAM_ADDR", "Copy: Address in the Work RAM"),
-				(0x04, "SI_PIF_AD_RD64B", "Copy: 64 Bytes, from the PIF to the Work RAM"),
-				(0x08, "SI_PIF_AD_WR4B", "Copy: 4 Bytes, from the Work RAM to the PIF"),
-				(0x10, "SI_PIF_AD_WR64B", "Copy: 64 Bytes, from the Work RAM to the PIF"),
-				(0x14, "SI_PIF_AD_RD4B", "Copy: 4 Bytes, from the PIF to the Work RAM"),
+				(0x04, "SI_PIF_ADDR_RD64B", "Copy: 64 Bytes, from the PIF to the Work RAM"),
+				(0x08, "SI_PIF_ADDR_WR4B", "Copy: 4 Bytes, from the Work RAM to the PIF"),
+				(0x10, "SI_PIF_ADDR_WR64B", "Copy: 64 Bytes, from the Work RAM to the PIF"),
+				(0x14, "SI_PIF_ADDR_RD4B", "Copy: 4 Bytes, from the PIF to the Work RAM"),
 				(0x18, "SI_STATUS", "Status (write: ends the interrupt)")
 			]);
 

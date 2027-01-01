@@ -37,6 +37,25 @@ void CallstackManager::Push(AddressInfo& src, uint32_t srcAddr, AddressInfo& des
 	_profiler->StackFunction(dest, flags);
 }
 
+void CallstackManager::SetLastTarget(AddressInfo& dest, uint32_t destAddr)
+{
+	if(!_callstack.empty()) {
+		_callstack.back().Target = destAddr;
+		_callstack.back().AbsTarget = dest;
+		_profiler->StackFunction(dest, _callstack.back().Flags);
+	}
+}
+
+void CallstackManager::RemoveLastFrame()
+{
+	//(The profiler doesn't have the functions without an address: see Profiler::StackFunction)
+	const bool isProfiled = _callstack.back().AbsTarget.Address >= 0;
+	_callstack.pop_back();
+	if(isProfiled) {
+		_profiler->UnstackFunction();
+	}
+}
+
 void CallstackManager::Pop(AddressInfo& dest, uint32_t destAddress, uint32_t stackPointer)
 {
 	if(_callstack.empty()) {
@@ -44,8 +63,7 @@ void CallstackManager::Pop(AddressInfo& dest, uint32_t destAddress, uint32_t sta
 	}
 
 	StackFrameInfo prevFrame = _callstack.back();
-	_callstack.pop_back();
-	_profiler->UnstackFunction();
+	RemoveLastFrame();
 
 	uint32_t returnAddr = prevFrame.Return;
 
@@ -57,8 +75,7 @@ void CallstackManager::Pop(AddressInfo& dest, uint32_t destAddress, uint32_t sta
 				//Found a matching stack frame, unstack until that point
 				foundMatch = true;
 				for(int j = (int)_callstack.size() - i - 1; j >= 0; j--) {
-					_callstack.pop_back();
-					_profiler->UnstackFunction();
+					RemoveLastFrame();
 				}
 				break;
 			}
@@ -112,6 +129,11 @@ int32_t CallstackManager::GetReturnAddress()
 		return -1;
 	}
 	return _callstack.back().Return;
+}
+
+int32_t CallstackManager::GetLastTarget()
+{
+	return _callstack.empty() ? -1 : _callstack.back().Target;
 }
 
 int64_t CallstackManager::GetReturnStackPointer()

@@ -21,6 +21,10 @@ the test that keeps it fixed.
     names for the console's registers, registers with 32 or 64 bits, vectors of the RSP, call stack, trace logger, profiler, watch and Lua.
     Games are slower while its window is open.
 
+### Fixed
+
+- Profiler: after the return from a function outside of the console's memories, the times went to the wrong function.
+
 ## 2.2.1.7
 
 ### Added

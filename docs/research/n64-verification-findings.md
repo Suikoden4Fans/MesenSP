@@ -172,8 +172,10 @@ Limits of the engine that these programs show (not changed):
   register after it. The engine keeps them together: the debugger showed odd registers that never changed. **Fixed.**
 - **Registers of the window:** the number box didn't know values of 64 bits. It wrote a 0 into the register each time that it showed a new
   one. Found on Windows (the program counter was 0). **Fixed**, with a test for these views (`mise run test:ui-registers`).
-- The **virtual address** of a function that is called while its page isn't in the processor's table isn't known: the call stack shows it
-  after the first instruction.
+- **Functions in virtual memory:** when a game calls a function whose page isn't in the processor's table, its handler has to add it first.
+  The call stack showed such a function as `$7FFFFFFF`, and the profiler lost its place when it returned: it took the function before it
+  from its list, too (this could also happen on other consoles, for functions outside of their memories). Found on Windows. **Fixed:** the
+  address is filled in after the handler.
 
 ### N14. The disassembler
 

@@ -391,7 +391,7 @@ private:
 		Step(1, StepType::Step);
 		ExpectPc(Get(MappedFunction), "after the handler");
 		frames = GetCallstack();
-		Expect(frames.size() == count + 1 && frames.back().Source == Get(CallMapped) && frames.back().Return == Get(AfterCallMapped), "call stack in the function: " + std::to_string(frames.size()));
+		Expect(frames.size() == count + 1 && IsFrame(frames.back(), Get(CallMapped), Get(MappedFunction), Get(AfterCallMapped)), "call stack in the function: " + std::to_string(frames.size()));
 		Expect((uint32_t)GetState().PC == (0x10000000 | (Get(MappedFunction) & 0xFFF)), "program counter: " + HexUtilities::ToHex32((uint32_t)GetState().PC));
 
 		Step(2, StepType::Step);
@@ -1087,7 +1087,7 @@ private:
 			return 0;
 		};
 		auto near = [](uint64_t a, uint64_t b) { return a + 1 >= b && b + 1 >= a; };
-		Expect(loops > 100 && near(getCalls(Get(Function)), loops) && near(getCalls(Get(SubFunction)), loops) && near(getCalls(Get(PointerFunction)), loops) && near(getCalls(Get(MappedSubFunction)), loops), "calls: " + std::to_string(getCalls(Get(Function))) + ", expected " + std::to_string(loops));
+		Expect(loops > 100 && near(getCalls(Get(Function)), loops) && near(getCalls(Get(SubFunction)), loops) && near(getCalls(Get(PointerFunction)), loops) && near(getCalls(Get(MappedFunction)), loops) && near(getCalls(Get(MappedSubFunction)), loops), "calls: " + std::to_string(getCalls(Get(Function))) + ", expected " + std::to_string(loops));
 		//Each clock belongs to one function
 		uint64_t total = 0;
 		for(uint32_t i = 0; i < functionCount; i++) {

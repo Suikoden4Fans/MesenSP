@@ -254,6 +254,10 @@ void N64Debugger::ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc
 		//(There is no delay slot after this one)
 		const bool isUnknown = _callstackManager->GetReturnAddress() == (int32_t)UnknownAddress;
 		_callstackManager->Pop(destAddr, isUnknown ? UnknownAddress : destPc, sp);
+		if(isUnknown && _callstackManager->GetLastTarget() == (int32_t)UnknownAddress) {
+			//The handler has added the page of the function that was called before the exception
+			_callstackManager->SetLastTarget(destAddr, destPc);
+		}
 	}
 }
 
