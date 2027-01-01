@@ -51,6 +51,8 @@ namespace Mesen.Config
 		[ObservableProperty] public partial TraceLoggerCpuConfig PsxConfig { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig N64Config { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig N64RspConfig { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig ArcadeM68kConfig { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig ArcadeZ80Config { get; set; } = new();
 
 		public TraceLoggerConfig()
 		{
@@ -89,6 +91,8 @@ namespace Mesen.Config
 				CpuType.Psx => PsxConfig,
 				CpuType.N64 => N64Config,
 				CpuType.N64Rsp => N64RspConfig,
+				CpuType.ArcadeM68k => ArcadeM68kConfig,
+				CpuType.ArcadeZ80 => ArcadeZ80Config,
 				_ => throw new NotImplementedException("Unsupport cpu type")
 			};
 		}

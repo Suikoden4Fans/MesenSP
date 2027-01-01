@@ -43,6 +43,10 @@ namespace Mesen.Interop
 				MemoryType.N64RspDmem or MemoryType.N64RspImem => 0x1000,
 				MemoryType.N64PrgRom => 0x2000000,
 				MemoryType.N64PifRam => 0x40,
+				MemoryType.ArcadeMemory => 0x1000000,
+				MemoryType.ArcadeWorkRam => 0x10000,
+				MemoryType.ArcadeVideoRam => 0x30000,
+				MemoryType.ArcadeZ80Ram => 0x800,
 				_ => 0x10000
 			};
 		}
@@ -170,6 +174,17 @@ static class Program
 		Check("N64: memory of the RSP, text", MemoryType.N64RspMemory.GetAddressText(0x1010, "X4"), "1010");
 		Check("code of the Nintendo 64", CpuType.N64.GetAddressText(0x246000), "80246000");
 		Check("N64: no memory there", n64.IsValidPosition(n64.GetPosition(0x84900000)).ToString(), "False");
+
+		//Arcade: the addresses of the 68000 and of the Z80
+		Check("arcade: work RAM", MemoryType.ArcadeWorkRam.GetPosition(0xFF83E8), 0x83E8);
+		Check("arcade: work RAM, position", MemoryType.ArcadeWorkRam.GetPosition(0x83E8), 0x83E8);
+		Check("arcade: work RAM, text", MemoryType.ArcadeWorkRam.GetAddressText(0x83E8), "FF83E8");
+		Check("arcade: graphics RAM, text", MemoryType.ArcadeVideoRam.GetAddressText(0x1000), "901000");
+		Check("arcade: Z80 RAM, text", MemoryType.ArcadeZ80Ram.GetAddressText(0x7FF), "D7FF");
+		Check("arcade: memory of the 68000, text", MemoryType.ArcadeMemory.GetAddressText(0x800140, "X6"), "800140");
+		Check("arcade: code of the 68000", CpuType.ArcadeM68k.GetAddressText(0x1000), "001000");
+		Check("arcade: code of the Z80", CpuType.ArcadeZ80.GetAddressText(0x38), "0038");
+		Check("arcade: frozen work RAM", MemoryType.ArcadeWorkRam.GetFreezeAddressOffset(), 0xFF0000);
 
 		Console.WriteLine($"Addresses: {_count} checks, {_errors} errors");
 		return _errors == 0 ? 0 : 1;

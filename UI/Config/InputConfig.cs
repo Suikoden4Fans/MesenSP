@@ -465,6 +465,10 @@ namespace Mesen.Config
 		//Nintendo 64
 		N64Controller,
 		N64Mouse,
+
+		//Arcade
+		ArcadeController,
+		ArcadeSwitches,
 	}
 
 	public static class ControllerTypeExtensions
@@ -509,6 +513,7 @@ namespace Mesen.Config
 				case ControllerType.PsxDualShock:
 				case ControllerType.PsxNeGcon:
 				case ControllerType.N64Controller:
+				case ControllerType.ArcadeController:
 					return true;
 			}
 
@@ -550,6 +555,7 @@ namespace Mesen.Config
 				case ControllerType.PsxDualShock:
 				case ControllerType.PsxNeGcon:
 				case ControllerType.N64Controller:
+				case ControllerType.ArcadeController:
 					return true;
 			}
 
@@ -630,6 +636,8 @@ namespace Mesen.Config
 				case ControllerType.PsxJustifier:
 				case ControllerType.N64Controller:
 				case ControllerType.N64Mouse:
+				case ControllerType.ArcadeController:
+				case ControllerType.ArcadeSwitches:
 					return true;
 			}
 

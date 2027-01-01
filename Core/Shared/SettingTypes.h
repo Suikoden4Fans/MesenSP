@@ -323,7 +323,11 @@ enum class ControllerType
 
 	//Nintendo 64
 	N64Controller,
-	N64Mouse
+	N64Mouse,
+
+	//Arcade
+	ArcadeController,
+	ArcadeSwitches
 };
 
 struct KeyMapping
@@ -455,7 +459,8 @@ enum class ConsoleType
 	Saturn = 11,
 	Dreamcast = 12,
 	Psx = 13,
-	N64 = 14
+	N64 = 14,
+	Arcade = 15
 };
 
 enum class GameboyModel
@@ -1338,6 +1343,23 @@ struct N64Config
 	bool BlendFrames = false;
 };
 
+struct ArcadeConfig
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+	ControllerConfig Port3;
+	ControllerConfig Port4;
+	ControllerConfig Switches; //Buttons inside of the machine
+
+	bool AutoRotate = true;
+	bool BlendFrames = false;
+	RamState RamPowerOnState = RamState::AllZeros;
+
+	uint32_t MusicVolume = 100;
+	uint32_t SampleVolume = 100;
+	uint32_t QSoundVolume = 100;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1653,7 +1675,7 @@ struct ShortcutKeyInfo
 	KeyCombination Keys;
 };
 
-enum class DebuggerFlags
+enum class DebuggerFlags : uint64_t
 {
 	SnesDebuggerEnabled = (1 << 0),
 	SpcDebuggerEnabled = (1 << 1),
@@ -1686,4 +1708,6 @@ enum class DebuggerFlags
 	PsxDebuggerEnabled = (1 << 28),
 	N64DebuggerEnabled = (1 << 29),
 	N64RspDebuggerEnabled = (1 << 30),
+	ArcadeM68kDebuggerEnabled = (1ull << 31),
+	ArcadeZ80DebuggerEnabled = (1ull << 32),
 };

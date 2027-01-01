@@ -37,6 +37,8 @@ namespace Mesen.Interop
 				CpuType.Psx => MemoryType.PsxMemory,
 				CpuType.N64 => MemoryType.N64Memory,
 				CpuType.N64Rsp => MemoryType.N64RspMemory,
+				CpuType.ArcadeM68k => MemoryType.ArcadeMemory,
+				CpuType.ArcadeZ80 => MemoryType.ArcadeZ80Memory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -59,6 +61,7 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.DreamcastVideoRam,
 				CpuType.Psx => MemoryType.PsxVideoRam,
 				CpuType.N64 or CpuType.N64Rsp => MemoryType.N64WorkRam,
+				CpuType.ArcadeM68k or CpuType.ArcadeZ80 => MemoryType.ArcadeVideoRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -81,6 +84,7 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.None,
 				CpuType.Psx => MemoryType.None,
 				CpuType.N64 or CpuType.N64Rsp => MemoryType.None,
+				CpuType.ArcadeM68k or CpuType.ArcadeZ80 => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -114,6 +118,8 @@ namespace Mesen.Interop
 				CpuType.Psx => MemoryType.PsxWorkRam,
 				CpuType.N64 => MemoryType.N64WorkRam,
 				CpuType.N64Rsp => MemoryType.N64RspImem,
+				CpuType.ArcadeM68k => MemoryType.ArcadePrgRom,
+				CpuType.ArcadeZ80 => MemoryType.ArcadeZ80Rom,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -148,6 +154,8 @@ namespace Mesen.Interop
 				CpuType.Psx => MemoryType.PsxWorkRam,
 				CpuType.N64 => MemoryType.N64WorkRam,
 				CpuType.N64Rsp => MemoryType.N64RspImem,
+				CpuType.ArcadeM68k => MemoryType.ArcadeWorkRam,
+				CpuType.ArcadeZ80 => DebugApi.GetMemorySize(MemoryType.ArcadeSharedRam) > 0 ? MemoryType.ArcadeSharedRam : MemoryType.ArcadeZ80Ram,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -201,6 +209,8 @@ namespace Mesen.Interop
 				CpuType.Psx => 8,
 				CpuType.N64 => 8,
 				CpuType.N64Rsp => 4,
+				CpuType.ArcadeM68k => 6,
+				CpuType.ArcadeZ80 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -235,6 +245,8 @@ namespace Mesen.Interop
 				CpuType.Psx => 4,
 				CpuType.N64 => 4,
 				CpuType.N64Rsp => 4,
+				CpuType.ArcadeM68k => 10,
+				CpuType.ArcadeZ80 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -295,6 +307,8 @@ namespace Mesen.Interop
 				CpuType.Psx => DebuggerFlags.PsxDebuggerEnabled,
 				CpuType.N64 => DebuggerFlags.N64DebuggerEnabled,
 				CpuType.N64Rsp => DebuggerFlags.N64RspDebuggerEnabled,
+				CpuType.ArcadeM68k => DebuggerFlags.ArcadeM68kDebuggerEnabled,
+				CpuType.ArcadeZ80 => DebuggerFlags.ArcadeZ80DebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -323,6 +337,7 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => ConsoleType.Dreamcast,
 				CpuType.Psx => ConsoleType.Psx,
 				CpuType.N64 or CpuType.N64Rsp => ConsoleType.N64,
+				CpuType.ArcadeM68k or CpuType.ArcadeZ80 => ConsoleType.Arcade,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -363,6 +378,8 @@ namespace Mesen.Interop
 				case CpuType.M32xSlave:
 				case CpuType.Atari:
 				case CpuType.Lynx:
+				case CpuType.ArcadeM68k:
+				case CpuType.ArcadeZ80:
 					return true;
 
 				default:
@@ -473,6 +490,9 @@ namespace Mesen.Interop
 
 				case MemoryType.DreamcastSoundRam:
 					return cpuType == CpuType.DreamcastSh4 || cpuType == CpuType.DreamcastArm7;
+
+				case MemoryType.ArcadeSharedRam:
+					return cpuType == CpuType.ArcadeM68k || cpuType == CpuType.ArcadeZ80;
 
 				default:
 					//All other types are specific to a single CPU type

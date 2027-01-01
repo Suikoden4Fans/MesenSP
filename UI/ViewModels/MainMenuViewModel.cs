@@ -647,6 +647,10 @@ namespace Mesen.ViewModels
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.N64)
 				},
 				new MainMenuAction() {
+					ActionType = ActionType.Arcade,
+					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Arcade)
+				},
+				new MainMenuAction() {
 					ActionType = ActionType.PcEngine,
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.PcEngine)
 				},
@@ -1204,6 +1208,11 @@ namespace Mesen.ViewModels
 					ActionType = ActionType.OpenN64RspDebugger,
 					IsVisible = () => MainWindow.RomInfo.CpuTypes.Contains(CpuType.N64Rsp),
 					OnClick = () => DebuggerWindow.GetOrOpenWindow(CpuType.N64Rsp)
+				},
+				new ContextMenuAction() {
+					ActionType = ActionType.OpenArcadeZ80Debugger,
+					IsVisible = () => MainWindow.RomInfo.CpuTypes.Contains(CpuType.ArcadeZ80),
+					OnClick = () => DebuggerWindow.GetOrOpenWindow(CpuType.ArcadeZ80)
 				},
 				new ContextMenuAction() {
 					ActionType = ActionType.OpenGameboyDebugger,

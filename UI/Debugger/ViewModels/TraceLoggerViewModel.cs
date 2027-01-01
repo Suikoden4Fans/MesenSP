@@ -521,7 +521,7 @@ namespace Mesen.Debugger.ViewModels
 			string format = "";
 			int alignValue = cpuType switch {
 				CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastArm7 => 42,
-				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => 42,
+				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k or CpuType.ArcadeM68k => 42,
 				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.DreamcastSh4 or CpuType.Psx or CpuType.N64 => 32,
 				CpuType.N64Rsp => 38,
 				CpuType.Ws => 36,
@@ -599,6 +599,7 @@ namespace Mesen.Debugger.ViewModels
 
 				case CpuType.Sms:
 				case CpuType.MdZ80:
+				case CpuType.ArcadeZ80:
 					addTag(cfg.ShowRegisters, "A:[A,2h] B:[B,2h] C:[C,2h] D:[D,2h] E:[E,2h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "F:[PS,h] ",
@@ -625,6 +626,7 @@ namespace Mesen.Debugger.ViewModels
 				case CpuType.MdM68k:
 				case CpuType.McdM68k:
 				case CpuType.SaturnM68k:
+				case CpuType.ArcadeM68k:
 					addTag(cfg.ShowRegisters, "D0:[D0,8h] D1:[D1,8h] D2:[D2,8h] D3:[D3,8h] D4:[D4,8h] D5:[D5,8h] D6:[D6,8h] D7:[D7,8h] A0:[A0,8h] A1:[A1,8h] A2:[A2,8h] A3:[A3,8h] A4:[A4,8h] A5:[A5,8h] A6:[A6,8h] A7:[A7,8h] ");
 					addTag(cfg.ShowStatusFlags, cfg.StatusFormat switch {
 						StatusFlagFormat.Hexadecimal => "SR:[SR,4h] ",
@@ -720,10 +722,10 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Pce => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Atari => new string[] { "A", "X", "Y", "P", "SP" },
 				CpuType.Lynx => new string[] { "A", "X", "Y", "P", "SP" },
-				CpuType.Sms or CpuType.MdZ80 => new string[] { "A", "B", "C", "D", "E", "F", "H", "L", "IX", "IY", "A'", "B'", "C'", "D'", "E'", "F'", "H'", "L'", "I", "R", "PS", "SP" },
+				CpuType.Sms or CpuType.MdZ80 or CpuType.ArcadeZ80 => new string[] { "A", "B", "C", "D", "E", "F", "H", "L", "IX", "IY", "A'", "B'", "C'", "D'", "E'", "F'", "H'", "L'", "I", "R", "PS", "SP" },
 				CpuType.Gba or CpuType.St018 or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastArm7 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "CPSR" },
 				CpuType.Ws => new string[] { "AX", "BX", "CX", "DX", "CS", "IP", "SS", "SP", "BP", "DS", "ES", "SI", "DI", "F" },
-				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k => new string[] { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "PS", "SP", "SR" },
+				CpuType.MdM68k or CpuType.McdM68k or CpuType.SaturnM68k or CpuType.ArcadeM68k => new string[] { "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "PS", "SP", "SR" },
 				CpuType.M32xMaster or CpuType.M32xSlave or CpuType.SaturnMaster or CpuType.SaturnSlave => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PS", "SP", "SR" },
 				CpuType.DreamcastSh4 => new string[] { "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "PR", "PS", "SP", "SR", "FPUL", "FR0", "FR1", "FR2", "FR3", "FR4", "FR5", "FR6", "FR7", "FR8", "FR9", "FR10", "FR11", "FR12", "FR13", "FR14", "FR15" },
 				CpuType.N64 => [.. MipsRegisters, "HI", "LO", "SR", "CAUSE", "EPC", .. Enumerable.Range(0, 32).Select(i => "F" + i)],
@@ -784,7 +786,7 @@ namespace Mesen.Debugger.ViewModels
 		public LineProperties GetLineStyle(CodeLineData lineData, int lineIndex)
 		{
 			LineProperties props = lineData.CpuType switch {
-				CpuType.Spc or CpuType.NdsArm7 or CpuType.SaturnM68k or CpuType.DreamcastArm7 => GetSecondaryCpuStyle(),
+				CpuType.Spc or CpuType.NdsArm7 or CpuType.SaturnM68k or CpuType.DreamcastArm7 or CpuType.ArcadeZ80 => GetSecondaryCpuStyle(),
 				CpuType.NecDsp or CpuType.Sa1 or CpuType.Gsu or CpuType.Cx4 or CpuType.SaturnSlave => GetCoprocessorStyle(),
 				CpuType.Gameboy => _consoleType == ConsoleType.Snes ? GetCoprocessorStyle() : GetMainCpuStyle(),
 				_ => GetMainCpuStyle(),

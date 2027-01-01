@@ -1,0 +1,125 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:v="using:Mesen.Views"
+	xmlns:l="using:Mesen.Localization"
+	mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="350"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:ArcadeConfigViewModel"
+	x:Class="Mesen.Views.ArcadeConfigView"
+>
+	<Design.DataContext>
+		<vm:ArcadeConfigViewModel />
+	</Design.DataContext>
+
+	<TabControl TabStripPlacement="Top" SelectedIndex="{Binding SelectedTab}">
+		<TabItem Header="{l:Translate tpgGeneral}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<TextBlock TextWrapping="Wrap" Text="{l:Translate lblArcadeGamesNote}" />
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblArcadeVersionNote}" />
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblArcadeSwitchesNote}" />
+					<StackPanel Orientation="Horizontal" Margin="0 10 0 0">
+						<TextBlock Text="{l:Translate lblRamPowerOnState}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.RamPowerOnState}" Width="200" />
+					</StackPanel>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgInput}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<c:OptionSection Header="{l:Translate grpControllers}" Margin="0">
+						<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" HorizontalAlignment="Left">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Translate lblController1}" />
+							<c:InputComboBox
+								Grid.Row="0" Grid.Column="1"
+								Port="0"
+								Config="{Binding Config.Port1}"
+								ControllerType="{Binding Config.Port1.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Translate lblController2}" />
+							<c:InputComboBox
+								Grid.Row="1" Grid.Column="1"
+								Port="1"
+								Config="{Binding Config.Port2}"
+								ControllerType="{Binding Config.Port2.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Translate lblController3}" />
+							<c:InputComboBox
+								Grid.Row="2" Grid.Column="1"
+								Port="2"
+								Config="{Binding Config.Port3}"
+								ControllerType="{Binding Config.Port3.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="{l:Translate lblController4}" />
+							<c:InputComboBox
+								Grid.Row="3" Grid.Column="1"
+								Port="3"
+								Config="{Binding Config.Port4}"
+								ControllerType="{Binding Config.Port4.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+
+							<TextBlock Grid.Row="4" Grid.Column="0" Text="{l:Translate lblArcadeSwitches}" />
+							<c:InputComboBox
+								Grid.Row="4" Grid.Column="1"
+								Port="0"
+								Config="{Binding Config.Switches}"
+								ControllerType="{Binding Config.Switches.Type}"
+								AvailableValues="{Binding AvailableSwitchTypes}"
+							/>
+						</Grid>
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblArcadeInputNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgAudio}">
+			<StackPanel>
+				<c:GroupBox Header="{l:Translate grpVolume}" HorizontalAlignment="Left">
+					<StackPanel Orientation="Horizontal" Height="140">
+						<StackPanel.Styles>
+							<Style Selector="c|MesenSlider">
+								<Setter Property="Minimum" Value="0" />
+								<Setter Property="Maximum" Value="100" />
+								<Setter Property="Orientation" Value="Vertical" />
+								<Setter Property="Margin" Value="5 0" />
+							</Style>
+						</StackPanel.Styles>
+
+						<c:MesenSlider Text="{l:Translate lblArcadeMusicVolume}" Value="{Binding Config.MusicVolume}" />
+						<c:MesenSlider Text="{l:Translate lblArcadeSampleVolume}" Value="{Binding Config.SampleVolume}" />
+						<c:MesenSlider Text="{l:Translate lblArcadeQSoundVolume}" Value="{Binding Config.QSoundVolume}" />
+					</StackPanel>
+				</c:GroupBox>
+				<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblArcadeAudioNote}" />
+			</StackPanel>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgVideo}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<v:VideoConfigOverrideView DataContext="{Binding Config.ConfigOverrides}" Header="{l:Translate lblArcadeOverrides}" />
+					<c:OptionSection Header="{l:Translate lblMiscSettings}">
+						<CheckBox IsChecked="{Binding Config.AutoRotate}" Content="{l:Translate chkArcadeAutoRotate}" />
+						<CheckBox IsChecked="{Binding Config.BlendFrames}" Content="{l:Translate chkArcadeBlendFrames}" />
+					</c:OptionSection>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+	</TabControl>
+</UserControl>

@@ -60,6 +60,7 @@ public partial class ConsoleOverrideConfig : BaseConfig<GameConfig>
 			case ConsoleType.Dreamcast: return ConfigManager.Config.Dreamcast.ConfigOverrides;
 			case ConsoleType.Psx: return ConfigManager.Config.Psx.ConfigOverrides;
 			case ConsoleType.N64: return ConfigManager.Config.N64.ConfigOverrides;
+			case ConsoleType.Arcade: return ConfigManager.Config.Arcade.ConfigOverrides;
 		}
 
 		return null;

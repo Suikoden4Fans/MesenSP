@@ -13,6 +13,8 @@
 //   void OnInstruction() / OnHaltedCycle()   debugger hooks before an instruction / a halted M1 cycle
 //   void OnHaltStarted() / OnHaltEnded()
 //   void OnInterruptAccepted(uint16_t originalPc, uint16_t handlerPc, bool nmi)
+//   static constexpr bool HasSeparateOpCodes (optional)  the instructions are read from another place than the data (encrypted
+//                                            programs): uint8_t BusReadPrefixedOpCode(uint16_t addr) reads the byte after a prefix
 //
 // The engine was extracted from Core/SMS/SmsCpu.cpp (M2 of docs/research/mega-drive-genesis-
 // feasibility.md); its code is unchanged apart from the host calls.
@@ -25,6 +27,8 @@ template<typename THost>
 class Z80Engine
 {
 protected:
+	static constexpr bool HasSeparateOpCodes = false;
+
 	__forceinline THost& Host() { return *static_cast<THost*>(this); }
 
 	static inline SmsCpuParityTable _parity;

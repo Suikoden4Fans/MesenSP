@@ -1,5 +1,5 @@
 // roundtrip.cpp - find emulation state that save states do not capture (NES, Game Boy,
-// SNES, SMS/Game Gear/SG-1000, PC Engine, WonderSwan, Mega Drive, Atari 2600/7800/Lynx, DS).
+// SNES, SMS/Game Gear/SG-1000, PC Engine, WonderSwan, Mega Drive, Atari 2600/7800/Lynx, DS, arcade).
 //
 // For each ROM:
 //   1. console A: load the ROM, run W frames, take a save state S (the same
@@ -19,7 +19,7 @@
 // The console type is chosen by extension: .nes -> NesConsole, .gb/.gbc -> Gameboy,
 // .sfc/.smc -> SnesConsole, .sms/.gg/.sg -> SmsConsole, .pce -> PceConsole,
 // .ws/.wsc -> WsConsole, .md/.gen -> MdConsole, .a26/.a78 -> AtariConsole, .lnx/.o -> LynxConsole,
-// .nds -> NdsConsole.
+// .nds -> NdsConsole, .zip -> ArcadeConsole.
 // Directories are searched recursively.
 // EmulationFlags::TestMode is set (as the CI test runner does), so power-on state that
 // is otherwise random (e.g. the SMS VDP's start scanline) is fixed.
@@ -48,6 +48,7 @@
 #include "Atari/AtariConsole.h"
 #include "Lynx/LynxConsole.h"
 #include "NDS/NdsConsole.h"
+#include "Arcade/ArcadeConsole.h"
 #include "Shared/EmuSettings.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
@@ -106,14 +107,22 @@ static shared_ptr<IConsole> MakeConsole(Emulator& emu, const fs::path& rom)
 		return std::make_shared<LynxConsole>(&emu);
 	} else if(ext == ".nds") {
 		return std::make_shared<NdsConsole>(&emu);
+	} else if(ext == ".zip") {
+		return std::make_shared<ArcadeConsole>(&emu);
 	}
 	return nullptr;
 }
 
 static bool IsRom(const fs::path& p)
 {
-	static const vector<string> exts = { ".nes", ".gb", ".gbc", ".sfc", ".smc", ".sms", ".gg", ".sg", ".pce", ".ws", ".wsc", ".md", ".gen", ".a26", ".a78", ".lnx", ".o", ".nds" };
+	static const vector<string> exts = { ".nes", ".gb", ".gbc", ".sfc", ".smc", ".sms", ".gg", ".sg", ".pce", ".ws", ".wsc", ".md", ".gen", ".a26", ".a78", ".lnx", ".o", ".nds", ".zip" };
 	return std::find(exts.begin(), exts.end(), Ext(p)) != exts.end();
+}
+
+static VirtualFile OpenRom(const fs::path& rom, vector<uint8_t>& data)
+{
+	//Arcade games read all the files of the archive, and sometimes the ones of another archive in the same folder
+	return Ext(rom) == ".zip" ? VirtualFile(rom.string()) : VirtualFile(data.data(), data.size(), rom.filename().string());
 }
 
 static vector<uint8_t> ReadFile(const fs::path& path)
@@ -262,7 +271,7 @@ int main(int argc, char* argv[])
 	for(const fs::path& rom : roms) {
 		string name = rom.parent_path().filename().string() + "/" + rom.filename().string();
 		vector<uint8_t> romData = ReadFile(rom);
-		VirtualFile fileA(romData.data(), romData.size(), rom.filename().string());
+		VirtualFile fileA = OpenRom(rom, romData);
 		shared_ptr<IConsole> consoleA = MakeConsole(emu, rom);
 		IConsole& a = *consoleA;
 		// Register the console being driven as the emulator's current console, as
@@ -292,7 +301,7 @@ int main(int argc, char* argv[])
 			wrongRewind++;
 		}
 
-		VirtualFile fileB(romData.data(), romData.size(), rom.filename().string());
+		VirtualFile fileB = OpenRom(rom, romData);
 		shared_ptr<IConsole> consoleB = MakeConsole(emu, rom);
 		IConsole& b = *consoleB;
 		emu._console.reset(consoleB);

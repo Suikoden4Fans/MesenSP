@@ -584,6 +584,8 @@ namespace Mesen.Debugger.Utilities
 		OpenDreamcastArm7Debugger,
 		[IconFile("N64RspDebugger")]
 		OpenN64RspDebugger,
+		[IconFile("MdZ80Debugger")]
+		OpenArcadeZ80Debugger,
 		[IconFile("Cx4Debugger")]
 		OpenCx4Debugger,
 		[IconFile("NecDspDebugger")]
@@ -700,6 +702,8 @@ namespace Mesen.Debugger.Utilities
 		Psx,
 		[IconFile("N64Icon")]
 		N64,
+		[IconFile("ArcadeIcon")]
+		Arcade,
 		[IconFile("PceIcon")]
 		PcEngine,
 		[IconFile("SmsIcon")]

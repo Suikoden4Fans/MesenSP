@@ -40,6 +40,8 @@ public:
 			case CpuType::Psx: return MemoryType::PsxMemory;
 			case CpuType::N64: return MemoryType::N64Memory;
 			case CpuType::N64Rsp: return MemoryType::N64RspMemory;
+			case CpuType::ArcadeM68k: return MemoryType::ArcadeMemory;
+			case CpuType::ArcadeZ80: return MemoryType::ArcadeZ80Memory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -78,6 +80,8 @@ public:
 			case CpuType::Psx: return 8;
 			case CpuType::N64: return 8;
 			case CpuType::N64Rsp: return 4;
+			case CpuType::ArcadeM68k: return 6;
+			case CpuType::ArcadeZ80: return 4;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -345,6 +349,23 @@ public:
 			case MemoryType::N64RspImem:
 				return CpuType::N64Rsp;
 
+			case MemoryType::ArcadeMemory:
+			case MemoryType::ArcadePrgRom:
+			case MemoryType::ArcadeWorkRam:
+			case MemoryType::ArcadeVideoRam:
+			case MemoryType::ArcadePaletteRam:
+			case MemoryType::ArcadeGraphicsRom:
+			case MemoryType::ArcadeEeprom:
+				return CpuType::ArcadeM68k;
+
+			case MemoryType::ArcadeZ80Memory:
+			case MemoryType::ArcadeZ80Rom:
+			case MemoryType::ArcadeZ80OpCodes:
+			case MemoryType::ArcadeZ80Ram:
+			case MemoryType::ArcadeSharedRam:
+			case MemoryType::ArcadeSampleRom:
+				return CpuType::ArcadeZ80;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -357,7 +378,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::N64RspMemory;
+		return MemoryType::ArcadeZ80Memory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -414,6 +435,11 @@ public:
 				return true;
 
 			case MemoryType::PsxVideoRam:
+				return true;
+
+			case MemoryType::ArcadeVideoRam:
+			case MemoryType::ArcadePaletteRam:
+			case MemoryType::ArcadeGraphicsRom:
 				return true;
 
 			default:
@@ -479,6 +505,13 @@ public:
 			case MemoryType::N64PifRam:
 				return true;
 
+			case MemoryType::ArcadeMemory:
+			case MemoryType::ArcadePrgRom:
+			case MemoryType::ArcadeWorkRam:
+			case MemoryType::ArcadeVideoRam:
+			case MemoryType::ArcadePaletteRam:
+				return true;
+
 			default:
 				return false;
 		}
@@ -505,6 +538,11 @@ public:
 			case MemoryType::LynxPrgRom:
 			case MemoryType::NdsPrgRom:
 			case MemoryType::N64PrgRom:
+			case MemoryType::ArcadePrgRom:
+			case MemoryType::ArcadeZ80Rom:
+			case MemoryType::ArcadeZ80OpCodes:
+			case MemoryType::ArcadeGraphicsRom:
+			case MemoryType::ArcadeSampleRom:
 				return true;
 
 			default:
@@ -569,6 +607,7 @@ public:
 			case MemoryType::N64ControllerPak2:
 			case MemoryType::N64ControllerPak3:
 			case MemoryType::N64ControllerPak4:
+			case MemoryType::ArcadeEeprom:
 				return false;
 
 			default:
@@ -578,7 +617,7 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::N64Rsp;
+		return CpuType::ArcadeZ80;
 	}
 
 	//False for memory that can't contain code, and that is too big (the DS's cartridges have up to 512 MB) to store
@@ -589,7 +628,8 @@ public:
 			memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam && memType != MemoryType::SaturnVdp1FrameBuffer && memType != MemoryType::SaturnBackupRam &&
 			(memType < MemoryType::DreamcastWorkRam || memType > MemoryType::DreamcastFlash) &&
 			memType != MemoryType::PsxMemoryCard1 && memType != MemoryType::PsxMemoryCard2 &&
-			(memType < MemoryType::N64WorkRam || memType > MemoryType::N64PifRam));
+			(memType < MemoryType::N64WorkRam || memType > MemoryType::N64PifRam) &&
+			memType != MemoryType::ArcadeGraphicsRom && memType != MemoryType::ArcadeSampleRom && memType != MemoryType::ArcadeEeprom);
 	}
 
 	//Memory that can contain code: the instructions that were run are stored for each byte

@@ -44,6 +44,7 @@ namespace Mesen.Config
 		[ObservableProperty] public partial DreamcastConfig Dreamcast { get; set; } = new();
 		[ObservableProperty] public partial PsxConfig Psx { get; set; } = new();
 		[ObservableProperty] public partial N64Config N64 { get; set; } = new();
+		[ObservableProperty] public partial ArcadeConfig Arcade { get; set; } = new();
 		[ObservableProperty] public partial PreferencesConfig Preferences { get; set; } = new();
 		[ObservableProperty] public partial AudioPlayerConfig AudioPlayer { get; set; } = new();
 		[ObservableProperty] public partial DebugConfig Debug { get; set; } = new();
@@ -109,6 +110,7 @@ namespace Mesen.Config
 			Dreamcast.ApplyConfig();
 			Psx.ApplyConfig();
 			N64.ApplyConfig();
+			Arcade.ApplyConfig();
 			Preferences.ApplyConfig();
 			AudioPlayer.ApplyConfig();
 			Debug.ApplyConfig();
@@ -182,6 +184,10 @@ namespace Mesen.Config
 				N64.InitializeDefaults(DefaultKeyMappings);
 			}
 
+			if(ConfigUpgrade < (int)ConfigUpgradeHint.ArcadeInput) {
+				Arcade.InitializeDefaults(DefaultKeyMappings);
+			}
+
 			if(ConfigUpgrade < (int)ConfigUpgradeHint.WindowsAudioLatency) {
 				//Set audio back down to 30ms when upgrading from DirectSound to WASAPI
 				if(OperatingSystem.IsWindows()) {
@@ -213,6 +219,7 @@ namespace Mesen.Config
 				Dreamcast.InitializeDefaults(DefaultKeyMappings);
 				Psx.InitializeDefaults(DefaultKeyMappings);
 				N64.InitializeDefaults(DefaultKeyMappings);
+				Arcade.InitializeDefaults(DefaultKeyMappings);
 				ConfigUpgrade = (int)ConfigUpgradeHint.NextValue - 1;
 			}
 			Preferences.InitializeDefaultShortcuts();
@@ -401,6 +408,7 @@ namespace Mesen.Config
 		DreamcastInput,
 		PsxInput,
 		N64Input,
+		ArcadeInput,
 		NextValue,
 	}
 }

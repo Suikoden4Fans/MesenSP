@@ -26,7 +26,7 @@
 			<Button MinWidth="70" HorizontalContentAlignment="Center" IsCancel="True" Click="Cancel_OnClick" Content="{l:Translate btnCancel}" />
 		</StackPanel>
 
-		<TabControl>
+		<TabControl SelectedIndex="{Binding SelectedTab}">
 			<TabItem Header="{l:Translate tabOverscan}">
 				<c:GroupBox>
 					<c:GroupBox.Header>
@@ -59,6 +59,31 @@
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
 				</ScrollViewer>
+			</TabItem>
+			<TabItem Header="{l:Translate tabArcadeSwitches}" IsVisible="{Binding ArcadeSwitches.Count}">
+				<DockPanel>
+					<StackPanel DockPanel.Dock="Bottom">
+						<TextBlock Margin="0 5" TextWrapping="Wrap" Text="{l:Translate lblArcadeSwitchesNote}" />
+						<Button HorizontalAlignment="Left" Click="ResetSwitches_OnClick" Content="{l:Translate btnResetArcadeSwitches}" />
+					</StackPanel>
+					<ScrollViewer AllowAutoHide="False">
+						<ItemsControl ItemsSource="{Binding ArcadeSwitches}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<Grid ColumnDefinitions="2*, 3*" RowDefinitions="Auto" IsVisible="{Binding IsVisible}" Margin="0 0 10 2">
+										<TextBlock Text="{Binding Name}" />
+										<ComboBox
+											ItemsSource="{Binding Options}"
+											SelectedIndex="{Binding SelectedOption}"
+											Grid.Column="1"
+											HorizontalAlignment="Stretch"
+										/>
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</ScrollViewer>
+				</DockPanel>
 			</TabItem>
 		</TabControl>
 	</DockPanel>

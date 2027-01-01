@@ -23,6 +23,7 @@ namespace Mesen.ViewModels
 		[ObservableProperty] public partial DreamcastConfigViewModel? Dreamcast { get; set; }
 		[ObservableProperty] public partial PsxConfigViewModel? Psx { get; set; }
 		[ObservableProperty] public partial N64ConfigViewModel? N64 { get; set; }
+		[ObservableProperty] public partial ArcadeConfigViewModel? Arcade { get; set; }
 		[ObservableProperty] public partial PceConfigViewModel? PcEngine { get; set; }
 		[ObservableProperty] public partial SmsConfigViewModel? Sms { get; set; }
 		[ObservableProperty] public partial WsConfigViewModel? Ws { get; set; }
@@ -70,6 +71,7 @@ namespace Mesen.ViewModels
 				case ConfigWindowTab.Dreamcast: Dreamcast ??= AddDisposable(new DreamcastConfigViewModel()); break;
 				case ConfigWindowTab.Psx: Psx ??= AddDisposable(new PsxConfigViewModel()); break;
 				case ConfigWindowTab.N64: N64 ??= AddDisposable(new N64ConfigViewModel()); break;
+				case ConfigWindowTab.Arcade: Arcade ??= AddDisposable(new ArcadeConfigViewModel()); break;
 				case ConfigWindowTab.PcEngine: PcEngine ??= AddDisposable(new PceConfigViewModel()); break;
 				case ConfigWindowTab.Sms: Sms ??= AddDisposable(new SmsConfigViewModel()); break;
 				case ConfigWindowTab.Ws: Ws ??= AddDisposable(new WsConfigViewModel()); break;
@@ -106,6 +108,7 @@ namespace Mesen.ViewModels
 			ConfigManager.Config.Dreamcast = Dreamcast?.OriginalConfig ?? ConfigManager.Config.Dreamcast;
 			ConfigManager.Config.Psx = Psx?.OriginalConfig ?? ConfigManager.Config.Psx;
 			ConfigManager.Config.N64 = N64?.OriginalConfig ?? ConfigManager.Config.N64;
+			ConfigManager.Config.Arcade = Arcade?.OriginalConfig ?? ConfigManager.Config.Arcade;
 			ConfigManager.Config.PcEngine = PcEngine?.OriginalConfig ?? ConfigManager.Config.PcEngine;
 			ConfigManager.Config.Sms = Sms?.OriginalConfig ?? ConfigManager.Config.Sms;
 			ConfigManager.Config.Ws = Ws?.OriginalConfig ?? ConfigManager.Config.Ws;
@@ -135,6 +138,7 @@ namespace Mesen.ViewModels
 				Dreamcast?.OriginalConfig.IsIdentical(ConfigManager.Config.Dreamcast) == false ||
 				Psx?.OriginalConfig.IsIdentical(ConfigManager.Config.Psx) == false ||
 				N64?.OriginalConfig.IsIdentical(ConfigManager.Config.N64) == false ||
+				Arcade?.OriginalConfig.IsIdentical(ConfigManager.Config.Arcade) == false ||
 				PcEngine?.OriginalConfig.IsIdentical(ConfigManager.Config.PcEngine) == false ||
 				Sms?.OriginalConfig.IsIdentical(ConfigManager.Config.Sms) == false ||
 				Ws?.OriginalConfig.IsIdentical(ConfigManager.Config.Ws) == false ||
@@ -163,13 +167,14 @@ namespace Mesen.ViewModels
 		Dreamcast = 11,
 		Psx = 12,
 		N64 = 13,
-		PcEngine = 14,
-		Sms = 15,
-		Ws = 16,
-		Md = 17,
-		Atari = 18,
-		OtherConsoles = 19,
+		Arcade = 14,
+		PcEngine = 15,
+		Sms = 16,
+		Ws = 17,
+		Md = 18,
+		Atari = 19,
+		OtherConsoles = 20,
 		//separator
-		Preferences = 21
+		Preferences = 22
 	}
 }

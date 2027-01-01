@@ -54,7 +54,7 @@ void MdM68kTraceLogger::LogPpuState()
 	_ppuState[_currentPos] = { state.HClock, state.HClock, state.Scanline, state.FrameCount };
 }
 
-MdZ80TraceLogger::MdZ80TraceLogger(Debugger* debugger, IDebugger* cpuDebugger, MdVdp* vdp) : BaseTraceLogger(debugger, cpuDebugger, CpuType::MdZ80)
+MdZ80TraceLogger::MdZ80TraceLogger(Debugger* debugger, IDebugger* cpuDebugger, MdVdp* vdp, CpuType cpuType) : BaseTraceLogger(debugger, cpuDebugger, cpuType)
 {
 	_vdp = vdp;
 }

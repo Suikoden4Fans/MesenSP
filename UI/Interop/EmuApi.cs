@@ -104,6 +104,16 @@ namespace Mesen.Interop
 
 		[DllImport(DllPath)] public static extern IntPtr GetArchiveRomList([MarshalAs(UnmanagedType.LPUTF8Str)] string filename, IntPtr outFileList, Int32 maxLength);
 
+		[DllImport(DllPath, EntryPoint = "GetArcadeGameInfo")] private static extern void GetArcadeGameInfoWrapper(IntPtr outInfo, Int32 maxLength);
+		public unsafe static string GetArcadeGameInfo()
+		{
+			byte[] info = new byte[100000];
+			fixed(byte* ptr = info) {
+				GetArcadeGameInfoWrapper((IntPtr)ptr, info.Length);
+				return Utf8Utilities.PtrToStringUtf8((IntPtr)ptr);
+			}
+		}
+
 		[DllImport(DllPath)] public static extern void SaveState(UInt32 stateIndex);
 		[DllImport(DllPath)] public static extern void LoadState(UInt32 stateIndex);
 		[DllImport(DllPath)] public static extern void SaveStateFile([MarshalAs(UnmanagedType.LPUTF8Str)] string filepath, [MarshalAs(UnmanagedType.I1)] bool compress = true);
@@ -204,7 +214,9 @@ namespace Mesen.Interop
 		PsxCdRom,
 		PsxExe,
 
-		N64
+		N64,
+
+		Arcade
 	}
 
 	public enum ConsoleType
@@ -224,6 +236,7 @@ namespace Mesen.Interop
 		Dreamcast = 12,
 		Psx = 13,
 		N64 = 14,
+		Arcade = 15,
 	}
 
 	public enum ByteCodeFormat
@@ -282,6 +295,12 @@ namespace Mesen.Interop
 		public string GetRomName()
 		{
 			return Path.GetFileNameWithoutExtension(((ResourcePath)RomPath).FileName);
+		}
+
+		/// <summary>Name for the window: the files of the arcade games only have short names (sf2.zip)</summary>
+		public string GetTitle()
+		{
+			return ConsoleType == ConsoleType.Arcade ? ArcadeGameInfo.Load().Title : GetRomName();
 		}
 	}
 
@@ -394,7 +413,8 @@ namespace Mesen.Interop
 		SaturnActionReplay,
 		DreamcastCode,
 		PsxGameShark,
-		N64GameShark
+		N64GameShark,
+		ArcadeCustom
 	}
 
 	public static class CheatTypeExtensions
@@ -415,6 +435,7 @@ namespace Mesen.Interop
 				CheatType.DreamcastCode => CpuType.DreamcastSh4,
 				CheatType.PsxGameShark => CpuType.Psx,
 				CheatType.N64GameShark => CpuType.N64,
+				CheatType.ArcadeCustom => CpuType.ArcadeM68k,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}

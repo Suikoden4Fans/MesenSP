@@ -86,6 +86,7 @@ namespace Mesen.Utilities
 						filter.Add(new FilePickerFileType("Atari Lynx ROM files") { Patterns = new List<string>() { "*.lnx", "*.lyx", "*.o" } });
 						filter.Add(new FilePickerFileType("Nintendo DS ROM files") { Patterns = new List<string>() { "*.nds", "*.srl", "*.dsi", "*.ids" } });
 						filter.Add(new FilePickerFileType("Nintendo 64 ROM files") { Patterns = new List<string>() { "*.z64", "*.n64", "*.v64" } });
+						filter.Add(new FilePickerFileType("Arcade games (Capcom CPS1, MAME's .zip files)") { Patterns = new List<string>() { "*.zip", "*.7z" } });
 						filter.Add(new FilePickerFileType("Sega Saturn disc images") { Patterns = new List<string>() { "*.cue", "*.chd", "*.ccd", "*.m3u", "*.toc" } });
 						filter.Add(new FilePickerFileType("Sega Dreamcast disc images") { Patterns = new List<string>() { "*.gdi", "*.cdi", "*.chd", "*.cue", "*.m3u", "*.elf" } });
 						filter.Add(new FilePickerFileType("PlayStation disc images") { Patterns = new List<string>() { "*.cue", "*.chd", "*.ccd", "*.m3u", "*.toc", "*.exe", "*.psx", "*.psexe" } });

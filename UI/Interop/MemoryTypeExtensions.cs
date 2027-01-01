@@ -246,6 +246,23 @@ namespace Mesen.Interop
 				case MemoryType.N64RspImem:
 					return CpuType.N64Rsp;
 
+				case MemoryType.ArcadeMemory:
+				case MemoryType.ArcadePrgRom:
+				case MemoryType.ArcadeWorkRam:
+				case MemoryType.ArcadeVideoRam:
+				case MemoryType.ArcadePaletteRam:
+				case MemoryType.ArcadeGraphicsRom:
+				case MemoryType.ArcadeEeprom:
+					return CpuType.ArcadeM68k;
+
+				case MemoryType.ArcadeZ80Memory:
+				case MemoryType.ArcadeZ80Rom:
+				case MemoryType.ArcadeZ80OpCodes:
+				case MemoryType.ArcadeZ80Ram:
+				case MemoryType.ArcadeSharedRam:
+				case MemoryType.ArcadeSampleRom:
+					return CpuType.ArcadeZ80;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -302,6 +319,11 @@ namespace Mesen.Interop
 
 				case MemoryType.PsxVideoRam:
 				case MemoryType.DreamcastVideoRam:
+					return true;
+
+				case MemoryType.ArcadeVideoRam:
+				case MemoryType.ArcadePaletteRam:
+				case MemoryType.ArcadeGraphicsRom:
 					return true;
 
 				default:
@@ -395,6 +417,8 @@ namespace Mesen.Interop
 				case MemoryType.PsxMemory:
 				case MemoryType.N64Memory:
 				case MemoryType.N64RspMemory:
+				case MemoryType.ArcadeMemory:
+				case MemoryType.ArcadeZ80Memory:
 					return true;
 			}
 			return false;
@@ -435,6 +459,11 @@ namespace Mesen.Interop
 				case MemoryType.DreamcastBootRom:
 				case MemoryType.PsxBootRom:
 				case MemoryType.N64PrgRom:
+				case MemoryType.ArcadePrgRom:
+				case MemoryType.ArcadeZ80Rom:
+				case MemoryType.ArcadeZ80OpCodes:
+				case MemoryType.ArcadeGraphicsRom:
+				case MemoryType.ArcadeSampleRom:
 					return true;
 			}
 			return false;
@@ -585,6 +614,18 @@ namespace Mesen.Interop
 				case MemoryType.N64PifRam:
 					return true;
 
+				//Arcade
+				case MemoryType.ArcadeMemory:
+				case MemoryType.ArcadeZ80Memory:
+				case MemoryType.ArcadePrgRom:
+				case MemoryType.ArcadeWorkRam:
+				case MemoryType.ArcadeVideoRam:
+				case MemoryType.ArcadePaletteRam:
+				case MemoryType.ArcadeZ80Rom:
+				case MemoryType.ArcadeZ80Ram:
+				case MemoryType.ArcadeSharedRam:
+					return true;
+
 				//Saturn
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
@@ -637,6 +678,8 @@ namespace Mesen.Interop
 				case MemoryType.PsxMemory:
 				case MemoryType.N64Memory:
 				case MemoryType.N64RspMemory:
+				case MemoryType.ArcadeMemory:
+				case MemoryType.ArcadeZ80Memory:
 					return true;
 			}
 
@@ -675,6 +718,10 @@ namespace Mesen.Interop
 				case MemoryType.AtariMemory:
 				case MemoryType.AtariPrgRom:
 				case MemoryType.LynxPrgRom:
+				case MemoryType.ArcadeMemory:
+				case MemoryType.ArcadePrgRom:
+				case MemoryType.ArcadeZ80Memory:
+				case MemoryType.ArcadeZ80Rom:
 					return true;
 
 				case MemoryType.NesPpuMemory:
@@ -688,7 +735,7 @@ namespace Mesen.Interop
 		/// <summary>False when the core doesn't count the reads and writes of this memory (same as DebugUtilities::SupportsAccessInfo)</summary>
 		public static bool SupportsAccessCounters(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() is not (ConsoleType.Dreamcast or ConsoleType.N64) && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam or MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2);
+			return memType.ToCpuType().GetConsoleType() is not (ConsoleType.Dreamcast or ConsoleType.N64) && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam or MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2 or MemoryType.ArcadeGraphicsRom or MemoryType.ArcadeSampleRom or MemoryType.ArcadeEeprom);
 		}
 
 		/// <summary>Order of the bytes of the 16 and 32-bit values (same as DebugUtilities::IsBigEndian in the core)</summary>
@@ -700,21 +747,25 @@ namespace Mesen.Interop
 				case MemoryType.M32xPalette:
 					//Arrays of 16-bit values in the emulator's own order
 					return false;
+
+				case MemoryType.ArcadeGraphicsRom:
+				case MemoryType.ArcadeEeprom:
+					return false;
 			}
 
 			return memType.ToCpuType() is (
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave or
-				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k or CpuType.N64 or CpuType.N64Rsp
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k or CpuType.N64 or CpuType.N64Rsp or CpuType.ArcadeM68k
 			);
 		}
 
 		/// <summary>
-		/// The memories of the Saturn, the Dreamcast, the PlayStation and the Nintendo 64 are shown with their addresses in the console's
-		/// memory map, like the other emulators of these consoles do
+		/// The memories of the Saturn, the Dreamcast, the PlayStation, the Nintendo 64 and the arcade games are shown with their addresses in
+		/// the memory map, like the other emulators of these consoles do
 		/// </summary>
 		public static bool HasMemoryMapAddresses(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.N64;
+			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.N64 or ConsoleType.Arcade;
 		}
 
 		/// <summary>
@@ -751,6 +802,11 @@ namespace Mesen.Interop
 				MemoryType.N64RspImem => 0xA4001000,
 				MemoryType.N64PrgRom => 0xB0000000,
 				MemoryType.N64PifRam => 0xBFC007C0,
+
+				//Not for the shared memory: the 68000 only uses one byte of each pair of addresses
+				MemoryType.ArcadeWorkRam => 0xFF0000,
+				MemoryType.ArcadeVideoRam => 0x900000,
+				MemoryType.ArcadeZ80Ram => 0xD000,
 				_ => 0
 			};
 		}
@@ -775,6 +831,9 @@ namespace Mesen.Interop
 
 		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
 		{
+			if(memType is MemoryType.ArcadeWorkRam or MemoryType.ArcadeVideoRam or MemoryType.ArcadeZ80Ram) {
+				return memType.GetAddress((UInt32)position).ToString("X" + memType.ToCpuType().GetAddressSize());
+			}
 			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory or MemoryType.PsxMemory or MemoryType.N64Memory;
 			return memType.GetAddress((UInt32)position).ToString(isFullAddress ? "X8" : format);
 		}
@@ -866,7 +925,7 @@ namespace Mesen.Interop
 
 		public static bool SupportsFreezeAddress(this MemoryType memType)
 		{
-			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || memType == MemoryType.LynxWorkRam || (memType.GetFreezeId() != 0) || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
+			return memType == MemoryType.MdWorkRam || memType == MemoryType.AtariWorkRam || memType == MemoryType.AtariRiotRam || memType == MemoryType.LynxWorkRam || memType == MemoryType.ArcadeWorkRam || memType == MemoryType.ArcadeVideoRam || memType == MemoryType.ArcadeZ80Ram || (memType.GetFreezeId() != 0) || (memType.IsRelativeMemory() && !memType.IsPpuMemory());
 		}
 
 		//Addresses are frozen by CPU address: returns the CPU address of the memory type's first byte
@@ -876,6 +935,7 @@ namespace Mesen.Interop
 				MemoryType.MdWorkRam => 0xFF0000u,
 				MemoryType.AtariWorkRam => EmuApi.GetRomInfo().Format == RomFormat.Atari7800 ? 0x1800u : 0x80,
 				MemoryType.AtariRiotRam => 0x480,
+				MemoryType.ArcadeWorkRam or MemoryType.ArcadeVideoRam or MemoryType.ArcadeZ80Ram => memType.GetBaseAddress(),
 				_ => memType.GetFreezeId()
 			};
 		}
@@ -1122,6 +1182,20 @@ namespace Mesen.Interop
 				MemoryType.N64ControllerPak4 => "PAK4",
 				MemoryType.N64PifRam => "PIF",
 
+				MemoryType.ArcadeMemory => "CPU",
+				MemoryType.ArcadeZ80Memory => "Z80",
+				MemoryType.ArcadePrgRom => "PRG",
+				MemoryType.ArcadeWorkRam => "RAM",
+				MemoryType.ArcadeVideoRam => "VRAM",
+				MemoryType.ArcadePaletteRam => "PAL",
+				MemoryType.ArcadeZ80Rom => "ZROM",
+				MemoryType.ArcadeZ80OpCodes => "ZOPS",
+				MemoryType.ArcadeZ80Ram => "ZRAM",
+				MemoryType.ArcadeSharedRam => "SHARED",
+				MemoryType.ArcadeGraphicsRom => "GFX",
+				MemoryType.ArcadeSampleRom => "SAMPLE",
+				MemoryType.ArcadeEeprom => "EEPROM",
+
 				MemoryType.None => "n/a",
 
 				_ => throw new Exception("invalid type"),
@@ -1150,6 +1224,11 @@ namespace Mesen.Interop
 				case MemoryType.N64ControllerPak3:
 				case MemoryType.N64ControllerPak4:
 				case MemoryType.N64PifRam:
+				case MemoryType.ArcadePaletteRam:
+				case MemoryType.ArcadeZ80OpCodes:
+				case MemoryType.ArcadeGraphicsRom:
+				case MemoryType.ArcadeSampleRom:
+				case MemoryType.ArcadeEeprom:
 					return true;
 			}
 

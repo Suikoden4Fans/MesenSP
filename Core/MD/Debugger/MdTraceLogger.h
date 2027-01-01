@@ -35,10 +35,10 @@ protected:
 	RowDataType GetFormatTagType(string& tag) override;
 
 public:
-	MdZ80TraceLogger(Debugger* debugger, IDebugger* cpuDebugger, MdVdp* vdp);
+	MdZ80TraceLogger(Debugger* debugger, IDebugger* cpuDebugger, MdVdp* vdp, CpuType cpuType = CpuType::MdZ80);
 
 	void GetTraceRow(string& output, MdZ80State& cpuState, TraceLogPpuState& ppuState, DisassemblyInfo& disassemblyInfo);
-	void LogPpuState();
+	virtual void LogPpuState();
 
 	__forceinline uint32_t GetProgramCounter(MdZ80State& state) { return state.PC; }
 	__forceinline uint64_t GetCycleCount(MdZ80State& state) { return state.CycleCount; }

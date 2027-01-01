@@ -916,7 +916,12 @@ uint8_t Z80Engine<THost>::ReadNextOpCode()
 {
 	ExecCycles(4);
 	IncrementR();
-	uint8_t value = ReadMemory<MemoryOperationType::ExecOperand>(_state.PC);
+	uint8_t value;
+	if constexpr(THost::HasSeparateOpCodes) {
+		value = Host().BusReadPrefixedOpCode(_state.PC);
+	} else {
+		value = ReadMemory<MemoryOperationType::ExecOperand>(_state.PC);
+	}
 	_state.PC++;
 	return value;
 }

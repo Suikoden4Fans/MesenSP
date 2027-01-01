@@ -349,6 +349,8 @@ private:
 	unordered_map<string, int64_t>& GetN64RspTokens();
 	int64_t GetN64TokenValue(int64_t token, EvalResultType& resultType);
 
+	int64_t GetArcadeTokenValue(int64_t token, EvalResultType& resultType);
+
 	//Address in a register of the processor -> address in _cpuMemory
 	uint32_t GetRealAddress(int64_t address);
 

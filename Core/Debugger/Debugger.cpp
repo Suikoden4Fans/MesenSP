@@ -62,6 +62,8 @@
 #include "PSX/PsxTypes.h"
 #include "N64/Debugger/N64Debugger.h"
 #include "N64/N64Types.h"
+#include "Arcade/ArcadeTypes.h"
+#include "Arcade/Debugger/ArcadeDebugger.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/NotificationManager.h"
@@ -131,6 +133,8 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 			case CpuType::Psx: debugger.reset(new PsxDebugger(this)); break;
 			case CpuType::N64: debugger.reset(new N64Debugger(this, CpuType::N64)); break;
 			case CpuType::N64Rsp: debugger.reset(new N64Debugger(this, CpuType::N64Rsp)); break;
+			case CpuType::ArcadeM68k: debugger.reset(new ArcadeDebugger(this, CpuType::ArcadeM68k)); break;
+			case CpuType::ArcadeZ80: debugger.reset(new ArcadeDebugger(this, CpuType::ArcadeZ80)); break;
 			default: throw std::runtime_error("Unsupported CPU type");
 		}
 
@@ -241,6 +245,8 @@ uint64_t Debugger::GetCpuCycleCount()
 		case CpuType::Psx: return GetDebugger<type, PsxDebugger>()->GetCpuCycleCount(false);
 		case CpuType::N64:
 		case CpuType::N64Rsp: return GetDebugger<type, N64Debugger>()->GetCpuCycleCount(false);
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: return GetDebugger<type, ArcadeDebugger>()->GetCpuCycleCount(false);
 		default: return 0; break;
 	}
 }
@@ -306,6 +312,8 @@ void Debugger::ProcessInstruction()
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->ProcessInstruction(); break;
 		case CpuType::N64:
 		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->ProcessInstruction(); break;
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->ProcessInstruction(); break;
 	}
 
 	debugger->AllowChangeProgramCounter = false;
@@ -361,6 +369,8 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 		case CpuType::N64:
 		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->ProcessRead(addr, (uint32_t)value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -373,13 +383,14 @@ template<CpuType type, uint8_t accessWidth, typename T>
 bool Debugger::ProcessFrozenAddresses(uint32_t addr, T& value)
 {
 	FrozenAddressManager& frozen = _debuggers[(int)type].Debugger->GetFrozenAddressManager();
-	if constexpr(type == CpuType::MdM68k && accessWidth == 2) {
-		if(addr >= 0xE00000) {
-			//Work RAM: when only one of the word's bytes is frozen, that byte keeps its current value
+	if constexpr((type == CpuType::MdM68k || type == CpuType::ArcadeM68k) && accessWidth == 2) {
+		if(addr >= 0xE00000 || (type == CpuType::ArcadeM68k && addr >= 0x900000 && addr < 0x930000)) {
+			//RAM: when only one of the word's bytes is frozen, that byte keeps its current value
 			bool upper = frozen.IsFrozenAddress(addr);
 			bool lower = frozen.IsFrozenAddress(addr | 1);
 			if(upper != lower) {
-				uint8_t current = _memoryDumper->GetMemoryValue(MemoryType::MdWorkRam, (addr & 0xFFFE) | (lower ? 1 : 0));
+				uint32_t byteAddress = (addr & 0xFFFFFE) | (lower ? 1 : 0);
+				uint8_t current = type == CpuType::MdM68k ? _memoryDumper->GetMemoryValue(MemoryType::MdWorkRam, byteAddress & 0xFFFF) : _memoryDumper->GetMemoryValue(MemoryType::ArcadeMemory, byteAddress);
 				value = upper ? (T)((current << 8) | (value & 0xFF)) : (T)((value & 0xFF00) | current);
 			}
 			return !(upper && lower);
@@ -431,6 +442,8 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		case CpuType::Psx: GetDebugger<type, PsxDebugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 		case CpuType::N64:
 		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->ProcessWrite(addr, (uint32_t)value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -865,6 +878,8 @@ void Debugger::PauseOnNextFrame()
 		case CpuType::Psx: Step(CpuType::Psx, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 		case CpuType::N64:
 		case CpuType::N64Rsp: Step(CpuType::N64, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: Step(CpuType::ArcadeM68k, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 	}
 }
 
@@ -971,6 +986,8 @@ bool Debugger::IsDebugWindowOpened(CpuType cpuType)
 		case CpuType::Psx: return _settings->CheckDebuggerFlag(DebuggerFlags::PsxDebuggerEnabled);
 		case CpuType::N64: return _settings->CheckDebuggerFlag(DebuggerFlags::N64DebuggerEnabled);
 		case CpuType::N64Rsp: return _settings->CheckDebuggerFlag(DebuggerFlags::N64RspDebuggerEnabled);
+		case CpuType::ArcadeM68k: return _settings->CheckDebuggerFlag(DebuggerFlags::ArcadeM68kDebuggerEnabled);
+		case CpuType::ArcadeZ80: return _settings->CheckDebuggerFlag(DebuggerFlags::ArcadeZ80DebuggerEnabled);
 	}
 
 	return false;
@@ -1045,6 +1062,8 @@ void Debugger::GetCpuState(BaseState& dstState, CpuType cpuType)
 		case CpuType::Psx: memcpy(&dstState, &srcState, sizeof(PsxCpuState)); break;
 		case CpuType::N64: memcpy(&dstState, &srcState, sizeof(N64CpuState)); break;
 		case CpuType::N64Rsp: memcpy(&dstState, &srcState, sizeof(N64RspState)); break;
+		case CpuType::ArcadeM68k: memcpy(&dstState, &srcState, sizeof(MdM68kState)); break;
+		case CpuType::ArcadeZ80: memcpy(&dstState, &srcState, sizeof(SmsCpuState)); break;
 	}
 }
 
@@ -1083,6 +1102,8 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::Psx: GetDebugger<CpuType::Psx, PsxDebugger>()->SetCpuState((PsxCpuState&)srcState); break;
 		case CpuType::N64: GetDebugger<CpuType::N64, N64Debugger>()->SetCpuState(srcState); break;
 		case CpuType::N64Rsp: GetDebugger<CpuType::N64Rsp, N64Debugger>()->SetCpuState(srcState); break;
+		case CpuType::ArcadeM68k: GetDebugger<CpuType::ArcadeM68k, ArcadeDebugger>()->SetCpuState(srcState); break;
+		case CpuType::ArcadeZ80: GetDebugger<CpuType::ArcadeZ80, ArcadeDebugger>()->SetCpuState(srcState); break;
 	}
 }
 
@@ -1180,6 +1201,12 @@ void Debugger::GetPpuState(BaseState& state, CpuType cpuType)
 		case CpuType::N64:
 		case CpuType::N64Rsp: {
 			GetDebugger<CpuType::N64, N64Debugger>()->GetPpuState(state);
+			break;
+		}
+
+		case CpuType::ArcadeM68k:
+		case CpuType::ArcadeZ80: {
+			GetDebugger<CpuType::ArcadeM68k, ArcadeDebugger>()->GetPpuState(state);
 			break;
 		}
 
@@ -1513,6 +1540,8 @@ template void Debugger::ProcessInstruction<CpuType::DreamcastArm7>();
 template void Debugger::ProcessInstruction<CpuType::Psx>();
 template void Debugger::ProcessInstruction<CpuType::N64>();
 template void Debugger::ProcessInstruction<CpuType::N64Rsp>();
+template void Debugger::ProcessInstruction<CpuType::ArcadeM68k>();
+template void Debugger::ProcessInstruction<CpuType::ArcadeZ80>();
 
 template void Debugger::ProcessMemoryRead<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1576,6 +1605,9 @@ template void Debugger::ProcessMemoryRead<CpuType::N64, 4>(uint32_t addr, uint32
 template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::N64Rsp, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::ArcadeM68k, 1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::ArcadeM68k, 2>(uint32_t addr, uint16_t& value, MemoryOperationType opType);
+template void Debugger::ProcessMemoryRead<CpuType::ArcadeZ80>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 
 template bool Debugger::ProcessMemoryWrite<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
@@ -1638,6 +1670,9 @@ template bool Debugger::ProcessMemoryWrite<CpuType::N64, 4>(uint32_t addr, uint3
 template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 1>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 2>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
 template bool Debugger::ProcessMemoryWrite<CpuType::N64Rsp, 4>(uint32_t addr, uint32_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::ArcadeM68k, 1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::ArcadeM68k, 2>(uint32_t addr, uint16_t& value, MemoryOperationType opType);
+template bool Debugger::ProcessMemoryWrite<CpuType::ArcadeZ80>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Read>(uint32_t addr, uint8_t& value);
 template void Debugger::ProcessMemoryAccess<CpuType::Nes, MemoryType::NesMapperRam, MemoryOperationType::Write>(uint32_t addr, uint8_t& value);
@@ -1674,6 +1709,7 @@ template void Debugger::ProcessHaltedCpu<CpuType::Sms>();
 template void Debugger::ProcessHaltedCpu<CpuType::Gba>();
 template void Debugger::ProcessHaltedCpu<CpuType::Ws>();
 template void Debugger::ProcessHaltedCpu<CpuType::MdZ80>();
+template void Debugger::ProcessHaltedCpu<CpuType::ArcadeZ80>();
 template void Debugger::ProcessHaltedCpu<CpuType::Lynx>();
 template void Debugger::ProcessHaltedCpu<CpuType::NdsArm9>();
 
@@ -1701,6 +1737,8 @@ template void Debugger::ProcessInterrupt<CpuType::DreamcastSh4>(uint32_t origina
 template void Debugger::ProcessInterrupt<CpuType::DreamcastArm7>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::Psx>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 template void Debugger::ProcessInterrupt<CpuType::N64>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::ArcadeM68k>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
+template void Debugger::ProcessInterrupt<CpuType::ArcadeZ80>(uint32_t originalPc, uint32_t currentPc, bool forNmi);
 
 template void Debugger::ProcessPpuRead<CpuType::Snes>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);
 template void Debugger::ProcessPpuRead<CpuType::Gameboy>(uint16_t addr, uint8_t& value, MemoryType memoryType, MemoryOperationType opType);

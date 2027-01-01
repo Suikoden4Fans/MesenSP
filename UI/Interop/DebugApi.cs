@@ -130,6 +130,7 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuState<DreamcastPpuState>(cpuType),
 				CpuType.Psx => GetPpuState<PsxPpuState>(cpuType),
 				CpuType.N64 or CpuType.N64Rsp => GetPpuState<N64PpuState>(cpuType),
+				CpuType.ArcadeM68k or CpuType.ArcadeZ80 => GetPpuState<ArcadeVideoState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -160,6 +161,7 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Psx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.N64 or CpuType.N64Rsp => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.ArcadeM68k or CpuType.ArcadeZ80 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -598,6 +600,8 @@ namespace Mesen.Interop
 				CpuType.Psx => state is PsxCpuState,
 				CpuType.N64 => state is N64CpuState,
 				CpuType.N64Rsp => state is N64RspState,
+				CpuType.ArcadeM68k => state is MdM68kState,
+				CpuType.ArcadeZ80 => state is SmsCpuState,
 				_ => false
 			};
 		}
@@ -620,6 +624,7 @@ namespace Mesen.Interop
 				ConsoleType.Dreamcast => state is DreamcastPpuState,
 				ConsoleType.Psx => state is PsxPpuState,
 				ConsoleType.N64 => state is N64PpuState,
+				ConsoleType.Arcade => state is ArcadeVideoState,
 				_ => false
 			};
 		}
@@ -666,6 +671,8 @@ namespace Mesen.Interop
 		PsxMemory,
 		N64Memory,
 		N64RspMemory,
+		ArcadeMemory,
+		ArcadeZ80Memory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -831,6 +838,18 @@ namespace Mesen.Interop
 		N64ControllerPak3,
 		N64ControllerPak4,
 		N64PifRam,
+
+		ArcadePrgRom,
+		ArcadeWorkRam,
+		ArcadeVideoRam,
+		ArcadePaletteRam,
+		ArcadeZ80Rom,
+		ArcadeZ80OpCodes,
+		ArcadeZ80Ram,
+		ArcadeSharedRam,
+		ArcadeGraphicsRom,
+		ArcadeSampleRom,
+		ArcadeEeprom,
 
 		None,
 	}
@@ -1785,7 +1804,9 @@ namespace Mesen.Interop
 		DreamcastArm7,
 		Psx,
 		N64,
-		N64Rsp
+		N64Rsp,
+		ArcadeM68k,
+		ArcadeZ80
 	}
 
 	public enum StepType

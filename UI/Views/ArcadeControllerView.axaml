@@ -1,0 +1,106 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:cfg="using:Mesen.Config"
+	mc:Ignorable="d" d:DesignWidth="610" d:DesignHeight="395"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:Name="root"
+	x:DataType="vm:KeyMappingViewModel"
+	x:Class="Mesen.Views.ArcadeControllerView"
+>
+	<Design.DataContext>
+		<vm:KeyMappingViewModel />
+	</Design.DataContext>
+
+	<!-- Buttons 1-4 are A, B, X and Y. The 6 buttons of the fighting games and the dial are in ArcadeKeyMapping. -->
+	<Border BorderBrush="{StaticResource MesenGrayBorderColor}" BorderThickness="1" Padding="3" Width="610" Height="395" HorizontalAlignment="Left" VerticalAlignment="Top">
+		<Canvas>
+			<Panel Canvas.Top="25" Canvas.Left="10">
+				<Ellipse Width="200" Height="130" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="130">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Up}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Left}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Right}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Down}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="85" Canvas.Top="157" Text="{l:Translate lblArcadeJoystick}" />
+
+			<StackPanel Canvas.Left="10" Canvas.Top="195" Orientation="Horizontal">
+				<StackPanel Margin="0 0 12 0">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Select}" Width="94" Height="32" />
+					<TextBlock Text="{l:Translate lblArcadeCoin}" TextAlignment="Center" />
+				</StackPanel>
+				<StackPanel>
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Start}" Width="94" Height="32" />
+					<TextBlock Text="{l:Translate lblArcadeStart}" TextAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
+
+			<TextBlock Canvas.Left="240" Canvas.Top="0" Text="{l:Translate lblArcadeButtons}" FontWeight="Bold" />
+			<Grid Canvas.Left="240" Canvas.Top="22" ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
+				<Grid.Styles>
+					<Style Selector="c|KeyBindingButton">
+						<Setter Property="Width" Value="86" />
+						<Setter Property="Height" Value="32" />
+						<Setter Property="Margin" Value="0 0 3 0" />
+					</Style>
+				</Grid.Styles>
+				<c:KeyBindingButton Grid.Column="0" KeyBinding="{Binding Mapping.A}" />
+				<c:KeyBindingButton Grid.Column="1" KeyBinding="{Binding Mapping.B}" />
+				<c:KeyBindingButton Grid.Column="2" KeyBinding="{Binding Mapping.X}" />
+				<c:KeyBindingButton Grid.Column="3" KeyBinding="{Binding Mapping.Y}" />
+				<TextBlock Grid.Row="1" Grid.Column="0" Text="1" TextAlignment="Center" />
+				<TextBlock Grid.Row="1" Grid.Column="1" Text="2" TextAlignment="Center" />
+				<TextBlock Grid.Row="1" Grid.Column="2" Text="3" TextAlignment="Center" />
+				<TextBlock Grid.Row="1" Grid.Column="3" Text="4" TextAlignment="Center" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="0" KeyBinding="{Binding Mapping.TurboA}" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="1" KeyBinding="{Binding Mapping.TurboB}" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="2" KeyBinding="{Binding Mapping.TurboX}" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="3" KeyBinding="{Binding Mapping.TurboY}" />
+			</Grid>
+			<TextBlock Canvas.Left="240" Canvas.Top="112" Text="{l:Translate lblArcadeTurbo}" />
+
+			<TextBlock Canvas.Left="240" Canvas.Top="145" Text="{l:Translate lblArcadeFighting}" FontWeight="Bold" />
+			<Grid Canvas.Left="240" Canvas.Top="167" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+				<Grid.Styles>
+					<Style Selector="c|KeyBindingButton">
+						<Setter Property="Width" Value="110" />
+						<Setter Property="Height" Value="32" />
+						<Setter Property="Margin" Value="0 0 8 0" />
+					</Style>
+				</Grid.Styles>
+				<c:KeyBindingButton Grid.Column="0" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight1}" />
+				<c:KeyBindingButton Grid.Column="1" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight2}" />
+				<c:KeyBindingButton Grid.Column="2" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight3}" />
+				<TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Translate lblArcadePunch1}" TextAlignment="Center" />
+				<TextBlock Grid.Row="1" Grid.Column="1" Text="{l:Translate lblArcadePunch2}" TextAlignment="Center" />
+				<TextBlock Grid.Row="1" Grid.Column="2" Text="{l:Translate lblArcadePunch3}" TextAlignment="Center" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="0" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight4}" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="1" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight5}" />
+				<c:KeyBindingButton Grid.Row="2" Grid.Column="2" KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).Fight6}" />
+				<TextBlock Grid.Row="3" Grid.Column="0" Text="{l:Translate lblArcadeKick1}" TextAlignment="Center" />
+				<TextBlock Grid.Row="3" Grid.Column="1" Text="{l:Translate lblArcadeKick2}" TextAlignment="Center" />
+				<TextBlock Grid.Row="3" Grid.Column="2" Text="{l:Translate lblArcadeKick3}" TextAlignment="Center" />
+			</Grid>
+
+			<TextBlock Canvas.Left="240" Canvas.Top="300" Text="{l:Translate lblArcadeDial}" FontWeight="Bold" />
+			<StackPanel Canvas.Left="240" Canvas.Top="322" Orientation="Horizontal">
+				<StackPanel Margin="0 0 8 0">
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).TurnLeft}" Width="110" Height="32" />
+					<TextBlock Text="{l:Translate lblArcadeTurnLeft}" TextAlignment="Center" />
+				</StackPanel>
+				<StackPanel>
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:ArcadeKeyMapping)Mapping).TurnRight}" Width="110" Height="32" />
+					<TextBlock Text="{l:Translate lblArcadeTurnRight}" TextAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
+		</Canvas>
+	</Border>
+</UserControl>

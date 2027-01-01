@@ -267,6 +267,7 @@ vector<DisassemblyResult> Disassembler::Disassemble(CpuType cpuType, uint16_t ba
 	bool hasEvenAddresses = false;
 	switch(cpuType) {
 		default: break;
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::M32xMaster:
@@ -815,8 +816,10 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 					break;
 				}
 
+				case CpuType::ArcadeM68k:
 				case CpuType::MdM68k:
 				case CpuType::McdM68k:
+				case CpuType::ArcadeZ80:
 				case CpuType::MdZ80:
 				case CpuType::M32xMaster:
 				case CpuType::M32xSlave:

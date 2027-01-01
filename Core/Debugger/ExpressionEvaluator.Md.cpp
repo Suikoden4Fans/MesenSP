@@ -35,7 +35,7 @@ unordered_map<string, int64_t>& ExpressionEvaluator::GetMdM68kTokens()
 
 int64_t ExpressionEvaluator::GetMdM68kTokenValue(int64_t token, EvalResultType& resultType)
 {
-	MdM68kState& s = (MdM68kState&)((MdDebugger*)_cpuDebugger)->GetState();
+	MdM68kState& s = (MdM68kState&)_cpuDebugger->GetState();
 	auto vdp = [this]() -> MdVdpState {
 		MdVdpState state;
 		((MdDebugger*)_cpuDebugger)->GetPpuState(state);
@@ -95,7 +95,7 @@ unordered_map<string, int64_t>& ExpressionEvaluator::GetMdZ80Tokens()
 
 int64_t ExpressionEvaluator::GetMdZ80TokenValue(int64_t token, EvalResultType& resultType)
 {
-	MdZ80State& s = (MdZ80State&)((MdDebugger*)_cpuDebugger)->GetState();
+	MdZ80State& s = (MdZ80State&)_cpuDebugger->GetState();
 	auto vdp = [this]() -> MdVdpState {
 		MdVdpState state;
 		((MdDebugger*)_cpuDebugger)->GetPpuState(state);

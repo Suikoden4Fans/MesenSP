@@ -211,6 +211,7 @@ public class CommandLineHelper
 		result["Dreamcast"] = GetSwichesForObject("dreamcast.", typeof(DreamcastConfig));
 		result["PlayStation"] = GetSwichesForObject("psx.", typeof(PsxConfig));
 		result["Nintendo 64"] = GetSwichesForObject("n64.", typeof(N64Config));
+		result["Arcade"] = GetSwichesForObject("arcade.", typeof(ArcadeConfig));
 
 		return result;
 	}

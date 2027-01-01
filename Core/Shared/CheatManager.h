@@ -29,7 +29,8 @@ enum class CheatType : uint8_t
 	SaturnActionReplay,
 	DreamcastCode,
 	PsxGameShark,
-	N64GameShark
+	N64GameShark,
+	ArcadeCustom
 };
 
 struct InternalCheatCode
@@ -89,6 +90,7 @@ private:
 	optional<InternalCheatCode> ConvertFromDreamcastCode(string code);
 	optional<InternalCheatCode> ConvertFromPsxGameShark(string code);
 	optional<InternalCheatCode> ConvertFromN64GameShark(string code);
+	vector<InternalCheatCode> ConvertFromArcadeCustomCode(string code);
 
 	vector<InternalCheatCode> ConvertFromMdGameGenie(string code);
 	vector<InternalCheatCode> ConvertFromMdProActionReplay(string code);
@@ -110,6 +112,7 @@ private:
 			case CpuType::DreamcastSh4: return 16;
 			case CpuType::Psx: return 16;
 			case CpuType::N64: return 16;
+			case CpuType::ArcadeM68k: return 16;
 			default: throw std::runtime_error("unsupported cpu type");
 		}
 	}

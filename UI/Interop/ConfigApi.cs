@@ -38,6 +38,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetDreamcastConfig(InteropDreamcastConfig config);
 		[DllImport(DllPath)] public static extern void SetPsxConfig(InteropPsxConfig config);
 		[DllImport(DllPath)] public static extern void SetN64Config(InteropN64Config config);
+		[DllImport(DllPath)] public static extern void SetArcadeConfig(InteropArcadeConfig config);
 
 		[DllImport(DllPath)] public static extern void SetGameConfig(InteropGameConfig config);
 
@@ -101,7 +102,7 @@ namespace Mesen.Interop
 		OutputToStdout = 0x40
 	}
 
-	public enum DebuggerFlags : UInt32
+	public enum DebuggerFlags : UInt64
 	{
 		SnesDebuggerEnabled = (1 << 0),
 		SpcDebuggerEnabled = (1 << 1),
@@ -134,6 +135,8 @@ namespace Mesen.Interop
 		PsxDebuggerEnabled = (1 << 28),
 		N64DebuggerEnabled = (1 << 29),
 		N64RspDebuggerEnabled = (1 << 30),
+		ArcadeM68kDebuggerEnabled = (1UL << 31),
+		ArcadeZ80DebuggerEnabled = (1UL << 32),
 	}
 
 	public struct InteropShortcutKeyInfo

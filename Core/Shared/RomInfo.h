@@ -44,6 +44,7 @@ enum class RomFormat
 	PsxCdRom,
 	PsxExe,
 	N64,
+	Arcade,
 };
 
 struct DipSwitchInfo

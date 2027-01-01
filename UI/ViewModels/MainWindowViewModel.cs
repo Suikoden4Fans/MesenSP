@@ -106,7 +106,7 @@ namespace Mesen.ViewModels
 		private void UpdateWindowTitle()
 		{
 			string title = Program.Name;
-			string romName = RomInfo.GetRomName();
+			string romName = RomInfo.GetTitle();
 			if(!string.IsNullOrWhiteSpace(romName)) {
 				title += " - " + romName;
 				if(ConfigManager.Config.Preferences.ShowTitleBarInfo) {

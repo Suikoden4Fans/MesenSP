@@ -904,6 +904,36 @@
 			<Control ID="lblN64VideoNote">The graphics card draws the picture with Vulkan. Each step of the resolution needs about 4 times as much of its power.</Control>
 		</Form>
 
+		<Form ID="ArcadeConfigView">
+			<Control ID="tpgGeneral">General</Control>
+			<Control ID="lblArcadeGamesNote">Games with Capcom's CPS1 board (1988 - 1995): open the .zip file of the game, with its name in MAME (for example sf2.zip). Don't unpack it. No BIOS is needed.</Control>
+			<Control ID="lblArcadeVersionNote">The .zip files of other versions often only contain the files that are different: the main version (for example sf2.zip for sf2j.zip) has to be in the same folder.</Control>
+			<Control ID="lblArcadeSwitchesNote">Difficulty, lives and the other switches of the board: Game → Game Settings, while the game is running. Some of the last games have a menu instead: use the test button (key 0).</Control>
+			<Control ID="lblRamPowerOnState">Default power on state for RAM:</Control>
+
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="grpControllers">Controllers</Control>
+			<Control ID="lblController1">Player 1:</Control>
+			<Control ID="lblController2">Player 2:</Control>
+			<Control ID="lblController3">Player 3:</Control>
+			<Control ID="lblController4">Player 4:</Control>
+			<Control ID="lblArcadeSwitches">Machine:</Control>
+			<Control ID="lblArcadeInputNote">First insert a coin (key 5), then press start (key 1): the same keys as in MAME. The buttons inside of the machine are for its owner: a free credit (key 9), and the test button (key 0).</Control>
+
+			<Control ID="tpgAudio">Audio</Control>
+			<Control ID="grpVolume">Volume</Control>
+			<Control ID="lblArcadeMusicVolume">Music</Control>
+			<Control ID="lblArcadeSampleVolume">Voices</Control>
+			<Control ID="lblArcadeQSoundVolume">QSound</Control>
+			<Control ID="lblArcadeAudioNote">Cadillacs and Dinosaurs, The Punisher, Warriors of Fate and Saturday Night Slam Masters only use the third volume: all of their sound comes from the QSound chip.</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblArcadeOverrides">Arcade - Global Config Overrides</Control>
+			<Control ID="lblMiscSettings">Miscellaneous Settings</Control>
+			<Control ID="chkArcadeAutoRotate">Turn the picture of the games with a vertical screen (1941, Mercs, Varth)</Control>
+			<Control ID="chkArcadeBlendFrames">Enable frame blending</Control>
+		</Form>
+
 		<Form ID="NdsConfigView">
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="lblController">Keys of the console:</Control>
@@ -947,6 +977,24 @@
 			<Control ID="lblN64CButtons">C buttons</Control>
 			<Control ID="lblN64Stick">Stick</Control>
 			<Control ID="lblN64Turbo">Turbo</Control>
+		</Form>
+
+		<Form ID="ArcadeControllerView">
+			<Control ID="lblArcadeJoystick">Joystick</Control>
+			<Control ID="lblArcadeCoin">Coin</Control>
+			<Control ID="lblArcadeStart">Start</Control>
+			<Control ID="lblArcadeButtons">Games with 1 - 4 buttons</Control>
+			<Control ID="lblArcadeTurbo">Second row: turbo</Control>
+			<Control ID="lblArcadeFighting">Fighting games with 6 buttons (Street Fighter II)</Control>
+			<Control ID="lblArcadePunch1">Light punch</Control>
+			<Control ID="lblArcadePunch2">Medium punch</Control>
+			<Control ID="lblArcadePunch3">Heavy punch</Control>
+			<Control ID="lblArcadeKick1">Light kick</Control>
+			<Control ID="lblArcadeKick2">Medium kick</Control>
+			<Control ID="lblArcadeKick3">Heavy kick</Control>
+			<Control ID="lblArcadeDial">Dial (Forgotten Worlds)</Control>
+			<Control ID="lblArcadeTurnLeft">Turn left</Control>
+			<Control ID="lblArcadeTurnRight">Turn right</Control>
 		</Form>
 
 		<Form ID="NdsControllerView">
@@ -1030,6 +1078,7 @@
 			<Control ID="tabDreamcast">Dreamcast</Control>
 			<Control ID="tabPsx">PlayStation</Control>
 			<Control ID="tabN64">Nintendo 64</Control>
+			<Control ID="tabArcade">Arcade</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -1318,6 +1367,9 @@
 			<Control ID="chkOverrideOverscan">Use game-specific overscan settings</Control>
 			
 			<Control ID="tabDipSwitches">DIP Switches</Control>
+			<Control ID="tabArcadeSwitches">DIP Switches</Control>
+			<Control ID="lblArcadeSwitchesNote">Most games only read the switches when they start: use Game → Power Cycle after a change.</Control>
+			<Control ID="btnResetArcadeSwitches">Normal positions</Control>
 			
 			<Control ID="btnOk">OK</Control>
 			<Control ID="btnCancel">Cancel</Control>
@@ -1416,6 +1468,7 @@
 			<Control ID="lblDreamcast">Dreamcast</Control>
 			<Control ID="lblPsx">PlayStation</Control>
 			<Control ID="lblN64">Nintendo 64</Control>
+			<Control ID="lblArcade">Arcade</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2443,6 +2496,8 @@ E
 			<Value ID="PsxJustifier">Justifier (PlayStation)</Value>
 			<Value ID="N64Controller">Controller (Nintendo 64)</Value>
 			<Value ID="N64Mouse">Mouse (Nintendo 64)</Value>
+			<Value ID="ArcadeController">Joystick and buttons</Value>
+			<Value ID="ArcadeSwitches">Buttons inside of the machine</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2525,6 +2580,10 @@ E
 		<Enum ID="PsxMouseButtons">
 			<Value ID="Left">Left Button</Value>
 			<Value ID="Right">Right Button</Value>
+		</Enum>
+		<Enum ID="ArcadeSwitchButtons">
+			<Value ID="ServiceCoin">Free Credit (Service)</Value>
+			<Value ID="Test">Test Button</Value>
 		</Enum>
 		<Enum ID="N64MouseButtons">
 			<Value ID="Left">Left Button</Value>
@@ -3109,6 +3168,7 @@ E
 			<Value ID="DreamcastCode">Dreamcast - CodeBreaker, decoded (XXXXXXXX YYYYYYYY)</Value>
 			<Value ID="PsxGameShark">PlayStation - GameShark / Action Replay (XXXXXXXX YYYY)</Value>
 			<Value ID="N64GameShark">Nintendo 64 - GameShark / Action Replay (XXXXXXXX YYYY)</Value>
+			<Value ID="ArcadeCustom">Arcade - Address and value (FF1234:56 or FF1234:5678)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -3581,6 +3641,8 @@ E
 			<Value ID="Psx">PlayStation (R3000A)</Value>
 			<Value ID="N64">Nintendo 64 (VR4300)</Value>
 			<Value ID="N64Rsp">Nintendo 64 RSP</Value>
+			<Value ID="ArcadeM68k">Arcade (68000)</Value>
+			<Value ID="ArcadeZ80">Arcade Z80 (sound)</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3768,6 +3830,19 @@ E
 			<Value ID="N64ControllerPak3">Controller Pak 3</Value>
 			<Value ID="N64ControllerPak4">Controller Pak 4</Value>
 			<Value ID="N64PifRam">PIF RAM (controllers)</Value>
+			<Value ID="ArcadeMemory">CPU Memory</Value>
+			<Value ID="ArcadeZ80Memory">Z80 Memory</Value>
+			<Value ID="ArcadePrgRom">Program ROM</Value>
+			<Value ID="ArcadeWorkRam">Work RAM</Value>
+			<Value ID="ArcadeVideoRam">Graphics RAM</Value>
+			<Value ID="ArcadePaletteRam">Palette RAM</Value>
+			<Value ID="ArcadeZ80Rom">Z80 ROM</Value>
+			<Value ID="ArcadeZ80OpCodes">Z80 ROM (decrypted instructions)</Value>
+			<Value ID="ArcadeZ80Ram">Z80 RAM</Value>
+			<Value ID="ArcadeSharedRam">Shared RAM (68000 and Z80)</Value>
+			<Value ID="ArcadeGraphicsRom">Graphics ROM</Value>
+			<Value ID="ArcadeSampleRom">Sound Samples ROM</Value>
+			<Value ID="ArcadeEeprom">EEPROM (settings)</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4439,6 +4514,7 @@ E
 			<Value ID="OpenSaturnM68kDebugger">68000 Debugger (sound)</Value>
 			<Value ID="OpenDreamcastArm7Debugger">ARM7 Debugger (sound)</Value>
 			<Value ID="OpenN64RspDebugger">RSP Debugger</Value>
+			<Value ID="OpenArcadeZ80Debugger">Z80 Debugger</Value>
 			<Value ID="OpenSa1Debugger">SA-1 Debugger</Value>
 			<Value ID="OpenSt018Debugger">ST018 Debugger</Value>
 			<Value ID="OpenGsuDebugger">GSU Debugger</Value>
@@ -4520,6 +4596,7 @@ E
 			<Value ID="Dreamcast">Dreamcast</Value>
 			<Value ID="Psx">PlayStation</Value>
 			<Value ID="N64">Nintendo 64</Value>
+			<Value ID="Arcade">Arcade</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>

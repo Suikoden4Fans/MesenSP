@@ -44,6 +44,7 @@
 #include "Dreamcast/DreamcastConsole.h"
 #include "PSX/PsxConsole.h"
 #include "N64/N64Console.h"
+#include "Arcade/ArcadeConsole.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/BaseEventManager.h"
 #include "Debugger/DebugTypes.h"
@@ -633,6 +634,7 @@ void Emulator::TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_pt
 	TryLoadRom<AtariConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<LynxConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<NdsConsole>(romFile, result, console, useFileSignature);
+	TryLoadRom<ArcadeConsole>(romFile, result, console, useFileSignature);
 }
 
 template<typename T>

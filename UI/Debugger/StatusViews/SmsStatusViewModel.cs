@@ -55,7 +55,7 @@ namespace Mesen.Debugger.StatusViews
 
 		[ObservableProperty] public partial string StackPreview { get; private set; } = "";
 
-		//Also used for the Mega Drive's Z80 (CpuType.MdZ80), which has the same register state
+		//Also used for the Z80 of the Mega Drive (CpuType.MdZ80) and of the arcade boards (CpuType.ArcadeZ80), which have the same register state
 		private CpuType _cpuType;
 
 		public SmsStatusViewModel() : this(CpuType.Sms) { }
@@ -146,13 +146,17 @@ namespace Mesen.Debugger.StatusViews
 				MdVdpState vdp = DebugApi.GetPpuState<MdVdpState>(_cpuType);
 				Scanline = vdp.Scanline;
 				Cycle = vdp.HClock;
+			} else if(_cpuType == CpuType.ArcadeZ80) {
+				ArcadeVideoState video = DebugApi.GetPpuState<ArcadeVideoState>(_cpuType);
+				Scanline = video.Scanline;
+				Cycle = video.Cycle;
 			} else {
 				SmsVdpState ppu = DebugApi.GetPpuState<SmsVdpState>(CpuType.Sms);
 				Scanline = ppu.Scanline;
 				Cycle = ppu.Cycle;
 			}
 
-			MemoryType stackMemory = _cpuType == CpuType.MdZ80 ? MemoryType.MdZ80Memory : MemoryType.SmsMemory;
+			MemoryType stackMemory = _cpuType.ToMemoryType();
 			StringBuilder sb = new StringBuilder();
 			for(UInt32 i = (UInt32)cpu.SP; (i & 0xFF) != 0; i++) {
 				sb.Append($"${DebugApi.GetMemoryValue(stackMemory, i):X2} ");

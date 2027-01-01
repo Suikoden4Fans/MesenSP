@@ -55,6 +55,25 @@ namespace Mesen.Config
 			m.CRight = InputApi.GetKeyCode(cRight);
 		}
 
+		//Start and coin are on the same keys as in MAME. buttons: 1-4, then the 6 buttons of the fighting games, then the dial
+		private static void ApplyArcadeKeys(ArcadeKeyMapping m, string start, string coin, params string[] buttons)
+		{
+			m.Start = InputApi.GetKeyCode(start);
+			m.Select = InputApi.GetKeyCode(coin);
+			m.A = InputApi.GetKeyCode(buttons[0]);
+			m.B = InputApi.GetKeyCode(buttons[1]);
+			m.X = InputApi.GetKeyCode(buttons[2]);
+			m.Y = InputApi.GetKeyCode(buttons[3]);
+			m.Fight1 = InputApi.GetKeyCode(buttons[4]);
+			m.Fight2 = InputApi.GetKeyCode(buttons[5]);
+			m.Fight3 = InputApi.GetKeyCode(buttons[6]);
+			m.Fight4 = InputApi.GetKeyCode(buttons[7]);
+			m.Fight5 = InputApi.GetKeyCode(buttons[8]);
+			m.Fight6 = InputApi.GetKeyCode(buttons[9]);
+			m.TurnLeft = InputApi.GetKeyCode(buttons[10]);
+			m.TurnRight = InputApi.GetKeyCode(buttons[11]);
+		}
+
 		public static void ApplyWasdLayout(KeyMapping m, ControllerType type)
 		{
 			m.ClearKeys(type);
@@ -143,6 +162,8 @@ namespace Mesen.Config
 				ApplyPsxKeys(psx, "I", "J", "L", "K", "U", "O", "Y", "P", "H", ";", "N", "M", "B");
 			} else if(m is N64KeyMapping n64) {
 				ApplyN64Keys(n64, "K", "J", "Space", "Q", "E", "Enter", "Up Arrow", "Down Arrow", "Left Arrow", "Right Arrow");
+			} else if(m is ArcadeKeyMapping arcade) {
+				ApplyArcadeKeys(arcade, "1", "5", "J", "K", "L", ";", "U", "I", "O", "J", "K", "L", "Q", "E");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The keys of the D-pad also move the stick (KeyMapping U, D, Select and GenericKey1)
 				m.A = InputApi.GetKeyCode("J");
@@ -267,6 +288,8 @@ namespace Mesen.Config
 				ApplyPsxKeys(psx, "W", "A", "D", "S", "Q", "E", "1", "3", "Z", "C", "R", "F", "T");
 			} else if(m is N64KeyMapping n64) {
 				ApplyN64Keys(n64, "S", "A", "Z", "Q", "W", "Enter", "T", "G", "F", "H");
+			} else if(m is ArcadeKeyMapping arcade) {
+				ApplyArcadeKeys(arcade, "1", "5", "A", "S", "D", "F", "A", "S", "D", "Z", "X", "C", "Q", "W");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode("A");
 				m.B = InputApi.GetKeyCode("S");
@@ -394,6 +417,9 @@ namespace Mesen.Config
 				n64.CDown = InputApi.GetKeyCode(prefix + "RT Down");
 				n64.CLeft = InputApi.GetKeyCode(prefix + "RT Left");
 				n64.CRight = InputApi.GetKeyCode(prefix + "RT Right");
+			} else if(m is ArcadeKeyMapping arcade) {
+				ApplyArcadeKeys(arcade, prefix + "Start", prefix + "Back", prefix + "X", prefix + "A", prefix + "B", prefix + "Y",
+					prefix + "X", prefix + "Y", prefix + "L1", prefix + "A", prefix + "B", prefix + "R1", prefix + "L1", prefix + "R1");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The left stick is KeyMapping U, D, Select and GenericKey1
 				m.A = InputApi.GetKeyCode(prefix + "A");
@@ -524,6 +550,9 @@ namespace Mesen.Config
 				n64.CDown = InputApi.GetKeyCode(prefix + "Y2-");
 				n64.CLeft = InputApi.GetKeyCode(prefix + "X2-");
 				n64.CRight = InputApi.GetKeyCode(prefix + "X2+");
+			} else if(m is ArcadeKeyMapping arcade) {
+				ApplyArcadeKeys(arcade, prefix + "But10", prefix + "But9", prefix + "But1", prefix + "But2", prefix + "But3", prefix + "But4",
+					prefix + "But1", prefix + "But4", prefix + "But5", prefix + "But2", prefix + "But3", prefix + "But6", prefix + "But5", prefix + "But6");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = InputApi.GetKeyCode(prefix + "But3");

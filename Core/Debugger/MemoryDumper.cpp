@@ -38,6 +38,7 @@
 #include "Dreamcast/DreamcastConsole.h"
 #include "PSX/PsxConsole.h"
 #include "N64/N64Console.h"
+#include "Arcade/ArcadeConsole.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -85,6 +86,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_psxConsole = psx;
 	} else if(N64Console* n64 = dynamic_cast<N64Console*>(console)) {
 		_n64Console = n64;
+	} else if(ArcadeConsole* arcade = dynamic_cast<ArcadeConsole*>(console)) {
+		_arcadeConsole = arcade;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -162,6 +165,8 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::PsxMemory: return DebugUtilities::PsxMemorySize;
 		case MemoryType::N64Memory: return DebugUtilities::N64MemorySize;
 		case MemoryType::N64RspMemory: return DebugUtilities::N64RspMemorySize;
+		case MemoryType::ArcadeMemory: return 0x1000000;
+		case MemoryType::ArcadeZ80Memory: return 0x10000;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -362,6 +367,14 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::ArcadeMemory:
+		case MemoryType::ArcadeZ80Memory: {
+			if(_arcadeConsole) {
+				_arcadeConsole->DebugReadAll(buffer, DebugUtilities::ToCpuType(type));
+			}
+			break;
+		}
+
 		case MemoryType::N64Memory:
 		case MemoryType::N64RspMemory: {
 			if(_n64Console) {
@@ -468,6 +481,8 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 			case MemoryType::PsxMemory: _psxConsole->DebugWrite(address, value); break;
 			case MemoryType::N64Memory:
 			case MemoryType::N64RspMemory: _n64Console->DebugWrite(address, value, DebugUtilities::ToCpuType(memoryType)); break;
+			case MemoryType::ArcadeMemory:
+			case MemoryType::ArcadeZ80Memory: _arcadeConsole->DebugWrite(address, value, DebugUtilities::ToCpuType(memoryType)); break;
 			case MemoryType::SpcDspRegisters: _spc->DebugWriteDspReg(address, value); break;
 
 			default:
@@ -609,6 +624,8 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::PsxMemory: return _psxConsole->DebugRead(address);
 		case MemoryType::N64Memory: return _n64Console->DebugRead(address, CpuType::N64);
 		case MemoryType::N64RspMemory: return _n64Console->DebugRead(address, CpuType::N64Rsp);
+		case MemoryType::ArcadeMemory: return _arcadeConsole->DebugRead(address, CpuType::ArcadeM68k);
+		case MemoryType::ArcadeZ80Memory: return _arcadeConsole->DebugRead(address, CpuType::ArcadeZ80);
 
 		default:
 			if(_saturnConsole) {

@@ -41,6 +41,7 @@ private:
 	DreamcastConfig _dreamcast;
 	PsxConfig _psx;
 	N64Config _n64;
+	ArcadeConfig _arcade;
 
 	atomic<uint32_t> _flags;
 	atomic<uint64_t> _debuggerFlags;
@@ -137,6 +138,9 @@ public:
 
 	void SetN64Config(N64Config& config);
 	N64Config& GetN64Config();
+
+	void SetArcadeConfig(ArcadeConfig& config);
+	ArcadeConfig& GetArcadeConfig();
 
 	void SetGameConfig(GameConfig& config);
 	GameConfig& GetGameConfig();

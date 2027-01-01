@@ -23,6 +23,7 @@
 			<c:ButtonWithIcon Icon="Assets/DreamcastIcon.png" Text="{l:Translate lblDreamcast}" MinWidth="110" Click="OnClickDreamcast" />
 			<c:ButtonWithIcon Icon="Assets/PsxIcon.png" Text="{l:Translate lblPsx}" MinWidth="110" Click="OnClickPsx" />
 			<c:ButtonWithIcon Icon="Assets/N64Icon.png" Text="{l:Translate lblN64}" MinWidth="110" Click="OnClickN64" />
+			<c:ButtonWithIcon Icon="Assets/ArcadeIcon.png" Text="{l:Translate lblArcade}" MinWidth="110" Click="OnClickArcade" />
 			<c:ButtonWithIcon Icon="Assets/PceIcon.png" Text="{l:Translate lblPcEngine}" MinWidth="110" Click="OnClickPcEngine" />
 			<c:ButtonWithIcon Icon="Assets/SmsIcon.png" Text="{l:Translate lblSms}" MinWidth="110" Click="OnClickSms" />
 			<c:ButtonWithIcon Icon="Assets/WsIcon.png" Text="{l:Translate lblWs}" MinWidth="110" Click="OnClickWs" />

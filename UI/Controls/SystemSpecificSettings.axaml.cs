@@ -80,6 +80,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.N64);
 		}
 
+		private void OnClickArcade(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.Arcade);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

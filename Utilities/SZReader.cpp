@@ -88,3 +88,36 @@ vector<string> SZReader::InternalGetFileList()
 
 	return filenames;
 }
+
+vector<ArchiveFileInfo> SZReader::GetFileInfo()
+{
+	vector<ArchiveFileInfo> files;
+	char16_t* utf16Filename = (char16_t*)SzAlloc(nullptr, 2000);
+	for(uint32_t i = 0; _initialized && i < _archive.NumFiles; i++) {
+		if(!SzArEx_IsDir(&_archive, i) && SzArEx_GetFileNameUtf16(&_archive, i, nullptr) <= 1000) {
+			SzArEx_GetFileNameUtf16(&_archive, i, (uint16_t*)utf16Filename);
+			uint32_t crc = SzBitWithVals_Check(&_archive.CRCs, i) ? _archive.CRCs.Vals[i] : 0;
+			files.push_back({ utf8::utf8::encode(std::u16string(utf16Filename)), SzArEx_GetFileSize(&_archive, i), crc, i });
+		}
+	}
+	SzFree(nullptr, utf16Filename);
+	return files;
+}
+
+vector<vector<uint8_t>> SZReader::ExtractFiles(const vector<uint32_t>& indexes)
+{
+	//Files are often compressed together: the last block is kept, to not decompress it again for each file
+	vector<vector<uint8_t>> output(indexes.size());
+	uint32_t blockIndex = 0xFFFFFFFF;
+	uint8_t* outBuffer = nullptr;
+	size_t outBufferSize = 0;
+	for(size_t i = 0; _initialized && i < indexes.size(); i++) {
+		size_t offset = 0;
+		size_t outSizeProcessed = 0;
+		if(SzArEx_Extract(&_archive, &_lookStream.s, indexes[i], &blockIndex, &outBuffer, &outBufferSize, &offset, &outSizeProcessed, &_allocImp, &_allocTempImp) == SZ_OK) {
+			output[i] = vector<uint8_t>(outBuffer + offset, outBuffer + offset + outSizeProcessed);
+		}
+	}
+	IAlloc_Free(&_allocImp, outBuffer);
+	return output;
+}

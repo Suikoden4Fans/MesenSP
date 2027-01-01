@@ -49,6 +49,11 @@ void DisassemblyInfo::Initialize(uint32_t cpuAddress, uint8_t cpuFlags, CpuType 
 	_cpuType = cpuType;
 	_flags = cpuFlags;
 
+	if(memType == MemoryType::ArcadeZ80Rom && cpuAddress < 0x8000 && memoryDumper->GetMemorySize(MemoryType::ArcadeZ80OpCodes) > 0) {
+		InitializeEncrypted(cpuAddress, memoryDumper);
+		return;
+	}
+
 	_byteCode[0] = memoryDumper->GetMemoryValue(memType, cpuAddress);
 
 	_opSize = GetOpSize(_byteCode[0], _flags, _cpuType, cpuAddress, memType, memoryDumper);
@@ -57,6 +62,22 @@ void DisassemblyInfo::Initialize(uint32_t cpuAddress, uint8_t cpuFlags, CpuType 
 		_byteCode[i] = memoryDumper->GetMemoryValue(memType, cpuAddress + i);
 	}
 
+	_initialized = true;
+}
+
+//Arcade games with an encrypted program for the Z80: the instructions and their parameters are decrypted in another way
+void DisassemblyInfo::InitializeEncrypted(uint32_t address, MemoryDumper* memoryDumper)
+{
+	_byteCode[0] = memoryDumper->GetMemoryValue(MemoryType::ArcadeZ80OpCodes, address);
+	_opSize = GetOpSize(_byteCode[0], _flags, _cpuType, address, MemoryType::ArcadeZ80OpCodes, memoryDumper);
+
+	bool isOpCode = true;
+	for(int i = 1; i < _opSize && i < 10; i++) {
+		//The bytes after the prefixes are instructions, too (not after $CB when there is another prefix before it)
+		uint8_t previous = _byteCode[i - 1];
+		isOpCode &= previous == 0xDD || previous == 0xFD || (i == 1 && (previous == 0xCB || previous == 0xED));
+		_byteCode[i] = memoryDumper->GetMemoryValue(isOpCode ? MemoryType::ArcadeZ80OpCodes : MemoryType::ArcadeZ80Rom, address + i);
+	}
 	_initialized = true;
 }
 
@@ -94,6 +115,7 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::Sms: SmsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Gba: GbaDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Ws: WsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: MdDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
@@ -101,6 +123,7 @@ void DisassemblyInfo::GetDisassembly(string& out, uint32_t memoryAddr, LabelMana
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: Sh2DisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: SmsDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Atari: AtariDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
 		case CpuType::Lynx: LynxDisUtils::GetDisassembly(*this, out, memoryAddr, labelManager, settings); break;
@@ -146,9 +169,11 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		case CpuType::Sms: return SmsDisUtils::GetEffectiveAddress(*this, (SmsConsole*)debugger->GetConsole(), *(SmsCpuState*)cpuState);
 		case CpuType::Gba: return GbaDisUtils::GetEffectiveAddress(*this, (GbaConsole*)debugger->GetConsole(), *(GbaCpuState*)cpuState);
 		case CpuType::Ws: return WsDisUtils::GetEffectiveAddress(*this, (WsConsole*)debugger->GetConsole(), *(WsCpuState*)cpuState);
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k:
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80:
 			return {};
 
@@ -244,6 +269,7 @@ uint32_t DisassemblyInfo::GetFullOpCode()
 		default: return _byteCode[0];
 		case CpuType::NecDsp: return _byteCode[0] | (_byteCode[1] << 8) | (_byteCode[2] << 16);
 		case CpuType::Cx4: return _byteCode[1];
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k:
@@ -324,6 +350,7 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::Sms: return SmsDisUtils::GetOpSize(opCode, cpuAddress, memType, memoryDumper);
 		case CpuType::Gba: return GbaDisUtils::GetOpSize(opCode, flags);
 		case CpuType::Ws: return WsDisUtils::GetOpSize(cpuAddress, memType, memoryDumper);
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return MdDisUtils::GetOpSize(cpuAddress, memType, memoryDumper);
@@ -331,6 +358,7 @@ uint8_t DisassemblyInfo::GetOpSize(uint32_t opCode, uint8_t flags, CpuType type,
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: return Sh2DisUtils::GetOpSize();
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: return SmsDisUtils::GetOpSize(opCode, cpuAddress, memType, memoryDumper);
 		case CpuType::Atari: return AtariDisUtils::GetOpSize(opCode);
 		case CpuType::Lynx: return LynxDisUtils::GetOpSize(opCode);
@@ -362,6 +390,7 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::Sms: return SmsDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::Gba: return GbaDisUtils::IsJumpToSub(GetFullOpCode<CpuType::Gba>(), _flags);
 		case CpuType::Ws: return WsDisUtils::IsJumpToSub(GetFullOpCode<CpuType::Ws>());
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return MdDisUtils::IsJumpToSub(GetFullOpCode<CpuType::MdM68k>());
@@ -369,6 +398,7 @@ bool DisassemblyInfo::IsJumpToSub()
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: return Sh2DisUtils::IsJumpToSub((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: return SmsDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::Atari: return AtariDisUtils::IsJumpToSub(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsJumpToSub(GetOpCode());
@@ -400,6 +430,7 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::Sms: return SmsDisUtils::IsReturnInstruction(_byteCode[0] | (_byteCode[1] << 8));
 		case CpuType::Gba: return GbaDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::Gba>(), _flags);
 		case CpuType::Ws: return WsDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::Ws>());
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return MdDisUtils::IsReturnInstruction(GetFullOpCode<CpuType::MdM68k>());
@@ -407,6 +438,7 @@ bool DisassemblyInfo::IsReturnInstruction()
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: return Sh2DisUtils::IsReturnInstruction((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: return SmsDisUtils::IsReturnInstruction(GetOpCode() | (GetOpSize() > 1 ? (GetByteCode()[1] << 8) : 0));
 		case CpuType::Atari: return AtariDisUtils::IsReturnInstruction(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsReturnInstruction(GetOpCode());
@@ -435,6 +467,7 @@ bool DisassemblyInfo::CanDisassembleNextOp()
 		case CpuType::Sa1: return SnesDisUtils::CanDisassembleNextOp(GetOpCode());
 		case CpuType::Gsu: return GsuDisUtils::CanDisassembleNextOp(GetOpCode());
 		case CpuType::Cx4: return Cx4DisUtils::CanDisassembleNextOp(GetByteCode()[1]);
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return !IsReturnInstruction();
@@ -481,6 +514,7 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::Sms: return SmsDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::Gba: return GbaDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::Gba>(), _flags);
 		case CpuType::Ws: return WsDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::Ws>());
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return MdDisUtils::IsUnconditionalJump(GetFullOpCode<CpuType::MdM68k>());
@@ -488,6 +522,7 @@ bool DisassemblyInfo::IsUnconditionalJump()
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: return Sh2DisUtils::IsUnconditionalJump((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: return SmsDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::Atari: return AtariDisUtils::IsUnconditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsUnconditionalJump(GetOpCode());
@@ -524,6 +559,7 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::Sms: return SmsDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::Gba: return GbaDisUtils::IsConditionalJump(GetFullOpCode<CpuType::Gba>(), _flags);
 		case CpuType::Ws: return WsDisUtils::IsConditionalJump(GetFullOpCode<CpuType::Ws>());
+		case CpuType::ArcadeM68k:
 		case CpuType::MdM68k:
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k: return MdDisUtils::IsConditionalJump(GetFullOpCode<CpuType::MdM68k>());
@@ -531,6 +567,7 @@ bool DisassemblyInfo::IsJump()
 		case CpuType::M32xSlave:
 		case CpuType::SaturnMaster:
 		case CpuType::SaturnSlave: return Sh2DisUtils::IsConditionalJump((uint16_t)GetFullOpCode<CpuType::M32xMaster>());
+		case CpuType::ArcadeZ80:
 		case CpuType::MdZ80: return SmsDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::Atari: return AtariDisUtils::IsConditionalJump(GetOpCode());
 		case CpuType::Lynx: return LynxDisUtils::IsConditionalJump(GetOpCode());

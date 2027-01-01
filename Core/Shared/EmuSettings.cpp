@@ -45,6 +45,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetDreamcastConfig(src._dreamcast);
 	SetPsxConfig(src._psx);
 	SetN64Config(src._n64);
+	SetArcadeConfig(src._arcade);
 
 	_shader = src._shader;
 }
@@ -247,6 +248,13 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_n64.Region);
 			SV(_n64.SaveType);
 			SV(_n64.ExpansionPak);
+			break;
+
+		case ConsoleType::Arcade:
+			SV(_arcade.Port1.Type);
+			SV(_arcade.Port2.Type);
+			SV(_arcade.Port3.Type);
+			SV(_arcade.Port4.Type);
 			break;
 
 		default:
@@ -524,6 +532,16 @@ N64Config& EmuSettings::GetN64Config()
 	return _n64;
 }
 
+void EmuSettings::SetArcadeConfig(ArcadeConfig& config)
+{
+	_arcade = config;
+}
+
+ArcadeConfig& EmuSettings::GetArcadeConfig()
+{
+	return _arcade;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -699,6 +717,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Dreamcast:
 		case ConsoleType::Psx:
 		case ConsoleType::N64:
+		case ConsoleType::Arcade:
 			break;
 	}
 
@@ -755,6 +774,10 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 	} else if(_emu->GetConsoleType() == ConsoleType::N64) {
 		//640x480 or 640x576 (PAL) pixels, whatever the game's own resolution is: they always fill the screen
 		ntscPixelRatio = 4.0 / 3.0 / screenAspectRatio;
+		palPixelRatio = ntscPixelRatio;
+	} else if(_emu->GetConsoleType() == ConsoleType::Arcade) {
+		//The picture always fills the screen (4:3). Some machines have it on its side.
+		ntscPixelRatio = (baseFrameSize.Width >= baseFrameSize.Height ? 4.0 / 3.0 : 3.0 / 4.0) / screenAspectRatio;
 		palPixelRatio = ntscPixelRatio;
 	}
 

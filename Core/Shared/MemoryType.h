@@ -33,6 +33,8 @@ enum class MemoryType
 	PsxMemory,
 	N64Memory,
 	N64RspMemory,
+	ArcadeMemory,
+	ArcadeZ80Memory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -198,6 +200,18 @@ enum class MemoryType
 	N64ControllerPak3,
 	N64ControllerPak4,
 	N64PifRam,
+
+	ArcadePrgRom,
+	ArcadeWorkRam,
+	ArcadeVideoRam,
+	ArcadePaletteRam,
+	ArcadeZ80Rom,
+	ArcadeZ80OpCodes,
+	ArcadeZ80Ram,
+	ArcadeSharedRam,
+	ArcadeGraphicsRom,
+	ArcadeSampleRom,
+	ArcadeEeprom,
 
 	None
 };

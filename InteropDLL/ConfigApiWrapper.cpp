@@ -115,6 +115,11 @@ extern "C"
 		_emu->GetSettings()->SetN64Config(config);
 	}
 
+	DllExport void __stdcall SetArcadeConfig(ArcadeConfig config)
+	{
+		_emu->GetSettings()->SetArcadeConfig(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

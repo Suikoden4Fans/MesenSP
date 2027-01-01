@@ -3312,6 +3312,81 @@
     <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h">
       <Filter>Dreamcast\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Arcade\ArcadeBoard.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeClockChip.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeConsole.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeControlManager.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeDefaultVideoFilter.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeEeprom.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeGameList.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeM68k.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeRomLoader.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeTypes.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\ArcadeZ80.h">
+      <Filter>Arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Cps1\Cps1Board.h">
+      <Filter>Arcade\Cps1</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Cps1\Cps1GameConfig.h">
+      <Filter>Arcade\Cps1</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Cps1\Cps1Video.h">
+      <Filter>Arcade\Cps1</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Cps1\Kabuki.h">
+      <Filter>Arcade\Cps1</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Debugger\ArcadeDebugger.h">
+      <Filter>Arcade\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Debugger\ArcadeTraceLogger.h">
+      <Filter>Arcade\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Input\ArcadeController.h">
+      <Filter>Arcade\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Input\ArcadeSwitches.h">
+      <Filter>Arcade\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\ArcadeSoundChip.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\Cps1SoundChips.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\Okim6295.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\QSound.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\QSoundChip.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Arcade\Sound\QSoundTables.h">
+      <Filter>Arcade\Sound</Filter>
+    </ClInclude>
     <ClInclude Include="N64\Debugger\N64Debugger.h">
       <Filter>N64\Debugger</Filter>
     </ClInclude>
@@ -3944,6 +4019,60 @@
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp">
       <Filter>Dreamcast\Input</Filter>
     </ClCompile>
+    <ClCompile Include="Debugger\ExpressionEvaluator.Arcade.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeClockChip.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeConsole.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeControlManager.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeEeprom.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeM68k.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeRomLoader.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\ArcadeZ80.cpp">
+      <Filter>Arcade</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Cps1\Cps1Board.cpp">
+      <Filter>Arcade\Cps1</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Cps1\Cps1GameList.cpp">
+      <Filter>Arcade\Cps1</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Cps1\Cps1Video.cpp">
+      <Filter>Arcade\Cps1</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Cps1\Kabuki.cpp">
+      <Filter>Arcade\Cps1</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Debugger\ArcadeDebugger.cpp">
+      <Filter>Arcade\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Debugger\ArcadeTraceLogger.cpp">
+      <Filter>Arcade\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Sound\Cps1SoundChips.cpp">
+      <Filter>Arcade\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Sound\Okim6295.cpp">
+      <Filter>Arcade\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Sound\QSound.cpp">
+      <Filter>Arcade\Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Arcade\Sound\QSoundChip.cpp">
+      <Filter>Arcade\Sound</Filter>
+    </ClCompile>
     <ClCompile Include="N64\Debugger\N64Debugger.cpp">
       <Filter>N64\Debugger</Filter>
     </ClCompile>
@@ -4146,6 +4275,21 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arcade">
+      <UniqueIdentifier>{13ef30ea-20ff-5621-bf22-09f3ddd50296}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arcade\Cps1">
+      <UniqueIdentifier>{50f7e145-16c5-543e-bda8-d4df00acf02a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arcade\Debugger">
+      <UniqueIdentifier>{3e1b8e36-ad2c-5ba1-95bf-dd010f3a69d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arcade\Input">
+      <UniqueIdentifier>{98bc81b5-5955-55ee-90d3-3d3b2cbcfde7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Arcade\Sound">
+      <UniqueIdentifier>{1a720cfc-c1f5-53ca-811d-50f3457699c8}</UniqueIdentifier>
     </Filter>
     <Filter Include="N64">
       <UniqueIdentifier>{0e10992d-f66b-574b-be32-ff6cb0a287d0}</UniqueIdentifier>

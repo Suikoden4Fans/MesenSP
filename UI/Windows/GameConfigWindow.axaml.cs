@@ -22,6 +22,11 @@ public class GameConfigWindow : MesenWindow
 		_model = new GameConfigViewModel();
 		DataContext = _model;
 		InitializeComponent();
+		if(_model.ArcadeSwitches.Count > 0) {
+			//The names of the positions are long
+			Width = 520;
+			Height = 520;
+		}
 	}
 
 	private void InitializeComponent()
@@ -40,6 +45,11 @@ public class GameConfigWindow : MesenWindow
 	{
 		_model.Save();
 		Close();
+	}
+
+	private void ResetSwitches_OnClick(object sender, RoutedEventArgs e)
+	{
+		_model.ResetArcadeSwitches();
 	}
 
 	private void Cancel_OnClick(object sender, RoutedEventArgs e)

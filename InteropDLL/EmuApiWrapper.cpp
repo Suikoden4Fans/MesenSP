@@ -13,6 +13,8 @@
 #include "Core/Shared/CheatManager.h"
 #include "Core/Shared/DebuggerRequest.h"
 #include "Core/Netplay/GameClient.h"
+#include "Core/Arcade/ArcadeConsole.h"
+#include "Core/Arcade/ArcadeRomLoader.h"
 #include "Core/Dreamcast/DreamcastConsole.h"
 #include "Core/PSX/PsxConsole.h"
 #include "Core/Saturn/SaturnConsole.h"
@@ -194,11 +196,20 @@ extern "C"
 		_emu->ProcessAudioPlayerAction(p);
 	}
 
+	//Title and switches of an arcade game, or an empty text for the other consoles
+	DllExport void __stdcall GetArcadeGameInfo(char* outBuffer, uint32_t maxLength)
+	{
+		shared_ptr<IConsole> console = _emu->GetConsole();
+		ArcadeConsole* arcade = dynamic_cast<ArcadeConsole*>(console.get());
+		StringUtilities::CopyToBuffer(arcade ? arcade->GetDescription() : "", outBuffer, maxLength);
+	}
+
 	DllExport void __stdcall GetArchiveRomList(char* filename, char* outBuffer, uint32_t maxLength)
 	{
 		std::ostringstream out;
 		unique_ptr<ArchiveReader> reader = ArchiveReader::GetReader(filename);
-		if(reader) {
+		//All the files of an arcade game are needed: the application opens the archive itself
+		if(reader && ArcadeRomLoader::GetGameTitle(*reader, filename).empty()) {
 			for(string romName : reader->GetRomFileList()) {
 				out << romName << "[!|!]";
 			}

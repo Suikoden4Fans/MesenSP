@@ -40,6 +40,7 @@ private:
 	bool _initialized = false;
 
 	template<CpuType type> uint32_t GetFullOpCode();
+	void InitializeEncrypted(uint32_t address, MemoryDumper* memoryDumper);
 
 public:
 	DisassemblyInfo();

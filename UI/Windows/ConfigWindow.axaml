@@ -59,6 +59,9 @@
 		<DataTemplate DataType="{x:Type vm:N64ConfigViewModel}">
 			<v:N64ConfigView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:ArcadeConfigViewModel}">
+			<v:ArcadeConfigView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type vm:PceConfigViewModel}">
 			<v:PceConfigView />
 		</DataTemplate>
@@ -207,6 +210,14 @@
 					<StackPanel Orientation="Horizontal">
 						<Image Source="/Assets/N64Icon.png" Margin="0 0 10 0" />
 						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabN64}" />
+					</StackPanel>
+				</TabItem.Header>
+			</TabItem>
+			<TabItem Content="{Binding Arcade}">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Image Source="/Assets/ArcadeIcon.png" Margin="0 0 10 0" />
+						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabArcade}" />
 					</StackPanel>
 				</TabItem.Header>
 			</TabItem>

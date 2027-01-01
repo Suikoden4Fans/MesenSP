@@ -145,6 +145,8 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Psx => new PsxStatusViewModel(),
 				CpuType.N64 => new N64StatusViewModel(),
 				CpuType.N64Rsp => new N64RspStatusViewModel(),
+				CpuType.ArcadeM68k => new MdStatusViewModel(CpuType.ArcadeM68k),
+				CpuType.ArcadeZ80 => new SmsStatusViewModel(CpuType.ArcadeZ80),
 				_ => null
 			};
 

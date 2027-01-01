@@ -32,7 +32,9 @@ enum class CpuType : uint8_t
 	DreamcastArm7, //Sound CPU (ARM7DI)
 	Psx, //R3000A, with the GTE (coprocessor for the 3D calculations)
 	N64, //VR4300 (main CPU)
-	N64Rsp //Vector processor for the graphics and the sound
+	N64Rsp, //Vector processor for the graphics and the sound
+	ArcadeM68k, //Main CPU of the arcade boards
+	ArcadeZ80 //Sound CPU
 };
 
 class CpuTypeUtilities
@@ -40,6 +42,6 @@ class CpuTypeUtilities
 public:
 	static constexpr int GetCpuTypeCount()
 	{
-		return (int)CpuType::N64Rsp + 1;
+		return (int)CpuType::ArcadeZ80 + 1;
 	}
 };

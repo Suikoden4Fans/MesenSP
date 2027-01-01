@@ -35,6 +35,7 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::DreamcastCode: return ConvertFromDreamcastCode(code.Code);
 		case CheatType::PsxGameShark: return ConvertFromPsxGameShark(code.Code);
 		case CheatType::N64GameShark: return ConvertFromN64GameShark(code.Code);
+		case CheatType::ArcadeCustom:
 		case CheatType::MdGameGenie:
 		case CheatType::MdProActionReplay: {
 			vector<InternalCheatCode> codes = TryConvertCodes(code);
@@ -53,6 +54,7 @@ vector<InternalCheatCode> CheatManager::TryConvertCodes(CheatCode code)
 	switch(code.Type) {
 		case CheatType::MdGameGenie: return ConvertFromMdGameGenie(code.Code);
 		case CheatType::MdProActionReplay: return ConvertFromMdProActionReplay(code.Code);
+		case CheatType::ArcadeCustom: return ConvertFromArcadeCustomCode(code.Code);
 		default: {
 			optional<InternalCheatCode> single = TryConvertCode(code);
 			if(single.has_value()) {
@@ -598,6 +600,41 @@ optional<InternalCheatCode> CheatManager::ConvertFromN64GameShark(string code)
 	return cheat;
 }
 
+//Arcade: address of the 68000, then a byte or a word (FF83E9:09, FF83E8:0009). MAME's cheats use the same addresses (maincpu.pb@FF83E9=09).
+//The program is patched when it is read, and the work RAM is written every frame.
+vector<InternalCheatCode> CheatManager::ConvertFromArcadeCustomCode(string code)
+{
+	static regex _validator = regex("^[a-f0-9]{1,6}[:=]([a-f0-9]{2}|[a-f0-9]{4})$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return {};
+	}
+
+	size_t separator = code.find_first_of(":=");
+	uint32_t address = (uint32_t)HexUtilities::FromHex(code.substr(0, separator));
+	string values = code.substr(separator + 1);
+
+	vector<InternalCheatCode> codes;
+	for(size_t i = 0; i < values.size(); i += 2, address++) {
+		InternalCheatCode cheat = {};
+		cheat.Type = CheatType::ArcadeCustom;
+		cheat.Cpu = CpuType::ArcadeM68k;
+		cheat.Value = (uint8_t)HexUtilities::FromHex(values.substr(i, 2));
+		cheat.Compare = -1;
+		if(address >= 0xFF0000 && address < 0x1000000) {
+			cheat.IsRamCode = true;
+			cheat.IsAbsoluteAddress = true;
+			cheat.MemType = MemoryType::ArcadeWorkRam;
+			cheat.Address = address & 0xFFFF;
+		} else if(address < 0x400000) {
+			cheat.Address = address;
+		} else {
+			return {};
+		}
+		codes.push_back(cheat);
+	}
+	return codes;
+}
+
 //Mega Drive. Both formats patch a 16-bit word at an even 68000 address; it is split into two byte
 //codes (high byte at the even address). ROM addresses ($000000-$3FFFFF) become ROM patches applied
 //on every cartridge bus read (68000, VDP DMA, Z80 bank window); work RAM addresses ($E00000+,
@@ -746,3 +783,4 @@ template void CheatManager::ApplyCheat<CpuType::Sms>(uint32_t addr, uint8_t& val
 template void CheatManager::ApplyCheat<CpuType::MdM68k>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::Atari>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::Lynx>(uint32_t addr, uint8_t& value);
+template void CheatManager::ApplyCheat<CpuType::ArcadeM68k>(uint32_t addr, uint8_t& value);

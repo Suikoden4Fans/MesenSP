@@ -45,7 +45,8 @@ namespace Mesen.Debugger.StatusViews
 		[ObservableProperty] public partial UInt16 Cycle { get; set; }
 		[ObservableProperty] public partial string StackPreview { get; private set; } = "";
 
-		//The main 68000 (CpuType.MdM68k), the Sega CD's sub CPU (CpuType.McdM68k) or the Saturn's sound processor (CpuType.SaturnM68k)
+		//The main 68000 (CpuType.MdM68k), the Sega CD's sub CPU (CpuType.McdM68k), the Saturn's sound processor (CpuType.SaturnM68k) or the
+		//one of an arcade board (CpuType.ArcadeM68k)
 		private CpuType _cpuType = CpuType.MdM68k;
 
 		public MdStatusViewModel(CpuType cpuType = CpuType.MdM68k) : this()
@@ -107,6 +108,10 @@ namespace Mesen.Debugger.StatusViews
 				SaturnPpuState ppu = DebugApi.GetPpuState<SaturnPpuState>(_cpuType);
 				Scanline = (UInt16)ppu.Scanline;
 				Cycle = (UInt16)ppu.Cycle;
+			} else if(_cpuType == CpuType.ArcadeM68k) {
+				ArcadeVideoState video = DebugApi.GetPpuState<ArcadeVideoState>(_cpuType);
+				Scanline = video.Scanline;
+				Cycle = video.Cycle;
 			} else {
 				MdVdpState vdp = DebugApi.GetPpuState<MdVdpState>(CpuType.MdM68k);
 				Scanline = vdp.Scanline;
