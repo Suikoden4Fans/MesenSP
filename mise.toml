@@ -656,6 +656,15 @@ run = "python3 -I tools/make-release/release.py test"
 description = "The boxes where the user types a number: every type and limit, and the memory search window's formats and sizes"
 run = "dotnet run -c Release --project tools/ui-check/number-box"
 
+[tasks."test:ui-registers"]
+description = "The registers of the Nintendo 64 in the debugger's window: what the boxes show (32 or 64 bits, fractions, vectors), and what the console gets when the user types"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I tools/ui-check/registers/expand.py bin/ui-registers UI/Debugger/StatusViews/{BaseConsoleStatusViewModel,N64StatusViewModel,N64RspStatusViewModel}.cs
+dotnet run -c Release --project tools/ui-check/registers
+'''
+
 [tasks."test:ui-addresses"]
 description = "The addresses that the application shows and that the user types, for all the memories (PlayStation, Dreamcast and Saturn: the ones of the console)"
 run = "dotnet run -c Release --project tools/ui-check/addresses"

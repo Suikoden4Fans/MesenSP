@@ -467,11 +467,14 @@ static auto getFpuRegister(u32 index) -> u64
 N64Registers N64Engine::GetRegisters()
 {
 	N64Registers regs;
+	//(Register 1 is a random number: it must stay the next one for the program)
+	const Random generator = ares::Nintendo64::random;
 	for(u32 i : range(32)) {
 		regs.R[i] = cpu.ipu.r[i].u64;
 		regs.F[i] = getFpuRegister(i);
 		regs.Cop0[i] = cpu.getControlRegister(i);
 	}
+	ares::Nintendo64::random = generator;
 	regs.HI = cpu.ipu.hi.u64;
 	regs.LO = cpu.ipu.lo.u64;
 	regs.PC = cpu.ipu.pc;

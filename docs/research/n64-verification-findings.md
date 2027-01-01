@@ -155,6 +155,10 @@ Limits of the engine that these programs show (not changed):
 
 ### N13. What the tests of the debugger found
 
+- **Looking changed the game:** one of the processor's registers is a random number. The engine takes it from the same generator as the small
+  differences between memory chips that the boot program measures. Each time that the debugger's windows or the memory viewer read the
+  registers, the generator moved on: the boot took a few clocks more or less, and everything after it came at another time. Found by the
+  recorded programs, "with the memory viewer". **Fixed:** the debugger reads the number without using it up.
 - **Saved in the middle of an instruction's display:** a state that was made when the debugger had already shown the next instruction showed it
   again after loading: the trace logger had it twice. **Fixed:** the state contains this. (States of the first test version still load.)
 - After a breakpoint on a memory access, **step back** stayed at the same instruction: the clock was the one of the access instead of the
@@ -166,6 +170,8 @@ Limits of the engine that these programs show (not changed):
   compiler now checks it.
 - **Registers for fractions:** when a game only uses 16 of them (bit FR of the status register is 0), the upper half of each one is the odd
   register after it. The engine keeps them together: the debugger showed odd registers that never changed. **Fixed.**
+- **Registers of the window:** the number box didn't know values of 64 bits. It wrote a 0 into the register each time that it showed a new
+  one. Found on Windows (the program counter was 0). **Fixed**, with a test for these views (`mise run test:ui-registers`).
 - The **virtual address** of a function that is called while its page isn't in the processor's table isn't known: the call stack shows it
   after the first instruction.
 

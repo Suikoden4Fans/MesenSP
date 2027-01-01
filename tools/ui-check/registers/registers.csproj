@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<UiFolder Condition="'$(UiFolder)'==''">../../../UI</UiFolder>
+		<!-- Made by expand.py -->
+		<ExpandedFolder Condition="'$(ExpandedFolder)'==''">../../../bin/ui-registers</ExpandedFolder>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Include="Program.cs" />
+		<Compile Include="Stubs.cs" />
+		<Compile Include="../number-box/AvaloniaStubs.cs" />
+		<Compile Include="$(ExpandedFolder)/BaseConsoleStatusViewModel.cs" />
+		<Compile Include="$(ExpandedFolder)/N64StatusViewModel.cs" />
+		<Compile Include="$(ExpandedFolder)/N64RspStatusViewModel.cs" />
+		<Compile Include="$(UiFolder)/Controls/MesenNumericTextBox.cs" />
+		<Compile Include="$(UiFolder)/Debugger/Utilities/HexConverter.cs" />
+		<Compile Include="$(UiFolder)/Interop/ConsoleState/N64State.cs" />
+		<Compile Include="$(UiFolder)/Interop/N64MemoryMap.cs" />
+	</ItemGroup>
+</Project>

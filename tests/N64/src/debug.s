@@ -69,6 +69,11 @@ _start:
 	bnez $t0, 1b
 	addiu $t0, $t0, -1
 
+	# The start is done: without this, the controllers' chip stops the processor after 5 seconds
+	lui $t0, 0xBFC0
+	li $t1, 8
+	sw $t1, 0x7FC($t0)
+
 	# Picture: 320 x 240, with an interrupt each time
 	lui $t0, 0xA440
 	li $t1, 0x200000

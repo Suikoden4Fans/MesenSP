@@ -54,6 +54,9 @@ namespace Mesen.Debugger.Utilities
 					return (UInt32)Math.Min(UInt32.MaxValue, Math.Max(v, UInt32.MinValue));
 				} else if(targetType == typeof(Int64)) {
 					return v;
+				} else if(targetType == typeof(UInt64)) {
+					//(16 digits: the highest bit is the sign of the value above)
+					return unchecked((UInt64)v);
 				}
 			}
 
