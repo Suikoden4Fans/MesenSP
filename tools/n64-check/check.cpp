@@ -56,11 +56,13 @@
 #include "Shared/NotificationManager.h"
 #include "Shared/RewindManager.h"
 #include "Shared/SaveStateManager.h"
+#include "Utilities/ArchiveReader.h"
 #include "Utilities/CRC32.h"
 #include "Utilities/FolderUtilities.h"
 #include "Utilities/HexUtilities.h"
 #include "Utilities/Serializer.h"
 #include "Utilities/VirtualFile.h"
+#include "Utilities/ZipWriter.h"
 #include "tools/debugger-windows/memory-window.h"
 
 namespace fs = std::filesystem;
@@ -118,15 +120,17 @@ public:
 
 	N64Config& GetConfig() { return Emu.GetSettings()->GetN64Config(); }
 
-	bool Load(fs::path path, bool startThread = false)
+	bool Load(VirtualFile file, bool startThread = false)
 	{
 		Console = nullptr;
-		if(!Emu.LoadRom(VirtualFile(path.string()), VirtualFile(), startThread) || Emu.GetConsoleType() != ConsoleType::N64) {
+		if(!Emu.LoadRom(file, VirtualFile(), startThread) || Emu.GetConsoleType() != ConsoleType::N64) {
 			return false;
 		}
 		Console = (N64Console*)Emu.GetConsoleUnsafe();
 		return true;
 	}
+
+	bool Load(fs::path path, bool startThread = false) { return Load(VirtualFile(path.string()), startThread); }
 
 	void Run(int frames = 3)
 	{
@@ -298,9 +302,13 @@ static bool RunProgram(fs::path path, ProgramResult& result, RunMode mode = RunM
 		if(mode == RunMode::MemoryViewer) {
 			//Looking at the memory must not change anything for the program
 			MemoryDumper* memory = test.Emu.InternalGetDebugger()->GetMemoryDumper();
-			vector<uint8_t> values(0x1000);
-			for(uint32_t addr = 0; addr < DebugUtilities::N64MemorySize; addr += 0x1000) {
-				memory->GetMemoryValues(MemoryType::N64Memory, addr, addr + 0xFFF, values.data());
+			if(i % 8 == 0) {
+				vector<uint8_t> values(DebugUtilities::N64MemorySize);
+				memory->GetMemoryState(MemoryType::N64Memory, values.data());
+			}
+			vector<uint8_t> values(0x300);
+			for(uint32_t addr = 0; addr < DebugUtilities::N64MemorySize; addr += 0x4300) {
+				memory->GetMemoryValues(MemoryType::N64Memory, addr, addr + 0x2FF, values.data());
 			}
 		}
 
@@ -407,7 +415,7 @@ static int RunFile(string file, int frames, string pictureFile)
 {
 	TestConsole test;
 	MessageManager::SetOptions(false, true);
-	if(!test.Load(file)) {
+	if(!test.Load(fs::path(file))) {
 		std::cout << "not loaded\n";
 		return 1;
 	}

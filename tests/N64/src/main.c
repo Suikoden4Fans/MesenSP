@@ -497,9 +497,15 @@ static void run_rsp(const void* program, u32 program_size, const void* data, u32
 static void test_rsp(void)
 {
 	static u32 output[64] __attribute__((aligned(16)));
+	static u32 copies[4 * 64] __attribute__((aligned(16)));
 	draw_bars(FRAMEBUFFER, 320, 240);
 	set_video_mode(2, FRAMEBUFFER, 320, 0);
 	while(1) {
+		for(u32 i = 0; i < 4 * 64; i++) {
+			copies[i] = 0;
+		}
+		cache_write(copies, sizeof(copies));
+		*(volatile u32*)(DMEM + 0xF0) = PHYSICAL(copies); /* Where the program copies its results */
 		run_rsp(rsp_program, (u32)rsp_program_end - (u32)rsp_program, rsp_data, (u32)rsp_data_end - (u32)rsp_data);
 		while(!(SP_STATUS & 2)) { /* The program is at its end (break) */
 		}
@@ -513,6 +519,11 @@ static void test_rsp(void)
 		sp_dma_wait();
 		for(u32 i = 0; i < 64; i++) {
 			RESULT(0x10 + i) = output[i];
+		}
+		/* The first number of each line of the 4 copies */
+		cache_forget(copies, sizeof(copies));
+		for(u32 i = 0; i < 32; i++) {
+			RESULT(0x50 + i) = copies[i * 8];
 		}
 		RESULT(0)++;
 		wait_vblank();

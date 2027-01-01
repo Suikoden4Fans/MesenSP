@@ -67,7 +67,7 @@
 				<TextBlock Text="Start" TextAlignment="Center" />
 			</StackPanel>
 
-			<Panel Canvas.Top="215" Canvas.Left="200">
+			<Panel Canvas.Top="215" Canvas.Left="160">
 				<Ellipse Width="200" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
 				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="150">
 					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickUp}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
@@ -76,7 +76,7 @@
 					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickDown}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
 				</Grid>
 			</Panel>
-			<TextBlock Canvas.Left="284" Canvas.Top="367" Text="{l:Translate lblN64Stick}" />
+			<TextBlock Canvas.Left="244" Canvas.Top="367" Text="{l:Translate lblN64Stick}" />
 
 			<StackPanel Canvas.Right="130" Canvas.Top="222">
 				<StackPanel Orientation="Horizontal">

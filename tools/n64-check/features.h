@@ -919,6 +919,30 @@ private:
 		}
 		Check("file formats", ok);
 
+		//In a .zip file, like the application opens it
+		string archive = (_home / "games.zip").string();
+		{
+			ZipWriter zip;
+			zip.Initialize(archive);
+			for(string name : { "memory.z64", "memory.n64", "memory.v64" }) {
+				zip.AddFile((_folder / name).string(), name);
+			}
+			zip.AddFile((_folder / "memory.z64").string(), "readme.txt");
+			zip.Save();
+		}
+		unique_ptr<ArchiveReader> reader = ArchiveReader::GetReader(archive);
+		vector<string> games = reader ? reader->GetFileList(VirtualFile::RomExtensions) : vector<string>();
+		ok = games.size() == 3;
+		for(string& name : games) {
+			TestConsole test;
+			ok &= test.Load(VirtualFile(archive, name));
+			if(test.Console) {
+				test.Run(70);
+				ok &= test.GetResult(0) > 3;
+			}
+		}
+		Check("zipped games", ok);
+
 		//Region: of the cartridge, or of the settings
 		auto getFps = [&](string program, N64ConfigRegion region) {
 			TestConsole test;

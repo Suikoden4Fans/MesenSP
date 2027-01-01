@@ -76,6 +76,25 @@ rsp_program:
 	sw $5, 180($2)
 	mfc0 $6, $4 # Status
 	sw $6, 184($2)
+	# Copies of 8 lines of 16 bytes to the RAM (16 bytes between them). The program doesn't wait for their end, but it gives each one more
+	# than enough time: only one more can wait while another one isn't done.
+	lw $7, 0xF0($1)
+	li $8, 15 | (7 << 12) | (16 << 20)
+	addiu $9, $2, 0
+	addiu $10, $0, 4
+3:	mtc0 $9, $0 # Address in the RSP's memory
+	mtc0 $7, $1 # Address in the RAM
+	mtc0 $8, $3 # Size: starts the copy to the RAM
+	.rept 100
+	vector VADD, 12, 12, 1
+	.endr
+	addiu $10, $10, -1
+	addiu $7, $7, 0x100
+	bnez $10, 3b
+	addiu $9, $9, 0x10
+2:	mfc0 $6, $6 # Is it still copying?
+	bnez $6, 2b
+	nop
 	break
 	nop
 .globl rsp_program_end

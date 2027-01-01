@@ -23,7 +23,8 @@ const std::initializer_list<string> VirtualFile::RomExtensions = {
 	".md", ".gen", ".smd", ".32x",
 	".a26", ".a78",
 	".lnx", ".lyx",
-	".nds", ".srl", ".dsi", ".ids"
+	".nds", ".srl", ".dsi", ".ids",
+	".z64", ".n64", ".v64"
 };
 // clang-format on
 

@@ -101,6 +101,7 @@ auto Cartridge::save() -> void {
 }
 
 auto Cartridge::power(bool reset) -> void {
+  eepromBusy = 0;  //MesenSP: the event that ends the write is removed from the queue
   flash.power(reset);
   isviewer.ram.fill(0);
   rtc.power(reset);

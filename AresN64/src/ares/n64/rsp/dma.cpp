@@ -5,8 +5,11 @@ auto RSP::dmaQueue(u32 clocks, Thread& thread) -> void {
 auto RSP::dmaStep(u32 clocks) -> void {
   if(dma.busy.any()) {
     dma.clock += clocks;
-    if(dma.clock >= 0) {
+    //MesenSP: several lines can be copied in the time of a recompiled block, and the next copy can start
+    while(dma.busy.any() && dma.clock >= 0) {
+      auto late = dma.clock;
       dmaTransferStep();
+      dma.clock += late;
     }
   }
 }

@@ -88,7 +88,7 @@
 		</TabItem>
 
 		<TabItem Header="{l:Translate tpgVideo}">
-			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" Padding="0 0 2 0">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
 				<StackPanel>
 					<v:VideoConfigOverrideView DataContext="{Binding Config.ConfigOverrides}" Header="{l:Translate lblN64Overrides}" />
 					<c:OptionSection Header="{l:Translate lblMiscSettings}">
