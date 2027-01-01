@@ -1,6 +1,12 @@
-; Program for the Z80 that the checks of the debugger use (tools/arcade-check/debugger.h).
-; Assembled by build.sh (pasmo): for the boards with a YM2151 (QSOUND = 0), and for the ones with a QSound chip (QSOUND = 1).
+; Program for the Z80 that the checks of the debugger use (tools/debugger-check/m68k-z80.h).
+; Assembled by build.sh (pasmo): for the boards with a YM2151 (QSOUND = 0), for the ones with a QSound chip (QSOUND = 1), and for the Mega
+; Drive (MEGADRIVE = 1, QSOUND = 1)
 
+IF MEGADRIVE
+RAM		equ $1000
+STACK		equ $1FFE
+COMMAND		equ $1F00	; RAM that the 68000 also sees
+ELSE
 IF QSOUND
 RAM		equ $F000
 STACK		equ $FFFE
@@ -9,6 +15,7 @@ ELSE
 RAM		equ $D000
 STACK		equ $D7FE
 COMMAND		equ $F008
+ENDIF
 ENDIF
 
 VALUE		equ RAM		; .w: number of loops
@@ -39,6 +46,13 @@ ELSE
 	ld ($F000), a
 	ld a, $15
 	ld ($F001), a
+ENDIF
+IF MEGADRIVE
+	push bc			; The interrupt is requested during a complete line
+	ld b, 25
+wait:
+	djnz wait
+	pop bc
 ENDIF
 	pop hl
 	pop af

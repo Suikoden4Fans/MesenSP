@@ -150,12 +150,23 @@ void MdDebugger::ProcessInstruction()
 	uint16_t opCode = ReadOpCode(pc);
 	MemoryOperationInfo operation(pc, opCode & 0xFF, MemoryOperationType::ExecOpCode, _cpuMemType);
 	InstructionProgress.LastMemOperation = operation;
-	InstructionProgress.StartCycle = GetCpuCycleCount(false);
+
+	uint64_t startCycle = GetCpuCycleCount(false);
+	if(startCycle < InstructionProgress.StartCycle) {
+		//An earlier state was loaded (rewind, step back of another processor): the last instruction isn't the one before this one
+		ResetPrevOpCode();
+	}
+	InstructionProgress.StartCycle = startCycle;
 
 	if(addressInfo.Address >= 0) {
 		if(addressInfo.Type == MemoryType::MdPrgRom || (_cpuType == CpuType::McdM68k && addressInfo.Type == MemoryType::McdPrgRam)) {
 			CdlFlags::CdlFlags flags = Is68k() ? MdDisUtils::GetOpFlags(_prevOpCode, pc, _prevProgramCounter, _prevOpSize) : SmsDisUtils::GetOpFlags((uint8_t)_prevOpCode, (uint16_t)pc, (uint16_t)_prevProgramCounter);
 			_cdl->SetCode(addressInfo.Address, flags);
+			if(Is68k()) {
+				for(int i = 1, size = GetOpSize(pc); i < size; i++) {
+					_cdl->SetCode(addressInfo.Address + i);
+				}
+			}
 		}
 		_disassembler->BuildCache(addressInfo, 0, _cpuType);
 	}
@@ -179,21 +190,48 @@ void MdDebugger::ProcessInstruction()
 	_prevOpSize = GetOpSize(pc);
 
 	_step->ProcessCpuExec();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	ProcessTimeSteps();
+	if(Is68k()) {
+		//(The other words: see ProcessRead)
+		for(int i = 2; i < _prevOpSize; i += 2) {
+			AddressInfo operand = GetAbsoluteAddress(pc + i);
+			_memoryAccessCounter->ProcessMemoryExec(operand, _console->GetMasterClock());
+		}
+
+		//The processor has already read the next 2 words: it has to read them again if the user has changed the program while it was stopped
+		uint16_t nextWord = ReadOpCode(pc + 2);
+		_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+		if(pc == GetCurrentPc() && (opCode != ReadOpCode(pc) || nextWord != ReadOpCode(pc + 2))) {
+			Get68k()->ReloadPrefetch();
+		}
+	} else {
+		_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	}
 }
 
 template<typename T>
 void MdDebugger::ProcessRead(uint32_t addr, T value, MemoryOperationType type)
 {
+	constexpr uint8_t accessWidth = sizeof(T);
 	AddressInfo addressInfo = GetAbsoluteAddress(addr);
 	MemoryOperationInfo operation(addr, value, type, _cpuMemType);
+
+	if(type == MemoryOperationType::ExecOperand && Is68k()) {
+		//The 68000 reads 2 words of the program in advance, also after a jump: ProcessInstruction knows what is really run
+		_step->ProcessCpuCycle();
+		if((int)_step->BreakNeeded) {
+			InstructionProgress.LastMemOperation = operation;
+			_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+		}
+		return;
+	}
 	InstructionProgress.LastMemOperation = operation;
 
 	if(addressInfo.Address >= 0 && (addressInfo.Type == MemoryType::MdPrgRom || (_cpuType == CpuType::McdM68k && addressInfo.Type == MemoryType::McdPrgRam))) {
 		if(type == MemoryOperationType::ExecOperand) {
 			_cdl->SetCode(addressInfo.Address);
 		} else {
-			_cdl->SetData(addressInfo.Address);
+			_cdl->SetData<0, accessWidth>(addressInfo.Address);
 		}
 	}
 	if(_traceLogger->IsEnabled()) {
@@ -206,8 +244,8 @@ void MdDebugger::ProcessRead(uint32_t addr, T value, MemoryOperationType type)
 	if(type == MemoryOperationType::ExecOperand) {
 		_memoryAccessCounter->ProcessMemoryExec(addressInfo, _console->GetMasterClock());
 	} else {
-		ReadResult result = _memoryAccessCounter->ProcessMemoryRead(addressInfo, _console->GetMasterClock());
-		if(result == ReadResult::FirstUninitRead) {
+		ReadResult result = _memoryAccessCounter->ProcessMemoryRead<accessWidth>(addressInfo, _console->GetMasterClock());
+		if(((int)result & (int)ReadResult::FirstUninitRead) && !(Is68k() && (_prevOpCode & 0xFF00) == 0x4200)) { //(CLR reads the memory before it clears it)
 			_debugger->Log(string(_cpuType == CpuType::MdM68k ? "[68K]" : (_cpuType == CpuType::McdM68k ? "[SUB]" : "[Z80]")) + " Uninitialized memory read: $" + HexUtilities::ToHex24(addr));
 		}
 		if(_cpuType == CpuType::MdM68k && (addr & 0xE700E0) == 0xC00000) {
@@ -215,12 +253,13 @@ void MdDebugger::ProcessRead(uint32_t addr, T value, MemoryOperationType type)
 		}
 	}
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 }
 
 template<typename T>
 void MdDebugger::ProcessWrite(uint32_t addr, T value, MemoryOperationType type)
 {
+	constexpr uint8_t accessWidth = sizeof(T);
 	AddressInfo addressInfo = GetAbsoluteAddress(addr);
 	MemoryOperationInfo operation(addr, value, type, _cpuMemType);
 	InstructionProgress.LastMemOperation = operation;
@@ -238,9 +277,9 @@ void MdDebugger::ProcessWrite(uint32_t addr, T value, MemoryOperationType type)
 	if(_cpuType == CpuType::MdM68k && (addr & 0xE700E0) == 0xC00000) {
 		_eventManager->AddEvent(DebugEventType::Register, operation);
 	}
-	_memoryAccessCounter->ProcessMemoryWrite(addressInfo, _console->GetMasterClock());
+	_memoryAccessCounter->ProcessMemoryWrite<accessWidth>(addressInfo, _console->GetMasterClock());
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 }
 
 void MdDebugger::ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp)
@@ -278,11 +317,30 @@ void MdDebugger::ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, bool 
 void MdDebugger::Run()
 {
 	_step.reset(new StepRequest());
+	_stepClock = 0;
+	_hasStepFrame = false;
+}
+
+void MdDebugger::ProcessTimeSteps()
+{
+	if(_step->HasScanlineBreakRequest()) {
+		if(_console->GetMasterClock() >= _stepClock && _vdp->GetScanline() == (uint32_t)_step->BreakScanline) {
+			_step->Break(BreakSource::PpuStep);
+		}
+	} else if(_stepClock > 0 && _console->GetMasterClock() >= _stepClock) {
+		_stepClock = 0;
+		_step->Break(BreakSource::PpuStep);
+	} else if(_hasStepFrame && (int32_t)(_vdp->GetFrameCount() - _stepFrame) >= 0) {
+		_hasStepFrame = false;
+		_step->Break(BreakSource::PpuStep);
+	}
 }
 
 void MdDebugger::Step(int32_t stepCount, StepType type)
 {
 	StepRequest step(type);
+	_stepClock = 0;
+	_hasStepFrame = false;
 	switch(type) {
 		case StepType::Step: step.StepCount = stepCount; break;
 		case StepType::StepOut:
@@ -298,9 +356,37 @@ void MdDebugger::Step(int32_t stepCount, StepType type)
 			}
 			break;
 		case StepType::CpuCycleStep: step.CpuCycleStepCount = stepCount; break;
+
+		//These stop before the first instruction that is run after the given time
+		case StepType::PpuStep: _stepClock = _console->GetMasterClock() + std::max(1, stepCount); break;
+		case StepType::PpuScanline: _stepClock = _console->GetMasterClock() + (uint64_t)stepCount * MdTiming::ClocksPerLine; break;
+
+		case StepType::SpecificScanline:
+			step.BreakScanline = stepCount;
+			if(_vdp->GetScanline() == (uint32_t)stepCount) {
+				//Already on this line: stop on the one of the next frame
+				_stepClock = _console->GetMasterClock() + MdTiming::ClocksPerLine * 3 / 2;
+			}
+			break;
+
+		case StepType::PpuFrame:
+			_stepFrame = _vdp->GetFrameCount() + stepCount;
+			_hasStepFrame = true;
+			break;
+
+		//See StepRequest::ProcessNmiIrq
+		case StepType::RunToNmi:
+		case StepType::RunToIrq: break;
+
 		default: step.StepCount = 1; break;
 	}
 	_step.reset(new StepRequest(step));
+}
+
+StepBackConfig MdDebugger::GetStepBackConfig()
+{
+	uint32_t lineCount = _console->GetRegion() == ConsoleRegion::Pal ? MdTiming::PalLines : MdTiming::NtscLines;
+	return { GetCpuCycleCount(false), MdTiming::ClocksPerLine / MdTiming::M68kDivider, MdTiming::ClocksPerLine * lineCount / MdTiming::M68kDivider };
 }
 
 void MdDebugger::SetProgramCounter(uint32_t addr, bool updateDebuggerOnly)
@@ -353,6 +439,7 @@ DebuggerFeatures MdDebugger::GetSupportedFeatures()
 	features.CpuCycleStep = true;
 	features.ChangeProgramCounter = AllowChangeProgramCounter;
 	if(_cpuType == CpuType::MdM68k) {
+		features.StepBack = true; //The other processors run while an instruction of the 68000 waits: the console can't be saved at this time
 		features.CpuVectors[0] = { "Reset", 0x04, VectorType::Indirect };
 		features.CpuVectors[1] = { "HInt", 0x70, VectorType::Indirect };
 		features.CpuVectors[2] = { "VInt", 0x78, VectorType::Indirect };

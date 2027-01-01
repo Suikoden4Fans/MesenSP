@@ -127,7 +127,9 @@ void ArcadeConsole::ProcessEndOfFrame()
 
 	_emu->GetCheatManager()->RefreshRamCheats(CpuType::ArcadeM68k);
 	if(_emu->InternalGetDebugger()) {
-		((ArcadeDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(CpuType::ArcadeM68k))->ProcessEndOfFrame();
+		for(CpuType cpuType : { CpuType::ArcadeM68k, CpuType::ArcadeZ80 }) {
+			((ArcadeDebugger*)_emu->InternalGetDebugger()->GetCpuDebugger(cpuType))->ProcessEndOfFrame();
+		}
 	}
 
 	_emu->ProcessEndOfFrame();

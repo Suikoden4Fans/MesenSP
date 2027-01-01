@@ -309,8 +309,9 @@ struct M68000 {
     bool reset;
   } r;
 
-  //MesenCE: kind of the bus cycle in progress (function code class and TAS)
-  enum class Access : u8 { Data, Program, Tas };
+  //MesenCE: kind of the bus cycle in progress (function code class and TAS). ProgramData: a value with a PC-relative address, which is also
+  //read from program space.
+  enum class Access : u8 { Data, Program, Tas, ProgramData };
   Access access = Access::Data;
   //MesenCE: addressing mode of the last effective-address access (address error frames)
   u32 faultMode = 0;

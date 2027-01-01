@@ -22,8 +22,6 @@ std::unordered_map<string, string> MessageManager::_enResources = {
 	{ "VideoRecorder", u8"Video Recorder" },
 
 	{ "ApplyingPatch", u8"Applying patch: %1" },
-	{ "ArcadeMissingFiles", u8"This arcade game isn't complete: %1 file(s) missing (%2). It has to be a .zip file for a current version of MAME." },
-	{ "ArcadeNeedsMainVersion", u8"This version of the game also needs the files of the main version: put %1 in the same folder." },
 	{ "PatchFailed", u8"Failed to apply patch: %1" },
 	{ "CheatApplied", u8"1 cheat applied." },
 	{ "CheatsApplied", u8"%1 cheats applied." },

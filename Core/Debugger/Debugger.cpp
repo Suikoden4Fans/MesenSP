@@ -370,7 +370,7 @@ void Debugger::ProcessMemoryRead(uint32_t addr, T& value, MemoryOperationType op
 		case CpuType::N64:
 		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessRead<accessWidth>(addr, value, opType); break;
 		case CpuType::ArcadeM68k:
-		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->ProcessRead(addr, (uint32_t)value, opType); break;
+		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->template ProcessRead<accessWidth>(addr, (uint32_t)value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {
@@ -443,7 +443,7 @@ bool Debugger::ProcessMemoryWrite(uint32_t addr, T& value, MemoryOperationType o
 		case CpuType::N64:
 		case CpuType::N64Rsp: GetDebugger<type, N64Debugger>()->template ProcessWrite<accessWidth>(addr, value, opType); break;
 		case CpuType::ArcadeM68k:
-		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->ProcessWrite(addr, (uint32_t)value, opType); break;
+		case CpuType::ArcadeZ80: GetDebugger<type, ArcadeDebugger>()->template ProcessWrite<accessWidth>(addr, (uint32_t)value, opType); break;
 	}
 
 	if(_scriptManager->HasCpuMemoryCallbacks()) {

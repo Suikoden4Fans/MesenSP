@@ -100,12 +100,12 @@ uint16_t ArcadeDebugger::ReadOpCode(uint32_t pc)
 	return opCode == 0xED ? (0xED | (_board->SoundPeekOpCode((uint16_t)(pc + 1)) << 8)) : opCode;
 }
 
-uint8_t ArcadeDebugger::GetOpSize(uint32_t pc)
+uint8_t ArcadeDebugger::GetOpSize(uint16_t opCode, uint32_t pc)
 {
 	if(_isM68k) {
 		return MdDisUtils::GetOpSize(pc, _cpuMemoryType, _debugger->GetMemoryDumper());
 	}
-	return SmsDisUtils::GetOpSize((uint8_t)_prevOpCode, pc, _cpuMemoryType, _debugger->GetMemoryDumper());
+	return SmsDisUtils::GetOpSize((uint8_t)opCode, pc, _cpuMemoryType, _debugger->GetMemoryDumper());
 }
 
 bool ArcadeDebugger::IsJumpToSub(uint16_t opCode)
@@ -123,14 +123,24 @@ void ArcadeDebugger::ProcessInstruction()
 	uint32_t pc = GetCurrentPc();
 	AddressInfo addressInfo = GetAbsoluteAddress(pc);
 	uint16_t opCode = ReadOpCode(pc);
+	uint8_t opSize = GetOpSize(opCode, pc);
 	MemoryOperationInfo operation(pc, opCode & (_isM68k ? 0xFFFF : 0xFF), MemoryOperationType::ExecOpCode, _cpuMemoryType);
 	InstructionProgress.LastMemOperation = operation;
-	InstructionProgress.StartCycle = GetCpuCycleCount(false);
+
+	uint64_t startCycle = GetCpuCycleCount(false);
+	if(startCycle < InstructionProgress.StartCycle) {
+		//An earlier state was loaded (rewind, step back of the other processor): the last instruction isn't the one before this one
+		ResetPrevOpCode();
+	}
+	InstructionProgress.StartCycle = startCycle;
 
 	if(addressInfo.Address >= 0) {
 		if(addressInfo.Type == _romType) {
 			CdlFlags::CdlFlags flags = _isM68k ? MdDisUtils::GetOpFlags(_prevOpCode, pc, _prevProgramCounter, _prevOpSize) : SmsDisUtils::GetOpFlags((uint8_t)_prevOpCode, (uint16_t)pc, (uint16_t)_prevProgramCounter);
 			_codeDataLogger->SetCode(addressInfo.Address, flags);
+			for(int i = 1; i < opSize; i++) {
+				_codeDataLogger->SetCode(addressInfo.Address + i);
+			}
 		}
 		_disassembler->BuildCache(addressInfo, 0, _cpuType);
 	}
@@ -147,29 +157,52 @@ void ArcadeDebugger::ProcessInstruction()
 		}
 	}
 	_memoryAccessCounter->ProcessMemoryExec(addressInfo, _console->GetMasterClock());
+	if(_isM68k) {
+		//(The other words: see ProcessRead)
+		for(int i = 2; i < opSize; i += 2) {
+			AddressInfo operand = GetAbsoluteAddress(pc + i);
+			_memoryAccessCounter->ProcessMemoryExec(operand, _console->GetMasterClock());
+		}
+	}
 
 	_prevOpCode = opCode;
 	_prevProgramCounter = pc;
 	_prevStackPointer = GetStackPointer();
-	_prevOpSize = GetOpSize(pc);
+	_prevOpSize = opSize;
 
 	_step->ProcessCpuExec();
 	ProcessTimeSteps();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	if(_isM68k) {
+		//The processor has already read the next 2 words: it has to read them again if the user has changed the program while it was stopped
+		uint16_t nextWord = _board->Peek(pc + 2);
+		_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+		if(pc == GetCurrentPc() && (opCode != ReadOpCode(pc) || nextWord != _board->Peek(pc + 2))) {
+			_cpu->ReloadPrefetch();
+		}
+	} else {
+		_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	}
 }
 
+template<uint8_t accessWidth>
 void ArcadeDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType type)
 {
 	AddressInfo addressInfo = GetAbsoluteAddress(addr);
 	MemoryOperationInfo operation(addr, value, type, _cpuMemoryType);
+
+	if(_isM68k && type == MemoryOperationType::ExecOperand) {
+		//The 68000 reads 2 words of the program in advance, also after a jump: ProcessInstruction knows what is really run
+		_step->ProcessCpuCycle();
+		if((int)_step->BreakNeeded) {
+			InstructionProgress.LastMemOperation = operation;
+			_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+		}
+		return;
+	}
 	InstructionProgress.LastMemOperation = operation;
 
-	if(addressInfo.Address >= 0 && addressInfo.Type == _romType) {
-		if(type == MemoryOperationType::ExecOperand) {
-			_codeDataLogger->SetCode(addressInfo.Address);
-		} else {
-			_codeDataLogger->SetData(addressInfo.Address);
-		}
+	if(addressInfo.Address >= 0 && addressInfo.Type == _romType && type != MemoryOperationType::ExecOperand) {
+		_codeDataLogger->SetData<0, accessWidth>(addressInfo.Address);
 	}
 
 	if(_traceLogger->IsEnabled()) {
@@ -183,15 +216,16 @@ void ArcadeDebugger::ProcessRead(uint32_t addr, uint32_t value, MemoryOperationT
 	if(type == MemoryOperationType::ExecOperand) {
 		_memoryAccessCounter->ProcessMemoryExec(addressInfo, _console->GetMasterClock());
 	} else {
-		ReadResult result = _memoryAccessCounter->ProcessMemoryRead(addressInfo, _console->GetMasterClock());
-		if(result == ReadResult::FirstUninitRead && !(_isM68k && (_prevOpCode & 0xFF00) == 0x4200)) { //(CLR reads the memory before it clears it)
+		ReadResult result = _memoryAccessCounter->ProcessMemoryRead<accessWidth>(addressInfo, _console->GetMasterClock());
+		if(((int)result & (int)ReadResult::FirstUninitRead) && !(_isM68k && (_prevOpCode & 0xFF00) == 0x4200)) { //(CLR reads the memory before it clears it)
 			_debugger->Log(string(_isM68k ? "[68K]" : "[Z80]") + " Uninitialized memory read: $" + HexUtilities::ToHex24(addr));
 		}
 	}
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 }
 
+template<uint8_t accessWidth>
 void ArcadeDebugger::ProcessWrite(uint32_t addr, uint32_t value, MemoryOperationType type)
 {
 	AddressInfo addressInfo = GetAbsoluteAddress(addr);
@@ -209,9 +243,9 @@ void ArcadeDebugger::ProcessWrite(uint32_t addr, uint32_t value, MemoryOperation
 			_z80TraceLogger->LogNonExec(operation, addressInfo);
 		}
 	}
-	_memoryAccessCounter->ProcessMemoryWrite(addressInfo, _console->GetMasterClock());
+	_memoryAccessCounter->ProcessMemoryWrite<accessWidth>(addressInfo, _console->GetMasterClock());
 	_step->ProcessCpuCycle();
-	_debugger->ProcessBreakConditions(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
+	_debugger->ProcessBreakConditions<accessWidth>(_cpuType, *_step.get(), _breakpointManager.get(), operation, addressInfo);
 }
 
 void ArcadeDebugger::ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp)
@@ -308,6 +342,10 @@ void ArcadeDebugger::Step(int32_t stepCount, StepType type)
 		//Stops before the first instruction after the end of a picture
 		case StepType::PpuFrame: _stepFrameCount = stepCount; break;
 
+		//See StepRequest::ProcessNmiIrq
+		case StepType::RunToNmi:
+		case StepType::RunToIrq: break;
+
 		default: step.StepCount = 1; break;
 	}
 	_step.reset(new StepRequest(step));
@@ -367,7 +405,7 @@ void ArcadeDebugger::SetProgramCounter(uint32_t addr, bool updateDebuggerOnly)
 	_prevOpCode = ReadOpCode(addr);
 	_prevProgramCounter = addr;
 	_prevStackPointer = GetStackPointer();
-	_prevOpSize = GetOpSize(addr);
+	_prevOpSize = GetOpSize(_prevOpCode, addr);
 }
 
 uint32_t ArcadeDebugger::GetProgramCounter(bool getInstPc)
@@ -449,3 +487,11 @@ void ArcadeDebugger::GetPpuState(BaseState& state)
 {
 	(ArcadeVideoState&)state = _console->GetState().Video;
 }
+
+template void ArcadeDebugger::ProcessRead<1>(uint32_t addr, uint32_t value, MemoryOperationType type);
+template void ArcadeDebugger::ProcessRead<2>(uint32_t addr, uint32_t value, MemoryOperationType type);
+template void ArcadeDebugger::ProcessRead<4>(uint32_t addr, uint32_t value, MemoryOperationType type);
+
+template void ArcadeDebugger::ProcessWrite<1>(uint32_t addr, uint32_t value, MemoryOperationType type);
+template void ArcadeDebugger::ProcessWrite<2>(uint32_t addr, uint32_t value, MemoryOperationType type);
+template void ArcadeDebugger::ProcessWrite<4>(uint32_t addr, uint32_t value, MemoryOperationType type);

@@ -3,6 +3,7 @@
 #include "SMS/SmsTypes.h"
 #include "SMS/Debugger/DummySmsCpu.h"
 #include "SMS/SmsConsole.h"
+#include "Debugger/DebugUtilities.h"
 #include "Debugger/DisassemblyInfo.h"
 #include "Debugger/LabelManager.h"
 #include "Debugger/MemoryDumper.h"
@@ -138,7 +139,7 @@ void SmsDisUtils::GetDisassembly(DisassemblyInfo& info, string& out, uint32_t me
 	FastString str(settings->GetDebugConfig().UseLowerCaseDisassembly);
 
 	//The Mega Drive's Z80 shares this disassembler; labels live in its own address space
-	AddressInfo addrInfo { 0, info.GetCpuType() == CpuType::MdZ80 ? MemoryType::MdZ80Memory : MemoryType::SmsMemory };
+	AddressInfo addrInfo { 0, DebugUtilities::GetCpuMemoryType(info.GetCpuType()) };
 	auto getOperand = [&str, &addrInfo, labelManager](uint16_t addr) {
 		addrInfo.Address = addr;
 		string label = labelManager ? labelManager->GetLabel(addrInfo) : "";
@@ -333,6 +334,51 @@ EffectiveAddressInfo SmsDisUtils::GetEffectiveAddress(DisassemblyInfo& info, Sms
 		}
 	}
 
+	return {};
+}
+
+//For the Z80 of the other consoles (Mega Drive, arcade boards): the instruction isn't run
+EffectiveAddressInfo SmsDisUtils::GetEffectiveAddress(DisassemblyInfo& info, SmsCpuState& state)
+{
+	SmsOpInfo op = GetSmsOpInfo(info);
+	if(!op.Op) {
+		return {};
+	}
+
+	uint8_t opCode = op.ByteCode[0];
+	auto getWord = [](uint8_t low, uint8_t high) { return (uint16_t)(low | (high << 8)); };
+	if(op.IsEdPrefix) {
+		if((opCode & 0xC7) == 0x43) {
+			return EffectiveAddressInfo(getWord(op.ByteCode[1], op.ByteCode[2]), 2, false); //LD (nn),BC
+		} else if(opCode == 0x67 || opCode == 0x6F) {
+			return EffectiveAddressInfo(getWord(state.L, state.H), 1, true); //RRD, RLD
+		}
+		return {};
+	}
+
+	if(!op.IsCbPrefix) {
+		switch(opCode) {
+			case 0x02:
+			case 0x0A: return EffectiveAddressInfo(getWord(state.C, state.B), 1, true);
+			case 0x12:
+			case 0x1A: return EffectiveAddressInfo(getWord(state.E, state.D), 1, true);
+			case 0x22:
+			case 0x2A: return EffectiveAddressInfo(getWord(op.ByteCode[1], op.ByteCode[2]), 2, false);
+			case 0x32:
+			case 0x3A: return EffectiveAddressInfo(getWord(op.ByteCode[1], op.ByteCode[2]), 1, false);
+			case 0xE3: return EffectiveAddressInfo(state.SP, 2, true); //EX (SP),HL
+		}
+	}
+
+	bool isIndexed = op.HlType != HlRegType::HL;
+	if(op.IsCbPrefix ? ((opCode & 0x07) == 0x06 || isIndexed) : strchr(op.Op, 'x') != nullptr) {
+		if(!isIndexed) {
+			return EffectiveAddressInfo(getWord(state.L, state.H), 1, true);
+		}
+		int8_t offset = (int8_t)(op.IsCbPrefix ? op.IndexOffset : op.ByteCode[1]);
+		uint16_t base = op.HlType == HlRegType::IX ? getWord(state.IXL, state.IXH) : getWord(state.IYL, state.IYH);
+		return EffectiveAddressInfo((uint16_t)(base + offset), 1, true);
+	}
 	return {};
 }
 

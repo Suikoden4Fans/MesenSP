@@ -66,6 +66,11 @@ class MdDebugger final : public IDebugger
 	uint32_t _prevProgramCounter = 0;
 	uint8_t _prevOpSize = 0;
 
+	//Steps that aren't a number of instructions
+	uint64_t _stepClock = 0;
+	uint32_t _stepFrame = 0;
+	bool _hasStepFrame = false;
+
 	string _cdlFile;
 
 	uint32_t GetCurrentPc();
@@ -75,6 +80,7 @@ class MdDebugger final : public IDebugger
 	bool IsJumpToSub(uint16_t op);
 	bool IsReturn(uint16_t op);
 	void ProcessCallStackUpdates(AddressInfo& destAddr, uint32_t destPc, uint32_t sp);
+	void ProcessTimeSteps();
 	AddressInfo GetAbsoluteAddress(uint32_t addr);
 
 public:
@@ -92,6 +98,7 @@ public:
 
 	void Run() override;
 	void Step(int32_t stepCount, StepType type) override;
+	StepBackConfig GetStepBackConfig() override;
 
 	void SetProgramCounter(uint32_t addr, bool updateDebuggerOnly = false) override;
 	uint32_t GetProgramCounter(bool getInstPc) override;

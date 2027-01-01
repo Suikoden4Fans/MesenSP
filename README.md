@@ -7,6 +7,7 @@ SMS/Game Gear and WonderSwan. Super Mesen Plus also plays the games of these con
 
 | Console | Files (also in `.zip` and `.7z`) | BIOS |
 |---|---|---|
+| **Arcade: Capcom CPS1** | `.zip` with the name of MAME (`sf2.zip`) | not needed |
 | **Nintendo 64** | `.z64`, `.n64`, `.v64` | not needed |
 | **Sony PlayStation** | `.cue`, `.chd`, `.ccd`, `.m3u`, `.exe` (not zipped) | not needed for most games |
 | **Sega Dreamcast** | `.gdi`, `.cdi`, `.chd`, `.cue`, `.m3u` (not zipped) | not needed for most games |
@@ -27,13 +28,14 @@ Save states, rewind, movies, the memory viewer, memory search and the debugger w
 ## Where it comes from
 
 - **Shadow501** makes this version, which adds the Atari 2600, Atari 7800, Atari Lynx, Nintendo DS, Sega Saturn, Sega Dreamcast, Sony
-  PlayStation and Nintendo 64, with the projects below.
+  PlayStation, Nintendo 64 and the arcade games of Capcom's CPS1, with the projects below.
 - **[Mesen](https://github.com/SourMesen/Mesen2)**, by Sour, and **[MesenCE](https://github.com/nesdev-org/MesenCE)** (Mesen Community
   Edition), by its contributors: the emulator, with its other consoles.
 - **[bgyss/MesenCE](https://github.com/bgyss/MesenCE)**, by Brian Gyss: the Genesis, Sega CD and 32X, and many of the tests. It's an
   example of developing an emulator with the assistance of an AI (LLM), backed by automated differential testing, sanitizers and formal
   verification (TLA+). This version is based on it, and was developed in the same way.
-- **[ares](https://github.com/ares-emulator/ares)** with **[paraLLEl-RDP](https://github.com/Themaister/parallel-rdp)** (Nintendo 64),
+- **[MAME](https://github.com/mamedev/mame)** (arcade games), **[ares](https://github.com/ares-emulator/ares)** with
+  **[paraLLEl-RDP](https://github.com/Themaister/parallel-rdp)** (Nintendo 64),
   **[Mednafen](https://mednafen.github.io)** (Sony PlayStation and Sega Saturn), **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux)**
   (the built-in BIOS of the PlayStation), **[Flycast](https://github.com/flyinghead/flycast)** (Sega Dreamcast),
   **[Beetle Saturn](https://github.com/libretro/beetle-saturn-libretro)** (Sega Saturn),
@@ -100,6 +102,27 @@ ROMs otherwise.
   [md-oracle-testing-strategy.md](docs/research/md-oracle-testing-strategy.md).
 - What is still missing compared with Genesis Plus GX, BlastEm and ares:
   [md-feature-parity.md](docs/research/md-feature-parity.md).
+
+## Arcade games: Capcom CPS1 (this fork)
+
+Games like Street Fighter II, Final Fight, Ghouls'n Ghosts, 1941, Captain Commando, The King of Dragons, Cadillacs and Dinosaurs, or The Punisher, in
+all their versions that work in MAME (227). Open the `.zip` file of the game, with the name that it has in MAME (`sf2.zip`, `ffight.zip`). Don't
+unpack it. A version of a game that only has some of the files (`sf2j.zip`) also needs the file of the main version (`sf2.zip`) in the same folder.
+No BIOS is needed.
+
+- **Emulation:** the 68000 and the Z80, the picture chips (CPS-A and CPS-B, with the differences of each game, ported from
+  [MAME](https://github.com/mamedev/mame)), and the sound: YM2151 with OKI 6295, or QSound in stereo. The pictures of test programs are the same as MAME's for
+  all the versions.
+- **Input:** up to 4 players, with the buttons of each game. 5 is the coin, and 1 is start. The dials of Forgotten Worlds have two keys. You can
+  change the keys in Settings → Arcade → Input.
+- **Switches:** difficulty, lives, free play... with their names: Game → Game Settings.
+- **Picture:** 4:3 like on the real screen, or the exact pixels. Vertical games are turned by themselves.
+- **Tools:** cheats, save states, rewind, movies, Lua, and the debugger for both processors: breakpoints, steps (also backwards for the 68000),
+  disassembly with the names of the board's registers, call stack, trace logger, profiler, watch, memory viewer (with freeze and unfreeze) and memory
+  search.
+- **Not yet:** other boards (CPS2 and CPS3, Neo Geo...), and the windows for tiles, sprites, colors, events and registers in the debugger.
+
+Every test, with its sources: [arcade-verification-findings.md](docs/research/arcade-verification-findings.md).
 
 ## Nintendo 64 (this fork)
 

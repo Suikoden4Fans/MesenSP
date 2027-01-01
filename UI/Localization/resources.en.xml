@@ -2178,6 +2178,8 @@
 		</Form>
 	</Forms>
 	<Messages>
+		<Message ID="ArcadeNeedsMainVersion">{0} only has the files that are different from the main version of the game.&#xA;&#xA;Put {1} in the same folder, then open {0} again.</Message>
+		<Message ID="ArcadeMissingFiles">{0} isn't complete: files of the game are missing.&#xA;&#xA;Missing: {2}&#xA;&#xA;The .zip file has to be for a current version of MAME.</Message>
 		<Message ID="LastSession">Last Session</Message>
 		<Message ID="AutoSave">Auto-save</Message>
 		<Message ID="SlotNumber">Slot #{0}</Message>

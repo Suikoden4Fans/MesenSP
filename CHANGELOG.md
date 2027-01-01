@@ -5,6 +5,33 @@ Changes in Super Mesen Plus (Suikoden4Fans/MesenSP on GitHub) since upstream Mes
 findings log that holds its evidence: the reproduction, the source for the intended behaviour, and
 the test that keeps it fixed.
 
+## 2.2.1.10
+
+### Added
+
+- **Arcade games: Capcom CPS1** ([findings](docs/research/arcade-verification-findings.md)), with parts of [MAME](https://github.com/mamedev/mame):
+  - 227 versions of the games, as `.zip` files with the names and the files of MAME. A version that only has some of the files also needs the file of the
+    main version in the same folder; a message says which one. No BIOS.
+  - The sound of all the boards (YM2151 and OKI 6295, or QSound in stereo), the encrypted ones, and the copies with other chips.
+  - Joysticks with up to 6 buttons for 4 players, the dials of Forgotten Worlds, the handle of Magical Pumpkin, coins, service button, and the switches
+    with their names (Game → Game Settings).
+  - The picture has the shape of the real screen (4:3), and vertical games are turned. The scores are saved for the games that did it.
+  - Save states, rewind, movies, and cheats (address and value).
+  - Memory viewer with freeze and unfreeze, and memory search.
+  - Debugger for the 68000 and the Z80: breakpoints with conditions, steps (also backwards for the 68000), steps by line and frame, disassembly, names for
+    the board's registers, call stack, trace logger, profiler, watch and Lua.
+- Genesis, Sega CD, 32X: a new disassembler for the 68000, with the registers in the addresses, labels, and the addresses and values beside the instructions
+  ([findings](docs/research/md-verification-findings.md), C25). The sound processor of the Saturn uses it, too.
+- Genesis: "step back", and names for the registers of the picture, sound and input chips.
+
+### Fixed
+
+- Debugger of the Genesis and the Sega CD ([findings](docs/research/md-verification-findings.md), C23 to C26):
+  - Breakpoints on instructions stopped one instruction too early, and also for instructions that were only read, but not run.
+  - `BSR.W`, `BRA.W` and the conditional branches with a word were shown with a wrong size: "step over" and the call stack didn't work for them.
+  - Steps by frame and line, and "run to interrupt", only ran one instruction.
+  - Breakpoints on an odd address didn't stop for 16-bit values.
+
 ## 2.2.1.9
 
 (Version 2.2.1.8 was only for tests.)

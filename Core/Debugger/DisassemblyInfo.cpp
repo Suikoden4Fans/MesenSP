@@ -174,8 +174,16 @@ EffectiveAddressInfo DisassemblyInfo::GetEffectiveAddress(Debugger* debugger, vo
 		case CpuType::McdM68k:
 		case CpuType::SaturnM68k:
 		case CpuType::ArcadeZ80:
-		case CpuType::MdZ80:
-			return {};
+		case CpuType::MdZ80: {
+			bool isZ80 = _cpuType == CpuType::ArcadeZ80 || _cpuType == CpuType::MdZ80;
+			EffectiveAddressInfo result = isZ80 ? SmsDisUtils::GetEffectiveAddress(*this, *(SmsCpuState*)cpuState) : MdDisUtils::GetEffectiveAddress(*this, *(MdM68kState*)cpuState);
+			AddressInfo address = { (int32_t)result.Address, DebugUtilities::GetCpuMemoryType(_cpuType) };
+			if(result.Address >= 0 && debugger->GetAbsoluteAddress(address).Address < 0) {
+				//The debugger can't read the console's registers
+				result.ValueSize = 0;
+			}
+			return result;
+		}
 
 		case CpuType::M32xMaster:
 		case CpuType::M32xSlave:

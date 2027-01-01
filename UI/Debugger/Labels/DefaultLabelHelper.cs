@@ -48,6 +48,10 @@ namespace Mesen.Debugger.Labels
 				SetPsxDefaultLabels();
 			} else if(cpuTypes.Contains(CpuType.N64)) {
 				SetN64DefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.MdM68k)) {
+				SetMdDefaultLabels();
+			} else if(cpuTypes.Contains(CpuType.ArcadeM68k)) {
+				SetArcadeDefaultLabels();
 			}
 		}
 
@@ -1922,6 +1926,83 @@ namespace Mesen.Debugger.Labels
 			//64 bytes: questions for the controllers and their answers
 			AddLabel(MemoryType.N64PifRam, 0, 0x3F, "PIF_RAM", "Controllers: Commands and Answers");
 			AddLabel(MemoryType.N64PifRam, 0x3F, 1, "PIF_CONTROL", "Controllers: Control");
+		}
+
+		private static void SetMdDefaultLabels()
+		{
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddLabel(MemoryType.MdMemory, addr, length, label, desc);
+
+			addLabel(0xC00000, 4, "VDP_DATA", "VDP: Data");
+			addLabel(0xC00004, 4, "VDP_CTRL", "VDP: Control and Status");
+			addLabel(0xC00008, 2, "VDP_HV", "VDP: Position of the Picture");
+			addLabel(0xC00011, 1, "PSG", "PSG Sound Chip");
+
+			addLabel(0xA04000, 1, "YM2612_A0", "YM2612: Address (Channels 1-3)");
+			addLabel(0xA04001, 1, "YM2612_D0", "YM2612: Data (Channels 1-3)");
+			addLabel(0xA04002, 1, "YM2612_A1", "YM2612: Address (Channels 4-6)");
+			addLabel(0xA04003, 1, "YM2612_D1", "YM2612: Data (Channels 4-6)");
+
+			addLabel(0xA10000, 2, "IO_VERSION", "Version of the Console");
+			addLabel(0xA10002, 2, "IO_DATA1", "Controller 1: Data");
+			addLabel(0xA10004, 2, "IO_DATA2", "Controller 2: Data");
+			addLabel(0xA10006, 2, "IO_DATA3", "Expansion Port: Data");
+			addLabel(0xA10008, 2, "IO_CTRL1", "Controller 1: Control");
+			addLabel(0xA1000A, 2, "IO_CTRL2", "Controller 2: Control");
+			addLabel(0xA1000C, 2, "IO_CTRL3", "Expansion Port: Control");
+
+			addLabel(0xA11100, 2, "Z80_BUSREQ", "Z80: Stop (Bus Request)");
+			addLabel(0xA11200, 2, "Z80_RESET", "Z80: Reset");
+			addLabel(0xA130F1, 1, "SRAM_CTRL", "Save RAM: On/Off");
+			addLabel(0xA14000, 4, "TMSS", "\"SEGA\" Is Written Here");
+		}
+
+		//Capcom CPS1
+		private static void SetArcadeDefaultLabels()
+		{
+			Action<uint, uint, string, string> addLabel = (addr, length, label, desc) => AddLabel(MemoryType.ArcadeMemory, addr, length, label, desc);
+			Action<uint, string, string> addSoundLabel = (addr, label, desc) => AddLabel(MemoryType.ArcadeZ80Memory, addr, 1, label, desc);
+
+			addLabel(0x800000, 2, "IN1_PLAYERS", "Joysticks and Buttons of Both Players");
+			addLabel(0x800018, 2, "IN0_COINS", "Coins, Start, and the Buttons Inside of the Machine");
+			addLabel(0x80001A, 2, "DSWA", "Switches A");
+			addLabel(0x80001C, 2, "DSWB", "Switches B");
+			addLabel(0x80001E, 2, "DSWC", "Switches C");
+			addLabel(0x800030, 2, "COIN_CTRL", "Coin Counters and Locks");
+
+			string[] chipA = [
+				"OBJ_BASE", "SCROLL1_BASE", "SCROLL2_BASE", "SCROLL3_BASE", "OTHER_BASE", "PALETTE_BASE",
+				"SCROLL1_X", "SCROLL1_Y", "SCROLL2_X", "SCROLL2_Y", "SCROLL3_X", "SCROLL3_Y",
+				"STARS1_X", "STARS1_Y", "STARS2_X", "STARS2_Y", "ROWSCROLL_OFFSET", "VIDEO_CTRL"
+			];
+			for(uint i = 0; i < chipA.Length; i++) {
+				addLabel(0x800100 + i * 2, 2, chipA[i], "CPS-A Chip");
+			}
+			for(uint i = 0; i < 0x20; i++) {
+				//The addresses of the layers, the priorities and the protection aren't the same in all the games
+				addLabel(0x800140 + i * 2, 2, "CPSB_" + (i * 2).ToString("X2"), "CPS-B Chip");
+			}
+
+			if(DebugApi.GetMemorySize(MemoryType.ArcadeSharedRam) > 0) {
+				//Boards with QSound
+				addLabel(0xF1C000, 2, "IN2_PLAYER3", "Joystick and Buttons of Player 3");
+				addLabel(0xF1C002, 2, "IN3_PLAYER4", "Joystick and Buttons of Player 4");
+				addLabel(0xF1C006, 2, "EEPROM_PORT", "EEPROM");
+				addSoundLabel(0xD000, "QSOUND_DATA_H", "QSound: Value (High Byte)");
+				addSoundLabel(0xD001, "QSOUND_DATA_L", "QSound: Value (Low Byte)");
+				addSoundLabel(0xD002, "QSOUND_REG", "QSound: Number of the Register");
+				addSoundLabel(0xD003, "ROM_BANK", "Part of the Program at $8000");
+				addSoundLabel(0xD007, "QSOUND_STATUS", "QSound: Status");
+			} else {
+				addLabel(0x800180, 2, "SOUND_CMD", "Command for the Z80");
+				addLabel(0x800188, 2, "SOUND_FADE", "Fade for the Z80");
+				addSoundLabel(0xF000, "YM2151_ADDR", "YM2151: Address");
+				addSoundLabel(0xF001, "YM2151_DATA", "YM2151: Data and Status");
+				addSoundLabel(0xF002, "OKI6295", "OKI 6295: Command and Status");
+				addSoundLabel(0xF004, "ROM_BANK", "Part of the Program at $8000");
+				addSoundLabel(0xF006, "OKI_RATE", "OKI 6295: Sample Rate");
+				addSoundLabel(0xF008, "CMD_IN", "Command of the 68000");
+				addSoundLabel(0xF00A, "FADE_IN", "Fade of the 68000");
+			}
 		}
 
 		private static void SetPsxDefaultLabels()

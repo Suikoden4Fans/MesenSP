@@ -796,7 +796,7 @@ template<u32 Size> auto M68000::instructionMOVEM_TO_REG(EffectiveAddress from) -
 
     if(from.mode == AddressRegisterIndirectWithPreDecrement) addr -= bytes<Size>();
     //MesenCE: PC-relative operands are read from program space
-    if(from.mode == ProgramCounterIndirectWithDisplacement || from.mode == ProgramCounterIndirectWithIndex) access = Access::Program;
+    if(from.mode == ProgramCounterIndirectWithDisplacement || from.mode == ProgramCounterIndirectWithIndex) access = Access::ProgramData;
     auto data = read<Size>(addr);
     access = Access::Data;
     data = sign<Size>(data);

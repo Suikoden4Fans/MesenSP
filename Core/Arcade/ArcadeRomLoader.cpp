@@ -144,6 +144,15 @@ bool ArcadeRomLoader::LoadRegions(ArcadeRomSet& set, unordered_map<string, vecto
 	return true;
 }
 
+string ArcadeRomLoader::_lastError;
+
+string ArcadeRomLoader::TakeLastError()
+{
+	string error = std::move(_lastError);
+	_lastError.clear();
+	return error;
+}
+
 unique_ptr<ArcadeRomSet> ArcadeRomLoader::Load(const string& path, bool& isArcadeGame)
 {
 	Archive archives[2];
@@ -215,11 +224,8 @@ unique_ptr<ArcadeRomSet> ArcadeRomLoader::Load(const string& path, bool& isArcad
 			list += (list.empty() ? "" : ", ") + file;
 		}
 		MessageManager::Log("Missing files: " + list + (isMainVersion ? "" : string(" (main version: ") + match.Game->Parent + ".zip)"));
-		if(!isMainVersion && archives[1].Files.empty()) {
-			MessageManager::DisplayMessage("Error", "ArcadeNeedsMainVersion", string(match.Game->Parent) + ".zip");
-		} else {
-			MessageManager::DisplayMessage("Error", "ArcadeMissingFiles", std::to_string(missingFiles.size()), missingFiles[0]);
-		}
+		bool needsMainVersion = !isMainVersion && archives[1].Files.empty();
+		_lastError = FolderUtilities::GetFilename(path, true) + "\t" + (needsMainVersion ? string(match.Game->Parent) + ".zip" : "") + "\t" + list;
 		return nullptr;
 	}
 

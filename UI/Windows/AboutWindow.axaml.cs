@@ -80,6 +80,8 @@ namespace Mesen.Windows
 				new("OpenBIOS (PCSX-Redux)", "PCSX-Redux authors", "MIT", "https://github.com/grumpycoders/pcsx-redux"),
 				new("ares (Nintendo 64)", "ares team, Near", "ISC", "https://github.com/ares-emulator/ares"),
 				new("paraLLEl-RDP", "Hans-Kristian Arntzen", "MIT", "https://github.com/Themaister/parallel-rdp"),
+				new("MAME (Capcom CPS1, OKI 6295)", "Paul Leaman, Nicola Salmoria, Andrew Gardner, Aaron Giles", "BSD 3-clause", "https://github.com/mamedev/mame"),
+				new("QSound emulation", "superctr, Valley Bell", "BSD 3-clause", "https://github.com/ValleyBell/qsound-hle"),
 				new("Granite", "Hans-Kristian Arntzen", "MIT", "https://github.com/Themaister/Granite"),
 				new("volk", "Arseny Kapoulkine", "MIT", "https://github.com/zeux/volk"),
 				new("sljit", "Zoltan Herczeg", "BSD 2-clause", "https://github.com/zherczeg/sljit"),
@@ -107,7 +109,7 @@ namespace Mesen.Windows
 				new("FrankenGraphics", "", "Mesen icon", "https://www.patreon.com/frankengraphics"),
 				new("Mighty Mo", "", "Cheat DB", ""),
 				new("Brian Gyss (Mega Drive, Sega CD, 32X)", "Brian Gyss", "GPL3", "https://github.com/bgyss/MesenCE"),
-				new("Shadow501 (Atari 2600, 7800, Lynx, NDS, Saturn, Dreamcast, PlayStation, Nintendo 64)", "Shadow501", "GPL3", "https://github.com/Suikoden4Fans/MesenSP"),
+				new("Shadow501 (Atari 2600, 7800, Lynx, NDS, Saturn, Dreamcast, PlayStation, Nintendo 64, Arcade CPS1)", "Shadow501", "GPL3", "https://github.com/Suikoden4Fans/MesenSP"),
 				new("Mesen (Sour)", "Sour", "GPL3", "https://github.com/SourMesen/Mesen2"),
 				new("Mesen Community Edition", "", "GPL3", "https://github.com/nesdev-org/MesenCE"),
 			};

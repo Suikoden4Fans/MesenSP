@@ -43,10 +43,16 @@ private:
 	static bool LoadRegions(ArcadeRomSet& set, unordered_map<string, vector<uint8_t>>& files);
 	static string GetFileKey(const ArcadeRomPart& file);
 
+	static string _lastError;
+
 public:
 	//Returns the name of the game in this file, or an empty string
 	static string GetGameTitle(ArchiveReader& reader, const string& path);
 
-	//Returns null when the file isn't an arcade game
+	//Returns null when the file isn't an arcade game, or when files are missing
 	static unique_ptr<ArcadeRomSet> Load(const string& path, bool& isArcadeGame);
+
+	//Why the last game couldn't be loaded (and forgets it): its file, the file of the main version if it's the one that is missing, and the
+	//missing files, separated by tabs. Empty if there was no error.
+	static string TakeLastError();
 };

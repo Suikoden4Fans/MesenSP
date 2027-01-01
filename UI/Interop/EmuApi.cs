@@ -114,6 +114,16 @@ namespace Mesen.Interop
 			}
 		}
 
+		[DllImport(DllPath, EntryPoint = "GetArcadeLoadError")] private static extern void GetArcadeLoadErrorWrapper(IntPtr outError, Int32 maxLength);
+		public unsafe static string GetArcadeLoadError()
+		{
+			byte[] error = new byte[10000];
+			fixed(byte* ptr = error) {
+				GetArcadeLoadErrorWrapper((IntPtr)ptr, error.Length);
+				return Utf8Utilities.PtrToStringUtf8((IntPtr)ptr);
+			}
+		}
+
 		[DllImport(DllPath)] public static extern void SaveState(UInt32 stateIndex);
 		[DllImport(DllPath)] public static extern void LoadState(UInt32 stateIndex);
 		[DllImport(DllPath)] public static extern void SaveStateFile([MarshalAs(UnmanagedType.LPUTF8Str)] string filepath, [MarshalAs(UnmanagedType.I1)] bool compress = true);

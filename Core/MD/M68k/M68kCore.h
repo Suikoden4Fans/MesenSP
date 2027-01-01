@@ -13,8 +13,9 @@
 enum class M68kAccess : uint8_t
 {
 	Data,
-	Program,
+	Program, //Words of the program, which the processor reads in advance
 	Tas,
+	ProgramData, //Values with a PC-relative address: also read from the program space
 };
 
 struct M68kRegisters
@@ -64,6 +65,9 @@ public:
 
 	M68kRegisters GetRegisters() const;
 	void SetRegisters(const M68kRegisters& regs);
+
+	//Reads the words of the next instruction again (e.g. when the user has changed the program in the debugger)
+	void ReloadPrefetch();
 	uint32_t GetInstructionPc() const { return (uint32_t)r.pc - 4; }
 	bool IsStopped() const { return r.stop; }
 	bool IsHalted() const { return _halted; }

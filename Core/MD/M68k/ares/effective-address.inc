@@ -134,7 +134,7 @@ template<u32 Size, bool hold, bool fast> auto M68000::read(EffectiveAddress& ea)
   if(hold) ea.held = true;
   //MesenCE: PC-relative operands are read from program space
   if(ea.mode == ProgramCounterIndirectWithDisplacement || ea.mode == ProgramCounterIndirectWithIndex) {
-    access = Access::Program;
+    access = Access::ProgramData;
     auto data = read<Size>(ea.address);
     access = Access::Data;
     return data;

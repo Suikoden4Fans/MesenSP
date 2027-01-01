@@ -771,6 +771,53 @@ MALLOC_PERTURB_=170 MallocPreScribble=1 bin/n64-check programs bin/n64 tests/N64
 bin/n64-check features bin/n64
 '''
 
+[tasks."test:arcade"]
+description = "Arcade games: 217 generated CPS1 games (pictures, registers, sound, EEPROM, interrupts) vs the results that matched MAME, also with the debugger; files, controls, switches, cheats, frozen memory, memory viewer, saved data, debugger; save-state round trip"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p bin
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+rm -rf bin/arcade-tests
+python3 tests/Arcade/gen.py bin/arcade-tests
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/arcade-check/check.cpp "$lib" -pthread -o bin/arcade-check
+bin/arcade-check programs bin/arcade-tests tests/Arcade/expected.txt
+bin/arcade-check features bin/arcade-tests
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/savestate-roundtrip/roundtrip.cpp "$lib" -pthread -o bin/savestate-roundtrip
+bin/savestate-roundtrip bin/arcade-tests/checks bin/arcade-tests/qsound bin/arcade-tests/eeprom bin/arcade-tests/raster bin/arcade-tests/sound
+'''
+
+[tasks."test:md-debugger"]
+description = "Mega Drive: the debugger of the 68000 and the Z80, used like the application's windows do (steps, call stack, breakpoints, lines and frames, states, steps back, trace logger, disassembly, scripts)"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p bin
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/md-debugger-check/check.cpp "$lib" -pthread -o bin/md-debugger-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/md-debugger-check tests/MD/debugger/debug.md
+'''
+
+[tasks."test:m68k-disassembler"]
+description = "The debugger's disassembler for the 68000 (Mega Drive, Sega CD, Saturn, arcade): text of all the instructions, sizes and addresses vs the processor itself; addresses that are shown for the Z80"
+depends = ["core"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p bin
+objdir=$(ls -d InteropDLL/obj.* | head -1)
+lib=$(ls "$objdir"/MesenCore.* | head -1)
+clang++ -std=c++17 -O2 -Wno-undefined-inline -I. -ICore -IUtilities tools/m68k-disassembler-check/check.cpp "$lib" -pthread -o bin/m68k-disassembler-check
+export DYLD_FALLBACK_LIBRARY_PATH="$PWD/$objdir" LD_LIBRARY_PATH="$PWD/$objdir"
+bin/m68k-disassembler-check tests/MD/disassembler/expected.txt
+'''
+
 [tasks."test:md-xarch"]
 description = "Mega Drive: byte-identical captures and cross-loadable states between this build and another (e.g. x86-64) runner: mise run test:md-xarch -- <other mesen-headless>"
 depends = ["headless"]

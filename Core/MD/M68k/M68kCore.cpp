@@ -97,6 +97,9 @@ void M68kCore::Step()
 			OnInterruptTaken(originalPc, (uint32_t)r.pc - 4);
 			return;
 		}
+		if(!r.stop) {
+			OnInstructionStart(); //(The debugger can change the registers and the next instruction)
+		}
 		_instructionStart = (uint32_t)r.pc - 4;
 		faultMode = 0;
 		faultUpdate.pending = false;
@@ -105,9 +108,6 @@ void M68kCore::Step()
 		irLatch = r.ir; // the opcode about to run (r.ird is loaded by instruction())
 		fetchFault = false;
 		_ccrAtStart = readCCR();
-		if(!r.stop) {
-			OnInstructionStart();
-		}
 		instruction();
 	} catch(const AddressErrorAbort& ae) {
 		try {
@@ -123,7 +123,7 @@ void M68kCore::Step()
 auto M68kCore::addressError(bool write, n32 address, bool upper, bool lower) -> void
 {
 	AddressErrorCycle(write, address, upper, lower);
-	throw AddressErrorAbort { (uint32_t)address, write, access == Access::Program };
+	throw AddressErrorAbort { (uint32_t)address, write, access == Access::Program || access == Access::ProgramData };
 }
 
 void M68kCore::AddressErrorException(const AddressErrorInfo& info)
@@ -260,6 +260,13 @@ void M68kCore::SetRegisters(const M68kRegisters& st)
 	r.irc = st.Irc;
 	r.stop = st.Stopped;
 	_halted = false;
+}
+
+void M68kCore::ReloadPrefetch()
+{
+	uint32_t pc = GetInstructionPc();
+	r.ir = Peek(pc & 0xFFFFFE);
+	r.irc = Peek((pc + 2) & 0xFFFFFE);
 }
 
 std::string M68kCore::Disassemble(uint32_t pc, uint32_t& size)

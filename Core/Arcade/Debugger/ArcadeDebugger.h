@@ -63,7 +63,7 @@ private:
 
 	uint32_t GetCurrentPc();
 	uint32_t GetStackPointer();
-	uint8_t GetOpSize(uint32_t pc);
+	uint8_t GetOpSize(uint16_t opCode, uint32_t pc);
 	uint16_t ReadOpCode(uint32_t pc);
 	bool IsJumpToSub(uint16_t opCode);
 	bool IsReturn(uint16_t opCode);
@@ -79,8 +79,8 @@ public:
 	void Reset() override;
 
 	void ProcessInstruction();
-	void ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType type);
-	void ProcessWrite(uint32_t addr, uint32_t value, MemoryOperationType type);
+	template<uint8_t accessWidth> void ProcessRead(uint32_t addr, uint32_t value, MemoryOperationType type);
+	template<uint8_t accessWidth> void ProcessWrite(uint32_t addr, uint32_t value, MemoryOperationType type);
 	void ProcessInterrupt(uint32_t originalPc, uint32_t currentPc, bool forNmi) override;
 	void ProcessEndOfFrame();
 

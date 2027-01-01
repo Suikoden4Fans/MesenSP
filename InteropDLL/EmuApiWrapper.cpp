@@ -204,6 +204,12 @@ extern "C"
 		StringUtilities::CopyToBuffer(arcade ? arcade->GetDescription() : "", outBuffer, maxLength);
 	}
 
+	//Why LoadRom() couldn't open an arcade game (see ArcadeRomLoader::TakeLastError)
+	DllExport void __stdcall GetArcadeLoadError(char* outBuffer, uint32_t maxLength)
+	{
+		StringUtilities::CopyToBuffer(ArcadeRomLoader::TakeLastError(), outBuffer, maxLength);
+	}
+
 	DllExport void __stdcall GetArchiveRomList(char* filename, char* outBuffer, uint32_t maxLength)
 	{
 		std::ostringstream out;

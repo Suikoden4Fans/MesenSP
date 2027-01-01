@@ -118,6 +118,9 @@ BSD 3-clause License
 ====================================================================================================
 
 - MAME (colors of the Atari 7800): Copyright (c) Dan Boris, Fabio Priuli, Mike Saarna, Robert Tuccitto
+- MAME (arcade games): Copyright (c) Paul Leaman (Capcom CPS1), Nicola Salmoria (Kabuki), Andrew Gardner, Aaron Giles (OKI 6295), superctr,
+  Valley Bell (QSound). https://github.com/mamedev/mame
+- ymfm (sound chips): Copyright (c) 2021, Aaron Giles. All rights reserved. https://github.com/aaronsgiles/ymfm
 - Xbyak (used by Flycast): Copyright (c) 2007 MITSUNARI Shigeo. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the

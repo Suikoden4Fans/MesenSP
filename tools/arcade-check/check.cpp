@@ -342,7 +342,8 @@ private:
 			test.Load(_folder / "alone/sf2j.zip");
 		}
 		string log = MessageManager::GetLog();
-		Check("files of the main version are missing: message", log.find("Missing files") != string::npos && log.find("sf2.zip") != string::npos);
+		string error = ArcadeRomLoader::TakeLastError();
+		Check("files of the main version are missing: message", log.find("Missing files") != string::npos && error.find("sf2j.zip\tsf2.zip\t") == 0 && ArcadeRomLoader::TakeLastError().empty());
 
 		TestConsole test;
 		bool ok = !test.Load(_folder / "versions/sf2qp1.zip");
@@ -793,7 +794,9 @@ public:
 			CheckBattery();
 		}
 		if(has("debugger")) {
-			DebuggerChecker(_folder, [&](string name, bool ok) { Check(name, ok); }).Run();
+			for(string game : { "sf2", "dino" }) {
+				CheckDebugger(_folder, game, [&](string name, bool ok) { Check(name, ok); });
+			}
 		}
 		std::cout << (_failures ? std::to_string(_failures) + " failed\n" : "all passed\n");
 		return _failures ? 1 : 0;

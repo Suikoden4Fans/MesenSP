@@ -52,9 +52,26 @@ namespace Mesen.Utilities
 				if(EmuApi.LoadRom(romPath, patchPath)) {
 					ConfigManager.Config.RecentFiles.AddRecentFile(romPath, patchPath);
 					ConfigManager.Config.Save();
+				} else {
+					ShowArcadeError();
 				}
 				ShowSelectionOnScreenAfterError();
 			});
+		}
+
+		//Arcade games: the other versions of a game also need the .zip file of its main version
+		private static void ShowArcadeError()
+		{
+			string[] error = EmuApi.GetArcadeLoadError().Split('\t');
+			if(error.Length == 3) {
+				string[] files = error[2].Split(", ");
+				if(files.Length > 12) {
+					error[2] = string.Join(", ", files.Take(12)) + "...";
+				}
+				Dispatcher.UIThread.Post(() => {
+					MesenMsgBox.Show(ApplicationHelper.GetMainWindow(), error[1].Length > 0 ? "ArcadeNeedsMainVersion" : "ArcadeMissingFiles", MessageBoxButtons.OK, MessageBoxIcon.Error, error);
+				});
+			}
 		}
 
 		public static void LoadRecentGame(string filename, bool forceLoadState)

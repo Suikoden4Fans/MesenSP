@@ -2064,3 +2064,42 @@ Mega Drive: 11 of 1,130 flagged, 8 reviewed. Sega CD 3 of 30, 32X 0 of 40.
 - **Cause:** the 68000 and the Z80 each had their own code/data log of the ROM, and the windows read the last one, the Z80's. The two SH-2
   also had two logs of the SDRAM.
 - **Fix:** both processors use the same log (`_cdl` in `MdDebugger` and `Sh2Debugger`), like the 65816 and the SA-1 of the SNES.
+
+## C23: breakpoints on instructions stopped too early (fixed) (2027-01-01)
+
+- **Reproduction:** `mise run test:md-debugger` (new: the debugger is used like the application's windows do, with the program `tests/MD/debugger/debug.md`).
+  A breakpoint on an instruction stopped at the instruction before it. It also stopped when the code was only read, but not run, like the one after a jump.
+- **Cause:** the 68000 reads 2 words of the program in advance (M68000 User's Manual, prefetch). Each of these reads counted as an execution, also for the code/data
+  log and the counters of the memory viewer.
+- **Fix:** `MdDebugger::ProcessRead` ignores these reads. `ProcessInstruction` marks the words of the instruction that is run. Values that are read with a
+  PC-relative address also come from the program space: they have their own kind of access now (`M68kAccess::ProgramData`), and are reads of data for
+  the debugger (breakpoints, scripts, log).
+- The same for the 68000 of the Sega CD and of the arcade boards.
+
+## C24: BSR, BRA and the conditional branches with a word (fixed) (2027-01-01)
+
+- **Reproduction:** `bsr.w` to `$0004E6` at `$00049C` was shown as `BSR $00049E`, and its second word as another instruction. "Step over" never stopped after the call, and the
+  call stack had a wrong return address.
+- **Cause:** the disassembler of ares goes back over the word of these branches after reading it: the instruction had 2 bytes instead of 4.
+- **Fix:** see C25.
+
+## C25: a new disassembler for the 68000 (2027-01-01)
+
+- **Problem:** ares' disassembler writes the addresses that the registers contain when the instruction is run, but here it only had the instruction: `move.w $10(a5),d0` was shown
+  as `MOVE.W ($000010),D0`, without the register. The list of `movem.l d0/a0,-(a7)` was the one for the other order (`D7/A7`). Labels weren't used, and there were no
+  addresses and values beside the instructions.
+- **Change:** `MdDisUtils` is written for the debugger, with Motorola's syntax: `MOVE.W $10(A5),D0`, `JSR (MyFunction).L`, `BNE.S $000512`. The size of an instruction
+  comes from a table: nothing is decoded twice. Used for the Mega Drive, the Sega CD, the Saturn's sound processor and the arcade boards. The Z80 of the Mega Drive and the arcade
+  boards also shows its addresses and values (`SmsDisUtils`).
+- **Check:** `mise run test:m68k-disassembler`. Each of the 65,536 instructions was written 6 times with random parameters: the text is the same as the one of GNU binutils
+  (`objdump -m m68k:68000`, in its own syntax), except for the numbers of bits above 127, which it shows as negative. Then the processor itself (`M68kCore`) runs each
+  instruction with random registers: 166,742 sizes and 123,454 addresses are the ones that it uses, and the same instructions are illegal. The Z80's addresses
+  are the same as the ones of the Master System's debugger, which runs the instruction.
+
+## C26: steps that only ran one instruction, and the second byte of each word (fixed) (2027-01-01)
+
+- **Reproduction:** `test:md-debugger`. "Run one frame", "Run one scanline", "Break on scanline" and "Run to IRQ" only ran one instruction. A breakpoint on an odd address
+  didn't stop when a word was written there, and the memory viewer only marked the first byte of each word.
+- **Fix:** these steps exist now, with "step back" for the 68000. The size of each access is used for the breakpoints, the log and the counters. `TRAP` is a call: step over, step
+  out and the call stack know it. When the user changes the next instruction in the memory viewer, the processor reads it again.
+- **Names:** the disassembly shows the names of the VDP's, the controllers' and the sound chips' registers.

@@ -55,6 +55,16 @@ Nintendo: they start with libdragon's boot program (public domain). After a chan
 `gcc-12-mipsel-linux-gnu`), then `bin/n64-check programs bin/n64 tests/N64/expected.txt --record`. The graphics card draws the pictures, with
 results that don't depend on its type: this needs Vulkan (Mesa's software driver, `mesa-vulkan-drivers`, is enough).
 
+`Arcade/` is for the arcade games (`mise run test:arcade`): `gen.py` makes 217 CPS1 games with the names and the files of real ones, but with this project's
+programs (`main`, `sound`, `qsound` and `debug`: assembled by `build.sh`, which needs binutils for the 68000 and `pasmo`, and stored here) and random pictures.
+They were recorded when MAME gave the same results. After a change: `bin/arcade-check programs bin/arcade-tests tests/Arcade/expected.txt --record`, and say in
+`docs/research/arcade-verification-findings.md` why the new results are right.
+
+`MD/debugger/debug.md` is the same program for the Mega Drive's debugger (`mise run test:md-debugger`, `MEGADRIVE=1 tests/Arcade/build.sh`), and
+`MD/disassembler/expected.txt` holds the checksums of the text of all the 68000's instructions (`mise run test:m68k-disassembler`). After a change in the style,
+compare it with GNU binutils again (see C25 in `docs/research/md-verification-findings.md`), then `bin/m68k-disassembler-check
+tests/MD/disassembler/expected.txt --record`.
+
 ## Working with the tests
 
 | Task | What it does |

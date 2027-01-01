@@ -170,7 +170,8 @@ void Disassembler::InvalidateCache(AddressInfo addrInfo, CpuType type)
 {
 	if(addrInfo.Address >= 0) {
 		DisassemblerSource& src = GetSource(addrInfo.Type);
-		for(int i = 0; i < 4; i++) {
+		bool isM68k = type == CpuType::MdM68k || type == CpuType::McdM68k || type == CpuType::SaturnM68k || type == CpuType::ArcadeM68k;
+		for(int i = 0, size = isM68k ? 10 : 4; i < size; i++) {
 			if(addrInfo.Address >= i && addrInfo.Address - i < (int32_t)src.Cache.size()) {
 				src.Cache[addrInfo.Address - i].Reset();
 			}
@@ -838,6 +839,17 @@ void Disassembler::GetLineData(DisassemblyResult& row, CpuType type, MemoryType 
 						M32xSh2State state = (M32xSh2State&)_debugger->GetCpuStateRef(lineCpuType);
 						state.PC = (uint32_t)row.CpuAddress;
 						data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+						if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
+							data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
+						}
+					} else {
+						if(lineCpuType == CpuType::ArcadeZ80 || lineCpuType == CpuType::MdZ80) {
+							data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &_debugger->GetCpuStateRef(lineCpuType), lineCpuType);
+						} else {
+							MdM68kState state = (MdM68kState&)_debugger->GetCpuStateRef(lineCpuType);
+							state.PC = (uint32_t)row.CpuAddress;
+							data.EffectiveAddress = disInfo.GetEffectiveAddress(_debugger, &state, lineCpuType);
+						}
 						if(showMemoryValues && data.EffectiveAddress.ValueSize > 0) {
 							data.Value = disInfo.GetMemoryValue(data.EffectiveAddress, _memoryDumper, memType);
 						}

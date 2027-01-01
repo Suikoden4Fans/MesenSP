@@ -47,7 +47,8 @@ uint16_t MdM68k::BusRead(bool upper, bool lower, uint32_t address, M68kAccess ac
 		uint8_t width = (upper && lower) ? 2 : 1;
 		uint32_t addr = (address & 0xFFFFFE) | (upper ? 0 : 1);
 		uint32_t v = width == 2 ? value : (upper ? (value >> 8) : (value & 0xFF));
-		_console->NotifyBus({ _memoryManager->GetMasterClock(), MdBusDevice::M68k, accessType == M68kAccess::Program ? MdBusOp::Fetch : MdBusOp::Read, width, addr, v });
+		bool isProgramSpace = accessType == M68kAccess::Program || accessType == M68kAccess::ProgramData;
+		_console->NotifyBus({ _memoryManager->GetMasterClock(), MdBusDevice::M68k, isProgramSpace ? MdBusOp::Fetch : MdBusOp::Read, width, addr, v });
 	}
 	MemoryOperationType opType = accessType == M68kAccess::Program ? MemoryOperationType::ExecOperand : MemoryOperationType::Read;
 	if(upper && lower) {

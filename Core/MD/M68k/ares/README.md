@@ -14,7 +14,7 @@ the SingleStepTests/m68000 suite (MAME's microcoded 68000; `mise run test:m68k-c
 
 - bus: odd word/long accesses raise an address error (`addressError`, handled as a group 0
   exception in `M68kCore`); program fetches, PC-relative operands and TAS cycles are tagged
-  with an access kind (function code class);
+  with an access kind (function code class; the debugger needs to know which ones are fetches);
 - `push<Long>` (BSR/JSR/PEA/LINK) writes the high word first; group 1/2 exception frames are
   written PC low, SR, PC high with two dead cycles between the final prefetches;
 - read-modify-write long writes store the low word first; ADDX/SUBX `-(An)` long reads fetch
