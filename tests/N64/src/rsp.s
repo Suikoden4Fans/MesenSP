@@ -100,6 +100,25 @@ rsp_program:
 .globl rsp_program_end
 rsp_program_end:
 
+# Sends commands to the graphics chip, like the programs of the games, and needs some more time until its own end
+.align 4
+.globl rsp_commands_program
+rsp_commands_program:
+	lw $7, 0xF4($0)
+	lw $8, 0xF8($0)
+	addiu $9, $0, 1
+	mtc0 $9, $11 # The commands are in the RAM
+	mtc0 $7, $8 # Start
+	mtc0 $8, $9 # End
+	addiu $9, $0, 400
+1:	addiu $9, $9, -1
+	bnez $9, 1b
+	nop
+	break
+	nop
+.globl rsp_commands_program_end
+rsp_commands_program_end:
+
 .align 4
 .globl rsp_data
 rsp_data:

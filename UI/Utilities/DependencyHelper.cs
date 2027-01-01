@@ -25,7 +25,8 @@ class DependencyHelper
 			return;
 		}
 
-		//The first start of a new version takes longer, and the user can start it again in this time: the second one waits until the files are complete
+		//The first start of a new version takes longer, and the user can start it again in this time: the second one waits until the files are
+		//complete
 		using Mutex mutex = new(false, _extractMutexName);
 		bool isOwner = false;
 		try {

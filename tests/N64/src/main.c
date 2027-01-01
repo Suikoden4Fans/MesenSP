@@ -477,8 +477,10 @@ extern const u32 rsp_program[];
 extern const u32 rsp_program_end[];
 extern const u32 rsp_data[];
 extern const u32 rsp_data_end[];
+extern const u32 rsp_commands_program[];
+extern const u32 rsp_commands_program_end[];
 
-static void run_rsp(const void* program, u32 program_size, const void* data, u32 data_size)
+static void run_rsp(const void* program, u32 program_size, const void* data, u32 data_size, u32 status)
 {
 	while(!(SP_STATUS & 1)) {
 	}
@@ -491,7 +493,40 @@ static void run_rsp(const void* program, u32 program_size, const void* data, u32
 		dmem[i] = ((const u32*)data)[i];
 	}
 	SP_PC = 0;
-	SP_STATUS = 0x0000000C | 1; /* No interrupt, not stopped */
+	SP_STATUS = 0x0000000C | 1 | status; /* No interrupt, not stopped */
+}
+
+/* The RSP sends a picture to the graphics chip. The RSP is done first: the graphics chip still has to draw then. Games wait for both, and only
+   expect this order. */
+static void test_order(void)
+{
+	command(0x27000000, 0);
+	command(0x2D000000, (320 << 14) | (240 << 2));
+	command(0x2F300000, 0); /* Fill mode */
+	set_color_image(0x001C0000);
+	command(0x37000000, RESULT(0) * 0x01010101);
+	fill_rectangle(0, 0, 319, 239);
+	command(0x29000000, 0); /* Sync full: an interrupt at the end */
+	cache_write(commands, command_count * 8);
+	*(volatile u32*)(DMEM + 0xF4) = PHYSICAL(commands);
+	*(volatile u32*)(DMEM + 0xF8) = PHYSICAL(commands) + command_count * 8;
+	command_count = 0;
+	run_rsp(rsp_commands_program, (u32)rsp_commands_program_end - (u32)rsp_commands_program, 0, 0, 0x100); /* With an interrupt at its end */
+
+	u32 interrupts, start, now;
+	do {
+		interrupts = MI_INTERRUPT & 0x21;
+	} while(!interrupts);
+	RESULT(interrupts == 1 ? 0x70 : 0x71)++;
+	__asm__ volatile("mfc0 %0, $9" : "=r"(start));
+	while(!(MI_INTERRUPT & 0x20)) {
+	}
+	__asm__ volatile("mfc0 %0, $9" : "=r"(now));
+	RESULT(0x72) = now - start;
+	while(!(MI_INTERRUPT & 1)) {
+	}
+	MI_MODE = 0x800; /* The RDP's interrupt is done */
+	SP_STATUS = 0x80 | 8 | 4; /* The RSP's too. No other ones, and forget the break. */
 }
 
 static void test_rsp(void)
@@ -506,7 +541,7 @@ static void test_rsp(void)
 		}
 		cache_write(copies, sizeof(copies));
 		*(volatile u32*)(DMEM + 0xF0) = PHYSICAL(copies); /* Where the program copies its results */
-		run_rsp(rsp_program, (u32)rsp_program_end - (u32)rsp_program, rsp_data, (u32)rsp_data_end - (u32)rsp_data);
+		run_rsp(rsp_program, (u32)rsp_program_end - (u32)rsp_program, rsp_data, (u32)rsp_data_end - (u32)rsp_data, 0);
 		while(!(SP_STATUS & 2)) { /* The program is at its end (break) */
 		}
 		SP_STATUS = 4; /* Forget the break */
@@ -525,6 +560,7 @@ static void test_rsp(void)
 		for(u32 i = 0; i < 32; i++) {
 			RESULT(0x50 + i) = copies[i * 8];
 		}
+		test_order();
 		RESULT(0)++;
 		wait_vblank();
 	}

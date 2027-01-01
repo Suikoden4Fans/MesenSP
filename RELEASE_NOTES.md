@@ -2,11 +2,7 @@
 
 By Shadow501. For Windows 10 and 11 (64-bit). Unzip the file and start `Super Mesen Plus.exe`.
 
-## Fixed: a message instead of the first start of a new version
-
-Some users saw "could not launch because of missing dependencies" when they started a new version for the first time ("... because it is being used by another process"). Another program used one of its files at this moment: OneDrive, a virus scanner, or Super Mesen Plus itself, when it was started twice. Now it waits for the file. If the file stays in use, the message says what to do.
-
-## New console: Nintendo 64 (since 2.2.1.8)
+## New console: Nintendo 64
 
 - Open your game with File → Open: `.z64`, `.n64` or `.v64`, also in a `.zip` or `.7z` file.
 - **No BIOS is needed**, and no plugins.
@@ -22,6 +18,10 @@ Some users saw "could not launch because of missing dependencies" when they star
 - **Memory Viewer** with Freeze and Unfreeze, and **Memory Search**.
 - The addresses are the ones of the console (`$80000000`), like in the other Nintendo 64 emulators.
 - Games are slower while the debugger's window is open. Close it to play at full speed.
+
+## Fixed: a message instead of the first start of a new version
+
+Some users saw "could not launch because of missing dependencies" when they started a new version for the first time ("... because it is being used by another process"). Another program used one of its files at this moment, for example OneDrive or a virus scanner. Now it waits for the file. If the file stays in use, the message says what to do.
 
 ## Not yet
 

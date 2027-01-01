@@ -7,13 +7,7 @@ the test that keeps it fixed.
 
 ## 2.2.1.9
 
-### Fixed
-
-- Start after an update ([findings](docs/research/application-findings.md)): the application stopped with "missing dependencies" when another
-  program used its library at this moment (OneDrive, a virus scanner, or the application itself, started twice). It waits for the file now, and
-  a library of the previous version that is still open is replaced, too.
-
-## 2.2.1.8
+(Version 2.2.1.8 was only for tests.)
 
 ### Added
 
@@ -32,6 +26,9 @@ the test that keeps it fixed.
 ### Fixed
 
 - Profiler: after the return from a function outside of the console's memories, the times went to the wrong function.
+- Start after an update ([findings](docs/research/application-findings.md)): the application stopped with "missing dependencies" when another
+  program used its library at this moment (for example OneDrive or a virus scanner). It waits for the file now, and a library of the previous
+  version that is still open is replaced, too.
 
 ## 2.2.1.7
 

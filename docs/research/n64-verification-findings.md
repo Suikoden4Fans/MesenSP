@@ -241,3 +241,22 @@ frame, and contains the numbers of a real console:
 Both additions take the same time on the console and with the debugger, but not in normal play: it depends on their place in the cache's line.
 **Judgment call:** normal play keeps the time of ares, which its users have tested with many more games than this project can. The difference only is
 this large in loops that do nothing but wait for a chip.
+
+### N17. Resident Evil 2 stood still after some time
+
+- **Report** (1 January 2027, with a video and the game): the picture stands still, and the music goes on. Once when the map opens, once in the
+  middle of a fight.
+- **Reproduction:** the same happened here in the first minutes, always with the same saved state and the same buttons. With four different random
+  players, the game stopped after 137, 620, 1572 and 2195 frames.
+- **Cause:** the program of the RSP sends the last commands to the graphics chip, and ends a little later. On the console, the graphics chip needs
+  much longer to draw them, so the interrupt of the RSP always comes first. In ares, all the commands run at once. Most of the time, both
+  interrupts came together. But the RSP only runs for a short time before the main processor continues, and if this time was over just between
+  its last command and its end, the interrupt of the graphics chip came alone, 4818 clocks (26 microseconds) before the one of the RSP. The
+  game doesn't send another picture after this. (What its program does with the two messages wasn't looked at.)
+- **Change** (`RDP::syncFull` and `RDP::finish`, in `patches/mesen.patch`): the interrupt of the last command (`Sync_Full`) comes 85 microseconds later,
+  and the graphics chip says that it is busy until then. mupen64plus-core uses the same time for all games (4000 steps of the counter at 46.875 MHz,
+  `rsp_core.c`). **Judgment call:** it is a fixed time. The real one depends on the picture, and is longer, but this would also slow down the games.
+- **Check:** the same four random players, each [...] frames without a stop. `rsp.z64` contains a program of the RSP that does the same as the game's
+  (`test_order`): the order was wrong 70 of 70 times before, and is right 70 of 70 times now, also with the debugger ("the RSP is done before the
+  graphics chip" in `n64-check features`).
+- ares has the same problem in its last version. (Not reported: it doesn't accept contributions made with AI tools.)

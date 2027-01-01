@@ -497,6 +497,29 @@ private:
 		return true;
 	}
 
+	//The RSP is done before the graphics chip, which still has to draw the commands that the RSP sent. Resident Evil 2 stands still otherwise.
+	void CheckOrderOfChips()
+	{
+		for(int windows = 0; windows < 4; windows++) {
+			TestConsole test;
+			if(!StartProgram(test, "rsp")) {
+				return;
+			}
+			if(windows) {
+				test.InitDebugger();
+				test.OpenDebuggerWindow(windows & 1, windows & 2);
+			}
+			test.Run(40);
+			uint32_t good = test.GetResult(0x70);
+			uint32_t bad = test.GetResult(0x71);
+			static constexpr const char* names[] = { "", ", with the debugger", ", with the RSP's debugger", ", with both debuggers" };
+			Check(string("the RSP is done before the graphics chip") + names[windows], good > 30 && bad == 0);
+			if(bad > 0) {
+				std::cout << "     " << bad << " of " << (good + bad) << " times: the graphics chip was first\n";
+			}
+		}
+	}
+
 	void CheckCheats()
 	{
 		TestConsole test;
@@ -1337,6 +1360,7 @@ public:
 		run("input", &FeatureChecks::CheckMouse);
 		run("input", &FeatureChecks::CheckAccessories);
 		run("pictures", &FeatureChecks::CheckPictures);
+		run("pictures", &FeatureChecks::CheckOrderOfChips);
 		run("cheats", &FeatureChecks::CheckCheats);
 		run("freeze", &FeatureChecks::CheckFrozenMemory);
 		run("memory", &FeatureChecks::CheckMemoryViewer);
