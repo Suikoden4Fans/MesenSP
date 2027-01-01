@@ -22,6 +22,7 @@ class NdsConsole;
 class SaturnConsole;
 class DreamcastConsole;
 class PsxConsole;
+class N64Console;
 class Emulator;
 class Debugger;
 
@@ -56,6 +57,7 @@ private:
 	SaturnConsole* _saturnConsole = nullptr;
 	DreamcastConsole* _dreamcastConsole = nullptr;
 	PsxConsole* _psxConsole = nullptr;
+	N64Console* _n64Console = nullptr;
 	BaseCartridge* _cartridge = nullptr;
 	Debugger* _debugger = nullptr;
 	bool _isMemorySupported[DebugUtilities::GetMemoryTypeCount()] = {};

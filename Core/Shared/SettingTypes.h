@@ -319,7 +319,11 @@ enum class ControllerType
 	PsxMouse,
 	PsxNeGcon,
 	PsxGunCon,
-	PsxJustifier
+	PsxJustifier,
+
+	//Nintendo 64
+	N64Controller,
+	N64Mouse
 };
 
 struct KeyMapping
@@ -450,7 +454,8 @@ enum class ConsoleType
 	Nds = 10,
 	Saturn = 11,
 	Dreamcast = 12,
-	Psx = 13
+	Psx = 13,
+	N64 = 14
 };
 
 enum class GameboyModel
@@ -1264,6 +1269,75 @@ struct PsxConfig
 	bool BlendFrames = false;
 };
 
+//Same values as N64Region in AresN64/Interface/N64Core.h
+enum class N64ConfigRegion
+{
+	Auto = 0,
+	Ntsc = 1,
+	Pal = 2
+};
+
+//Same values as N64SaveType in AresN64/Interface/N64Core.h
+enum class N64ConfigSaveType
+{
+	Auto = 0,
+	None = 1,
+	Eeprom4K = 2,
+	Eeprom16K = 3,
+	Sram = 4,
+	Sram96K = 5,
+	Sram128K = 6,
+	FlashRam = 7
+};
+
+//What is plugged in a controller
+enum class N64ConfigAccessory
+{
+	Auto = 0, //What the game uses
+	None = 1,
+	ControllerPak = 2, //Memory card
+	RumblePak = 3
+};
+
+//Number of pixels for each pixel of the console (in both directions)
+enum class N64ConfigResolution
+{
+	Native = 1,
+	X2 = 2,
+	X4 = 4,
+	X8 = 8
+};
+
+enum class N64ConfigDeinterlaceMode
+{
+	Bob = 0,
+	Weave = 1
+};
+
+struct N64Config
+{
+	ControllerConfig Port1;
+	ControllerConfig Port2;
+	ControllerConfig Port3;
+	ControllerConfig Port4;
+
+	N64ConfigAccessory Accessory1 = N64ConfigAccessory::Auto;
+	N64ConfigAccessory Accessory2 = N64ConfigAccessory::Auto;
+	N64ConfigAccessory Accessory3 = N64ConfigAccessory::Auto;
+	N64ConfigAccessory Accessory4 = N64ConfigAccessory::Auto;
+
+	N64ConfigRegion Region = N64ConfigRegion::Auto;
+	N64ConfigSaveType SaveType = N64ConfigSaveType::Auto;
+	N64ConfigResolution Resolution = N64ConfigResolution::Native;
+	N64ConfigDeinterlaceMode DeinterlaceMode = N64ConfigDeinterlaceMode::Bob;
+
+	bool Supersampling = false;
+	bool VideoFilters = true;
+	bool ExpansionPak = true;
+	bool Vibration = true;
+	bool BlendFrames = false;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1610,4 +1684,6 @@ enum class DebuggerFlags
 	DreamcastSh4DebuggerEnabled = (1 << 26),
 	DreamcastArm7DebuggerEnabled = (1 << 27),
 	PsxDebuggerEnabled = (1 << 28),
+	N64DebuggerEnabled = (1 << 29),
+	N64RspDebuggerEnabled = (1 << 30),
 };

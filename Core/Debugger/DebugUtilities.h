@@ -38,6 +38,8 @@ public:
 			case CpuType::DreamcastSh4: return MemoryType::DreamcastSh4Memory;
 			case CpuType::DreamcastArm7: return MemoryType::DreamcastArm7Memory;
 			case CpuType::Psx: return MemoryType::PsxMemory;
+			case CpuType::N64: return MemoryType::N64Memory;
+			case CpuType::N64Rsp: return MemoryType::N64RspMemory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -74,6 +76,8 @@ public:
 			case CpuType::DreamcastSh4: return 8;
 			case CpuType::DreamcastArm7: return 6;
 			case CpuType::Psx: return 8;
+			case CpuType::N64: return 8;
+			case CpuType::N64Rsp: return 4;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -89,6 +93,8 @@ public:
 			case CpuType::DreamcastSh4:
 			case CpuType::DreamcastArm7:
 			case CpuType::Psx:
+			case CpuType::N64:
+			case CpuType::N64Rsp:
 				return ByteCodeFormat::HexValue;
 		}
 
@@ -321,6 +327,22 @@ public:
 			case MemoryType::PsxBootRom:
 				return CpuType::Psx;
 
+			case MemoryType::N64Memory:
+			case MemoryType::N64WorkRam:
+			case MemoryType::N64PrgRom:
+			case MemoryType::N64SaveRam:
+			case MemoryType::N64ControllerPak1:
+			case MemoryType::N64ControllerPak2:
+			case MemoryType::N64ControllerPak3:
+			case MemoryType::N64ControllerPak4:
+			case MemoryType::N64PifRam:
+				return CpuType::N64;
+
+			case MemoryType::N64RspMemory:
+			case MemoryType::N64RspDmem:
+			case MemoryType::N64RspImem:
+				return CpuType::N64Rsp;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -333,7 +355,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::PsxMemory;
+		return MemoryType::N64RspMemory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -397,7 +419,7 @@ public:
 		}
 	}
 
-	//Order of the bytes of the 16 and 32-bit values. The 68000 and the SH-2 store the upper byte first.
+	//Order of the bytes of the 16 and 32-bit values. The 68000, the SH-2 and the Nintendo 64 store the upper byte first.
 	static constexpr bool IsBigEndian(MemoryType memType)
 	{
 		switch(memType) {
@@ -441,6 +463,20 @@ public:
 			case MemoryType::SaturnBootRom:
 				return true;
 
+			case MemoryType::N64Memory:
+			case MemoryType::N64RspMemory:
+			case MemoryType::N64WorkRam:
+			case MemoryType::N64RspDmem:
+			case MemoryType::N64RspImem:
+			case MemoryType::N64PrgRom:
+			case MemoryType::N64SaveRam:
+			case MemoryType::N64ControllerPak1:
+			case MemoryType::N64ControllerPak2:
+			case MemoryType::N64ControllerPak3:
+			case MemoryType::N64ControllerPak4:
+			case MemoryType::N64PifRam:
+				return true;
+
 			default:
 				return false;
 		}
@@ -466,6 +502,7 @@ public:
 			case MemoryType::AtariPrgRom:
 			case MemoryType::LynxPrgRom:
 			case MemoryType::NdsPrgRom:
+			case MemoryType::N64PrgRom:
 				return true;
 
 			default:
@@ -525,6 +562,11 @@ public:
 			case MemoryType::DreamcastFlash:
 			case MemoryType::PsxMemoryCard1:
 			case MemoryType::PsxMemoryCard2:
+			case MemoryType::N64SaveRam:
+			case MemoryType::N64ControllerPak1:
+			case MemoryType::N64ControllerPak2:
+			case MemoryType::N64ControllerPak3:
+			case MemoryType::N64ControllerPak4:
 				return false;
 
 			default:
@@ -534,7 +576,7 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::Psx;
+		return CpuType::N64Rsp;
 	}
 
 	//False for memory that can't contain code, and that is too big (the DS's cartridges have up to 512 MB) to store
@@ -544,13 +586,16 @@ public:
 		return (
 			memType != MemoryType::NdsPrgRom && memType != MemoryType::NdsSaveRam && memType != MemoryType::SaturnVdp1FrameBuffer && memType != MemoryType::SaturnBackupRam &&
 			(memType < MemoryType::DreamcastWorkRam || memType > MemoryType::DreamcastFlash) &&
-			memType != MemoryType::PsxMemoryCard1 && memType != MemoryType::PsxMemoryCard2);
+			memType != MemoryType::PsxMemoryCard1 && memType != MemoryType::PsxMemoryCard2 &&
+			(memType < MemoryType::N64WorkRam || memType > MemoryType::N64PifRam));
 	}
 
 	//Memory that can contain code: the instructions that were run are stored for each byte
 	static constexpr bool HasInstructions(MemoryType memType)
 	{
-		return SupportsAccessInfo(memType) || memType == MemoryType::DreamcastWorkRam || memType == MemoryType::DreamcastSoundRam || memType == MemoryType::DreamcastBootRom;
+		return (
+			SupportsAccessInfo(memType) || memType == MemoryType::DreamcastWorkRam || memType == MemoryType::DreamcastSoundRam || memType == MemoryType::DreamcastBootRom ||
+			memType == MemoryType::N64WorkRam || memType == MemoryType::N64RspImem);
 	}
 
 	//The addresses that the debugger uses don't have the bits that only select how the memory is used: this adds the ones that games use
@@ -558,6 +603,8 @@ public:
 	{
 		if(cpuType == CpuType::Psx) {
 			return GetPsxAddress(address);
+		} else if(cpuType == CpuType::N64) {
+			return GetN64Address(address);
 		}
 		//Dreamcast: $8C010000 instead of $0C010000 (the registers that are inside the processor are above $E0000000)
 		return cpuType == CpuType::DreamcastSh4 && address < 0x20000000 ? address | 0x80000000 : address;
@@ -601,6 +648,82 @@ public:
 		return 0x7FFFFFFF;
 	}
 
+	//Nintendo 64: the same. The work RAM ($80000000), the memories of the RSP ($A4000000), the registers (each part of the console has up
+	//to 256 bytes of them), the PIF ($BFC00000), the memory for saves ($A8000000) and the cartridge ($B0000000).
+	static constexpr uint32_t N64RspPosition = 0x800000;
+	static constexpr uint32_t N64RspMemorySize = 0x2000;
+	static constexpr uint32_t N64RegisterPosition = 0x802000;
+	static constexpr uint32_t N64PifPosition = 0x803000;
+	static constexpr uint32_t N64SavePosition = 0x820000;
+	static constexpr uint32_t N64RomPosition = 0x1000000;
+	static constexpr uint32_t N64MemorySize = 0x5000000;
+
+	//SP, SP (program counter), DP, DP (tests), MI, VI, AI, PI, RI, SI, RDRAM
+	static constexpr uint32_t N64RegisterAddresses[] = {
+		0x04040000,
+		0x04080000,
+		0x04100000,
+		0x04200000,
+		0x04300000,
+		0x04400000,
+		0x04500000,
+		0x04600000,
+		0x04700000,
+		0x04800000,
+		0x03F00000
+	};
+	static constexpr uint32_t N64RegisterGroupCount = sizeof(N64RegisterAddresses) / sizeof(N64RegisterAddresses[0]);
+
+	static constexpr uint32_t GetN64Address(uint32_t position)
+	{
+		if(position < N64RspPosition) {
+			return 0x80000000 | position;
+		} else if(position < N64RegisterPosition) {
+			return 0xA4000000 + (position - N64RspPosition);
+		} else if(position < N64RegisterPosition + N64RegisterGroupCount * 0x100) {
+			return 0xA0000000 + N64RegisterAddresses[(position - N64RegisterPosition) >> 8] + (position & 0xFF);
+		} else if(position >= N64PifPosition && position < N64PifPosition + 0x800) {
+			return 0xBFC00000 + (position - N64PifPosition);
+		} else if(position >= N64SavePosition && position < N64SavePosition + 0x20000) {
+			return 0xA8000000 + (position - N64SavePosition);
+		} else if(position >= N64RomPosition && position < N64MemorySize) {
+			return 0xB0000000 + (position - N64RomPosition);
+		}
+		return position;
+	}
+
+	//Physical address -> position
+	static constexpr uint32_t GetN64PhysicalPosition(uint32_t address)
+	{
+		if(address < 0x800000) {
+			return address;
+		} else if(address >= 0x10000000 && address < 0x14000000) {
+			return N64RomPosition + (address - 0x10000000);
+		} else if(address >= 0x04000000 && address < 0x04040000) {
+			return N64RspPosition + (address & 0x1FFF);
+		} else if(address >= 0x08000000 && address < 0x08020000) {
+			return N64SavePosition + (address - 0x08000000);
+		} else if(address >= 0x1FC00000 && address < 0x1FC00800) {
+			return N64PifPosition + (address - 0x1FC00000);
+		}
+		for(uint32_t i = 0; i < N64RegisterGroupCount; i++) {
+			if((address & ~0xFF) == N64RegisterAddresses[i]) {
+				return N64RegisterPosition + (i << 8) + (address & 0xFF);
+			}
+		}
+		return 0x7FFFFFFF;
+	}
+
+	//Returns the same value for a position, and a position that doesn't exist (above N64MemorySize) for the other addresses
+	static constexpr uint32_t GetN64Position(uint32_t address)
+	{
+		if(address < N64MemorySize) {
+			return address;
+		}
+		//$80000000: with the processor's cache, $A0000000: without
+		return address >= 0x80000000 && address < 0xC0000000 ? GetN64PhysicalPosition(address & 0x1FFFFFFF) : 0x7FFFFFFF;
+	}
+
 	//The opposite, for the addresses that come from the user, a register or a script. Saturn: $26000000 is the same memory as $06000000
 	//(without the cache).
 	static constexpr uint32_t GetMemoryAddress(MemoryType memType, uint32_t address)
@@ -610,6 +733,8 @@ public:
 			case MemoryType::SaturnSlaveMemory: return address < 0x40000000 ? address & 0x07FFFFFF : address;
 			case MemoryType::DreamcastSh4Memory: return address < 0xE0000000 ? address & 0x1FFFFFFF : address;
 			case MemoryType::PsxMemory: return GetPsxPosition(address);
+			case MemoryType::N64Memory: return GetN64Position(address);
+			case MemoryType::N64RspMemory: return address >= 0x04000000 ? address & 0x1FFF : address; //$A4001000
 			default: return address;
 		}
 	}

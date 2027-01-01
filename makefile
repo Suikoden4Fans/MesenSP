@@ -186,6 +186,22 @@ ifeq ($(DEBUG),0)
 	PSXFLAGS += -O2
 endif
 
+#Nintendo 64: ares' files (AresN64/src), with their own options (C++20). The other .cpp files of its folders are parts of these ones.
+N64RDP := AresN64/src/ares/n64/vulkan/parallel-rdp
+N64SRC := $(foreach name,memory system cartridge cic controller dd mi vi ai pi pif ri si rdram cpu rsp rdp aleck64,AresN64/src/ares/n64/$(name)/$(name).cpp)
+N64SRC += $(wildcard AresN64/Interface/*.cpp) $(shell find $(N64RDP) -name '*.cpp' -o -name '*.c') AresN64/src/thirdparty/sljit/sljit_src/sljitLir.c
+N64OBJ := $(addsuffix .o,$(basename $(N64SRC)))
+N64DEFINES := -DVULKAN -DBUILD_RELEASE -DPROFILE_PERFORMANCE -DSLJIT_HAVE_CONFIG_PRE=1 -DSLJIT_HAVE_CONFIG_POST=1
+N64INCLUDES := $(addprefix -I AresN64/,Interface/compat src/ares src/nall src/thirdparty src Interface) $(addprefix -I $(N64RDP)/,parallel-rdp volk vulkan vulkan-headers/include util)
+N64FLAGS := -fPIC -w -fno-strict-aliasing -fwrapv $(N64DEFINES) $(filter-out -Werror -Wno-% -O3,$(MESENFLAGS)) $(N64INCLUDES)
+ifeq ($(DEBUG),0)
+	N64FLAGS += -O2
+endif
+ifneq ($(filter %-x64,$(MESENPLATFORM)),)
+	#The RSP's vector instructions use SSE4.1
+	N64FLAGS += -march=x86-64-v2
+endif
+
 UTILSRC := $(shell find Utilities -name '*.cpp' -o -name '*.c')
 UTILOBJ := $(addsuffix .o,$(basename $(UTILSRC)))
 
@@ -282,6 +298,12 @@ MednafenPsx/%.o: MednafenPsx/%.cpp
 #These files are a part of psx.cpp
 MednafenPsx/src/mednafen/psx/psx.o: $(wildcard MednafenPsx/Interface/*.inc) MednafenPsx/OpenBios/openbios.bin.h
 
+AresN64/%.o: AresN64/%.c
+	$(CC) $(N64FLAGS) -c $< -o $@
+
+AresN64/%.o: AresN64/%.cpp
+	$(CXX) --std=c++20 -fno-char8_t $(N64FLAGS) -c $< -o $@
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 	
@@ -291,10 +313,10 @@ MednafenPsx/src/mednafen/psx/psx.o: $(wildcard MednafenPsx/Interface/*.inc) Medn
 %.o: %.mm
 	$(CXX) $(OBJCXXFLAGS) -c $< -o $@
 
-InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
+InteropDLL/$(OBJFOLDER)/$(SHAREDLIB): $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(N64OBJ) $(SDLOBJ) $(LIBEVDEVOBJ) $(LINUXOBJ) $(DLLOBJ) $(MACOSOBJ)
 	mkdir -p bin
 	mkdir -p InteropDLL/$(OBJFOLDER)
-	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
+	$(CXX) $(CXXFLAGS) $(LINKOPTIONS) $(LINKCHECKUNRESOLVED) -shared -o $(SHAREDLIB) $(DLLOBJ) $(SEVENZIPOBJ) $(LUAOBJ) $(LINUXOBJ) $(MACOSOBJ) $(LIBEVDEVOBJ) $(UTILOBJ) $(SDLOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(N64OBJ) -pthread $(FSLIB) $(LIBEVDEVLIB)
 	cp $(SHAREDLIB) bin/pgohelperlib.so
 	mv $(SHAREDLIB) InteropDLL/$(OBJFOLDER)
 
@@ -310,6 +332,7 @@ clean:
 	rm -r -f $(SATURNOBJ)
 	rm -r -f $(DREAMCASTOBJ)
 	rm -r -f $(PSXOBJ)
+	rm -r -f $(N64OBJ)
 	rm -r -f $(UTILOBJ)
 	rm -r -f $(LINUXOBJ) $(LIBEVDEVOBJ)
 	rm -r -f $(SDLOBJ)
@@ -323,6 +346,6 @@ clean:
 # SevenZip - no InteropDLL, SDL, X11 or MacOS objects - so it runs without a UI or display.
 HEADLESS_GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
 HEADLESS_GIT_DIRTY := $(shell git diff --quiet HEAD -- 2>/dev/null && echo 0 || echo 1)
-headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ)
+headless: $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(N64OBJ)
 	mkdir -p bin
-	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) -pthread $(FSLIB)
+	$(CXX) $(CXXFLAGS) -DMESEN_GIT_COMMIT=\"$(HEADLESS_GIT_COMMIT)\" -DMESEN_GIT_DIRTY=$(HEADLESS_GIT_DIRTY) -o bin/mesen-headless tools/headless-runner/main.cpp $(SEVENZIPOBJ) $(LUAOBJ) $(UTILOBJ) $(COREOBJ) $(MELONDSOBJ) $(SATURNOBJ) $(DREAMCASTOBJ) $(PSXOBJ) $(N64OBJ) -pthread $(FSLIB)

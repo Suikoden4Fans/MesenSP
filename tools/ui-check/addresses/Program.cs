@@ -37,6 +37,12 @@ namespace Mesen.Interop
 				MemoryType.PsxVideoRam => 0x100000,
 				MemoryType.PsxSoundRam or MemoryType.PsxBootRom => 0x80000,
 				MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2 => 0x20000,
+				MemoryType.N64Memory => (int)N64MemoryMap.Size,
+				MemoryType.N64RspMemory => 0x2000,
+				MemoryType.N64WorkRam => 0x800000,
+				MemoryType.N64RspDmem or MemoryType.N64RspImem => 0x1000,
+				MemoryType.N64PrgRom => 0x2000000,
+				MemoryType.N64PifRam => 0x40,
 				_ => 0x10000
 			};
 		}
@@ -136,6 +142,34 @@ static class Program
 		Check("code of the BIOS", CpuType.Psx.GetAddressText((int)PsxMemoryMap.BiosPosition + 0x180), "BFC00180");
 		Check("no memory there", psx.IsValidPosition(psx.GetPosition(0x90000000)).ToString(), "False");
 		Check("registers of the cache", psx.IsValidPosition(psx.GetPosition(0xFFFE0130)).ToString(), "False");
+
+		//Nintendo 64: the same, with more memories
+		MemoryType n64 = MemoryType.N64Memory;
+		foreach(UInt32 bits in new UInt32[] { 0x80000000, 0xA0000000 }) {
+			Check($"N64: work RAM {bits:X}", n64.GetPosition(bits + 0x712345), 0x712345);
+			Check($"N64: work RAM alone {bits:X}", MemoryType.N64WorkRam.GetPosition(bits + 0x712345), 0x712345);
+			Check($"N64: RSP {bits:X}", n64.GetPosition(bits + 0x04001010), N64MemoryMap.RspPosition + 0x1010);
+			Check($"N64: RSP alone {bits:X}", MemoryType.N64RspMemory.GetPosition(bits + 0x04001010), 0x1010);
+			Check($"N64: code of the RSP {bits:X}", MemoryType.N64RspImem.GetPosition(bits + 0x04001010), 0x10);
+			Check($"N64: register {bits:X}", n64.GetPosition(bits + 0x04400010), N64MemoryMap.RegisterPosition + 0x510);
+			Check($"N64: first register {bits:X}", n64.GetPosition(bits + 0x04040000), N64MemoryMap.RegisterPosition);
+			Check($"N64: cartridge {bits:X}", n64.GetPosition(bits + 0x10000040), N64MemoryMap.RomPosition + 0x40);
+			Check($"N64: cartridge alone {bits:X}", MemoryType.N64PrgRom.GetPosition(bits + 0x10000040), 0x40);
+			Check($"N64: saves {bits:X}", n64.GetPosition(bits + 0x08000100), N64MemoryMap.SavePosition + 0x100);
+			Check($"N64: PIF {bits:X}", n64.GetPosition(bits + 0x1FC007C0), N64MemoryMap.PifPosition + 0x7C0);
+			Check($"N64: PIF alone {bits:X}", MemoryType.N64PifRam.GetPosition(bits + 0x1FC007C4), 4);
+		}
+		foreach(UInt32 position in new UInt32[] { 0, 0x7FFFFF, N64MemoryMap.RspPosition, 0x801FFF, N64MemoryMap.RegisterPosition, 0x802AFF, N64MemoryMap.PifPosition, N64MemoryMap.SavePosition, N64MemoryMap.RomPosition, N64MemoryMap.Size - 1 }) {
+			Check($"N64: position {position:X}", n64.GetPosition(n64.GetAddress(position)), position);
+		}
+		Check("N64: work RAM, text", n64.GetAddressText(0x100), "80000100");
+		Check("N64: RSP, text", n64.GetAddressText((int)N64MemoryMap.RspPosition + 0x1000), "A4001000");
+		Check("N64: register, text", n64.GetAddressText((int)N64MemoryMap.RegisterPosition + 0x304), "A4200004");
+		Check("N64: RDRAM register, text", n64.GetAddressText((int)N64MemoryMap.RegisterPosition + 0xA00), "A3F00000");
+		Check("N64: cartridge, text", MemoryType.N64PrgRom.GetAddressText(0x40), "B0000040");
+		Check("N64: memory of the RSP, text", MemoryType.N64RspMemory.GetAddressText(0x1010, "X4"), "1010");
+		Check("code of the Nintendo 64", CpuType.N64.GetAddressText(0x246000), "80246000");
+		Check("N64: no memory there", n64.IsValidPosition(n64.GetPosition(0x84900000)).ToString(), "False");
 
 		Console.WriteLine($"Addresses: {_count} checks, {_errors} errors");
 		return _errors == 0 ? 0 : 1;

@@ -37,6 +37,7 @@ namespace Mesen.Interop
 		[DllImport(DllPath)] public static extern void SetSaturnConfig(InteropSaturnConfig config);
 		[DllImport(DllPath)] public static extern void SetDreamcastConfig(InteropDreamcastConfig config);
 		[DllImport(DllPath)] public static extern void SetPsxConfig(InteropPsxConfig config);
+		[DllImport(DllPath)] public static extern void SetN64Config(InteropN64Config config);
 
 		[DllImport(DllPath)] public static extern void SetGameConfig(InteropGameConfig config);
 
@@ -131,6 +132,8 @@ namespace Mesen.Interop
 		DreamcastSh4DebuggerEnabled = (1 << 26),
 		DreamcastArm7DebuggerEnabled = (1 << 27),
 		PsxDebuggerEnabled = (1 << 28),
+		N64DebuggerEnabled = (1 << 29),
+		N64RspDebuggerEnabled = (1 << 30),
 	}
 
 	public struct InteropShortcutKeyInfo

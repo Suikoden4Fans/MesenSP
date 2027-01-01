@@ -30,7 +30,9 @@ enum class CpuType : uint8_t
 	SaturnM68k, //Sound CPU
 	DreamcastSh4, //Main CPU
 	DreamcastArm7, //Sound CPU (ARM7DI)
-	Psx //R3000A, with the GTE (coprocessor for the 3D calculations)
+	Psx, //R3000A, with the GTE (coprocessor for the 3D calculations)
+	N64, //VR4300 (main CPU)
+	N64Rsp //Vector processor for the graphics and the sound
 };
 
 class CpuTypeUtilities
@@ -38,6 +40,6 @@ class CpuTypeUtilities
 public:
 	static constexpr int GetCpuTypeCount()
 	{
-		return (int)CpuType::Psx + 1;
+		return (int)CpuType::N64Rsp + 1;
 	}
 };

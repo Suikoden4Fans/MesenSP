@@ -21,6 +21,7 @@ namespace Mesen.Utilities
 			".md", ".gen", ".smd", ".32x",
 			".a26", ".a78", ".lnx",
 			".nds",
+			".z64", ".n64", ".v64",
 			".chd", ".ccd", ".m3u", ".gdi", ".cdi", ".psx", ".psexe"
 		};
 

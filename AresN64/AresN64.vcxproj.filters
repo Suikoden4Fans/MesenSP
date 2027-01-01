@@ -1,0 +1,1721 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{4b38fb3f-8e39-5483-91f0-91e39ca11663}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat">
+      <UniqueIdentifier>{5a118372-ce98-50ce-a70a-1786fe66e21d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ares">
+      <UniqueIdentifier>{578157e0-ba8e-5e0a-8922-4925214e006d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ares\debug">
+      <UniqueIdentifier>{69a624b1-b9ff-5e08-b76b-157e12af1c5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ares\node">
+      <UniqueIdentifier>{9f02de97-3b0d-504c-b533-187d942d5a38}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ares\node\audio">
+      <UniqueIdentifier>{8d4edbb8-065b-5173-a94b-ff19b7536ad3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\ares\node\video">
+      <UniqueIdentifier>{fb0eedab-6c73-5530-8ca3-973a2c97cb4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\n64">
+      <UniqueIdentifier>{3327558e-131b-52b2-b2b8-90b0fb873491}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\n64\vulkan">
+      <UniqueIdentifier>{22eeca1e-059f-5d90-9016-d74250275c2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\nall">
+      <UniqueIdentifier>{1442dd90-54e7-53c4-99d7-8a095a8a9b11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface\compat\nall\gdb">
+      <UniqueIdentifier>{3aa57c83-0562-517b-be04-3fcf6935a6bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{a117e8c0-47d5-50eb-b29d-2e02320f68bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares">
+      <UniqueIdentifier>{f62a8789-efa8-57d2-b194-7590a4555e62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares">
+      <UniqueIdentifier>{519b93ab-3be1-52d3-a92e-d2dbe142eecf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\memory">
+      <UniqueIdentifier>{4a6d52b2-e2a7-51b7-93ab-f851218716f8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node">
+      <UniqueIdentifier>{883a7203-515f-563e-ac60-cda9ec0b12d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\audio">
+      <UniqueIdentifier>{041f6206-579d-5383-b139-542ed08e2c9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\component">
+      <UniqueIdentifier>{dc93691c-119c-53cd-ad61-8545509eb191}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\debugger">
+      <UniqueIdentifier>{34d5cf79-56a9-5366-a54b-c54c6392b717}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\debugger\tracer">
+      <UniqueIdentifier>{51245026-5c08-5b19-aa7a-54bd9e3c9e26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\input">
+      <UniqueIdentifier>{27760fc5-9e15-5343-8d22-ef17a7f49325}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\setting">
+      <UniqueIdentifier>{9c800383-7bf8-57b0-b70b-a1d464a54490}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\ares\node\video">
+      <UniqueIdentifier>{077f5000-7acc-5549-8c50-382295538423}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\component">
+      <UniqueIdentifier>{c9609041-5b7b-51ad-a548-262112fb0069}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\component\arcade">
+      <UniqueIdentifier>{90da336e-30a0-5217-ae4e-7c04c93f6983}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\component\processor">
+      <UniqueIdentifier>{61ea21c9-47ed-5384-8d1c-d76250d8c33d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\component\processor\sm5k">
+      <UniqueIdentifier>{902e2e3d-9277-55df-8985-155b44cb64e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64">
+      <UniqueIdentifier>{9881c6f2-8513-5cf6-9bdf-7eccba324605}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\ai">
+      <UniqueIdentifier>{199de0a0-1915-5761-a926-41ec6e681796}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\aleck64">
+      <UniqueIdentifier>{4ce0805b-6f57-5ba4-8fab-320bcc03d19a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\aleck64\game-config">
+      <UniqueIdentifier>{7e773e6d-83a9-515d-8e3d-a5fad141dfb7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\cartridge">
+      <UniqueIdentifier>{750bce36-1eed-5542-a94e-778f819e8b31}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\cic">
+      <UniqueIdentifier>{e6837c84-dcab-5128-9ddc-8969c8a6450c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\controller">
+      <UniqueIdentifier>{d1138bc4-8331-57e2-b981-3bfa26aebb3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\controller\aleck64">
+      <UniqueIdentifier>{8515d845-3239-53dc-9645-7b640b6dc485}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\controller\gamepad">
+      <UniqueIdentifier>{8f07b98f-354f-578d-a202-f72094ec600a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\controller\gamepad-gcn">
+      <UniqueIdentifier>{71d923f9-a3b3-59dd-a63c-282b057319e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\controller\mouse">
+      <UniqueIdentifier>{ec9fe37a-3f5f-5fee-a3e4-e4c014e80bad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\cpu">
+      <UniqueIdentifier>{d7f98865-68dc-5657-a7e6-b9c3dae6d26b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\dd">
+      <UniqueIdentifier>{38981d28-f734-5977-8150-40874c13a3fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\memory">
+      <UniqueIdentifier>{80608f3d-dbaf-5a6d-bbd7-962c0b9cde35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\memory\lsb">
+      <UniqueIdentifier>{fdf5fb71-ef71-51fd-a850-5d6009f13ec4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\mi">
+      <UniqueIdentifier>{83fe3b5f-6a90-5f7c-93fb-fa84d7c11081}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\pi">
+      <UniqueIdentifier>{b0d7a53d-9f5f-5d7e-8588-268c6b2f3aae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\pif">
+      <UniqueIdentifier>{f25b04a1-b81e-57ad-8e18-31bd200894a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\rdp">
+      <UniqueIdentifier>{c3a1207c-3ba7-55d8-b52b-fb31ec066532}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\rdram">
+      <UniqueIdentifier>{44048646-5c3a-54bc-8259-85fd48f15a06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\ri">
+      <UniqueIdentifier>{8a038d26-0312-5f8e-b9a3-99ce18a6c927}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\rsp">
+      <UniqueIdentifier>{530582d9-9e94-5193-a58c-28de10965a2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\si">
+      <UniqueIdentifier>{e9574a63-08e6-523e-8879-941c0211471d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\system">
+      <UniqueIdentifier>{04637a20-3579-5430-a8d4-86790cd9998e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vi">
+      <UniqueIdentifier>{8adb9d1d-ff5a-5bf9-a98a-a8b89e52faee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan">
+      <UniqueIdentifier>{15f9eb96-4eb4-5432-a2c4-154b69a80be1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp">
+      <UniqueIdentifier>{3c366e34-cacb-5170-a497-2b83c69102d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp">
+      <UniqueIdentifier>{7740fa55-d967-5d6c-9d18-56bdf2732674}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\shaders">
+      <UniqueIdentifier>{4dd52c1e-f12f-5eba-b378-7b0831760a90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\util">
+      <UniqueIdentifier>{f3bf3bea-ae24-5fc2-b7e5-53e4701f83dd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\volk">
+      <UniqueIdentifier>{b9c91832-1b8c-5504-9e8a-998e1326c91a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan">
+      <UniqueIdentifier>{01649287-4b29-5207-a711-a62d6aff34cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers">
+      <UniqueIdentifier>{e9ffd170-49b3-54a7-a3a3-e6a96faca6fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include">
+      <UniqueIdentifier>{889a2506-67fc-5ac7-b925-916e4ecc6f78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video">
+      <UniqueIdentifier>{cb7f0b78-a9d1-52ea-b740-7f3203df440c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan">
+      <UniqueIdentifier>{93b5c291-c4be-5671-a7c9-71137af28eea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ares\n64\vulkan\parallel-rdp\vulkan\texture">
+      <UniqueIdentifier>{82a2d70d-7748-50c1-8011-f873009fea35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\libco">
+      <UniqueIdentifier>{3bac31ae-a3a1-5615-9d73-8cce60c216ef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall">
+      <UniqueIdentifier>{9f5aace7-678a-5f72-977f-ef0dedf1524a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall">
+      <UniqueIdentifier>{02866a35-f834-5384-875e-9ac2ab7d8e05}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\arithmetic">
+      <UniqueIdentifier>{b7347833-7620-5fe2-bf57-07ee61c9647c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\cipher">
+      <UniqueIdentifier>{9e2ac6dc-255b-5689-8abf-12ba44a5d7b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\decode">
+      <UniqueIdentifier>{211c053e-1bb0-5f56-b0a3-f3c9ce4a6e27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\dsp">
+      <UniqueIdentifier>{fcf841f3-210a-5963-b7fb-442e2c6da2d2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\dsp\iir">
+      <UniqueIdentifier>{c53e5e8e-22e5-54c3-9fcb-d4c267acc0fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\dsp\resampler">
+      <UniqueIdentifier>{05eff838-1436-5efc-ad30-d8f2e9c2de24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\hash">
+      <UniqueIdentifier>{f533f5db-2c8b-53ba-84e8-90800e7cf713}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\image">
+      <UniqueIdentifier>{5325238d-21a7-5a78-8eca-a2d008267792}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\primitives">
+      <UniqueIdentifier>{e7eb2482-e91c-558a-811d-bd7e38409fcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\queue">
+      <UniqueIdentifier>{5cf3402d-b0b2-57e7-a9a8-67e568ae9a74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\recompiler">
+      <UniqueIdentifier>{c8270bd9-887f-55f1-a3e6-22b04737b000}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\recompiler\generic">
+      <UniqueIdentifier>{7d83e793-2b4c-5a43-a422-da4c2038a6c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\string">
+      <UniqueIdentifier>{1b7c118a-daa7-587c-9228-b08d18755366}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\string\allocator">
+      <UniqueIdentifier>{89ea2504-d78f-57d5-b519-ad6f045e1972}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\string\eval">
+      <UniqueIdentifier>{945e8326-0fbf-51c5-bfd7-3aa8a32a185d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\string\markup">
+      <UniqueIdentifier>{b49e65cf-ced3-5cb6-8a51-ef6f6e6ed191}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\string\transform">
+      <UniqueIdentifier>{0a228a8d-92ab-5992-8eea-2581668d0779}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\vfs">
+      <UniqueIdentifier>{93de5f18-756d-5d72-b88a-bcf19d86ccfb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\nall\nall\windows">
+      <UniqueIdentifier>{d27c5a7a-952a-5ecb-84f5-4f8eb61473f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\thirdparty">
+      <UniqueIdentifier>{fd0a9c6a-3f7c-5c82-b82b-04050bb46838}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\thirdparty\sljit">
+      <UniqueIdentifier>{9b53bd3d-54ef-5a07-8240-ce602b319310}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\thirdparty\sljit\sljit_src">
+      <UniqueIdentifier>{01c784ed-ce75-51c2-acc9-5f8962c6194b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\thirdparty\sljit\sljit_src\allocator_src">
+      <UniqueIdentifier>{56ec6a63-0b49-5168-bccd-c1250c699cc1}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\N64Ares.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\N64Core.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\N64Debug.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\N64Engine.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\N64Rom.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\N64Vulkan.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\ai\ai.cpp">
+      <Filter>src\ares\n64\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\aleck64\aleck64.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\cartridge\cartridge.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\cic\cic.cpp">
+      <Filter>src\ares\n64\cic</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\controller\controller.cpp">
+      <Filter>src\ares\n64\controller</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\cpu\cpu.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\dd\dd.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\memory\memory.cpp">
+      <Filter>src\ares\n64\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\mi\mi.cpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\pi\pi.cpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\pif\pif.cpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\rdp\rdp.cpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\rdram\rdram.cpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\ri\ri.cpp">
+      <Filter>src\ares\n64\ri</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\rsp\rsp.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\si\si.cpp">
+      <Filter>src\ares\n64\si</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\system\system.cpp">
+      <Filter>src\ares\n64\system</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vi\vi.cpp">
+      <Filter>src\ares\n64\vi</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\command_ring.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_device.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_dump_write.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_renderer.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\video_interface.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\aligned_alloc.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\arena_allocator.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\environment.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\logging.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\thread_id.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\thread_name.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\timeline_trace_file.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\timer.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\volk\volk.c">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\volk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer_pool.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_buffer.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_pool.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\context.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\cookie.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\descriptor_set.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\device.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\event_manager.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence_manager.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\image.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\indirect_layout.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\memory_allocator.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\pipeline_event.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\query_pool.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\render_pass.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\sampler.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore_manager.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\shader.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\texture\texture_format.cpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan\texture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\thirdparty\sljit\sljit_src\sljitLir.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\compat\ares\debug\debug.hpp">
+      <Filter>Interface\compat\ares\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\ares\node\audio\stream.hpp">
+      <Filter>Interface\compat\ares\node\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\ares\node\video\screen.hpp">
+      <Filter>Interface\compat\ares\node\video</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\n64\vulkan\vulkan.hpp">
+      <Filter>Interface\compat\n64\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\nall\cd.hpp">
+      <Filter>Interface\compat\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\nall\gdb\server.hpp">
+      <Filter>Interface\compat\nall\gdb</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\compat\nall\vfs.hpp">
+      <Filter>Interface\compat\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\N64Core.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\N64Debug.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\N64Engine.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\N64GameList.inc">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\ares.hpp">
+      <Filter>src\ares\ares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\memory\fixed-allocator.hpp">
+      <Filter>src\ares\ares\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\memory\memory.hpp">
+      <Filter>src\ares\ares\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\memory\readable.hpp">
+      <Filter>src\ares\ares\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\memory\writable.hpp">
+      <Filter>src\ares\ares\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\attribute.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\audio\audio.hpp">
+      <Filter>src\ares\ares\node\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\class.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\component\component.hpp">
+      <Filter>src\ares\ares\node\component</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\component\real-time-clock.hpp">
+      <Filter>src\ares\ares\node\component</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\debugger.hpp">
+      <Filter>src\ares\ares\node\debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\graphics.hpp">
+      <Filter>src\ares\ares\node\debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\memory.hpp">
+      <Filter>src\ares\ares\node\debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\properties.hpp">
+      <Filter>src\ares\ares\node\debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\instruction.hpp">
+      <Filter>src\ares\ares\node\debugger\tracer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\notification.hpp">
+      <Filter>src\ares\ares\node\debugger\tracer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\tracer.hpp">
+      <Filter>src\ares\ares\node\debugger\tracer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\input\axis.hpp">
+      <Filter>src\ares\ares\node\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\input\button.hpp">
+      <Filter>src\ares\ares\node\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\input\input.hpp">
+      <Filter>src\ares\ares\node\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\input\rumble.hpp">
+      <Filter>src\ares\ares\node\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\input\trigger.hpp">
+      <Filter>src\ares\ares\node\input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\node.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\object.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\peripheral.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\port.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\boolean.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\integer.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\natural.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\real.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\setting.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\setting\string.hpp">
+      <Filter>src\ares\ares\node\setting</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\system.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\tape.hpp">
+      <Filter>src\ares\ares\node</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\video\sprite.hpp">
+      <Filter>src\ares\ares\node\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\node\video\video.hpp">
+      <Filter>src\ares\ares\node\video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\platform.hpp">
+      <Filter>src\ares\ares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\random.hpp">
+      <Filter>src\ares\ares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\ares\types.hpp">
+      <Filter>src\ares\ares</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\component\arcade\dip-switches.hpp">
+      <Filter>src\ares\component\arcade</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\component\processor\sm5k\sm5k.hpp">
+      <Filter>src\ares\component\processor\sm5k</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\accuracy.hpp">
+      <Filter>src\ares\n64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\ai\ai.hpp">
+      <Filter>src\ares\n64\ai</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\aleck64.hpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\game-config\11beat.hpp">
+      <Filter>src\ares\n64\aleck64\game-config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\game-config\hipai.hpp">
+      <Filter>src\ares\n64\aleck64\game-config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\game-config\hipai2.hpp">
+      <Filter>src\ares\n64\aleck64\game-config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\game-config\mtetrisc.hpp">
+      <Filter>src\ares\n64\aleck64\game-config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\aleck64\game-config\srmvs.hpp">
+      <Filter>src\ares\n64\aleck64\game-config</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\cartridge\cartridge.hpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\cartridge\slot.hpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\cic\cic.hpp">
+      <Filter>src\ares\n64\cic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\aleck64\aleck64.hpp">
+      <Filter>src\ares\n64\controller\aleck64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\controller.hpp">
+      <Filter>src\ares\n64\controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\gamepad-gcn\gamepad-gcn.hpp">
+      <Filter>src\ares\n64\controller\gamepad-gcn</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\gamepad\gamepad.hpp">
+      <Filter>src\ares\n64\controller\gamepad</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\mouse\mouse.hpp">
+      <Filter>src\ares\n64\controller\mouse</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\controller\port.hpp">
+      <Filter>src\ares\n64\controller</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\cpu\cpu.hpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\dd\dd.hpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\memory\bus.hpp">
+      <Filter>src\ares\n64\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\memory\io.hpp">
+      <Filter>src\ares\n64\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\memory\lsb\readable.hpp">
+      <Filter>src\ares\n64\memory\lsb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\memory\lsb\writable.hpp">
+      <Filter>src\ares\n64\memory\lsb</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\memory\memory.hpp">
+      <Filter>src\ares\n64\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\mi\bus.hpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\mi\mi.hpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\n64.hpp">
+      <Filter>src\ares\n64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\pi\bus.hpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\pi\device.hpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\pi\pi.hpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\pif\pif.hpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\rdp\rdp.hpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\rdram\hidden.hpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\rdram\rdram.hpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\ri\ri.hpp">
+      <Filter>src\ares\n64\ri</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\rsp\rsp.hpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\si\si.hpp">
+      <Filter>src\ares\n64\si</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\system\system.hpp">
+      <Filter>src\ares\n64\system</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vi\vi.hpp">
+      <Filter>src\ares\n64\vi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\command_ring.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\luts.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_common.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_data_structures.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_device.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_dump_write.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_renderer.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\shaders\slangmosh.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp\shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\video_interface.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\worker_thread.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\parallel-rdp</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\aligned_alloc.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\arena_allocator.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\bitops.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\dynamic_array.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\enum_cast.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\environment.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\hash.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive_hash_map.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive_list.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\logging.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\object_pool.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\read_write_lock.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\small_vector.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\stack_allocator.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\temporary_hashmap.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\thread_id.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\thread_name.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\timeline_trace_file.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\timer.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\util</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\volk\volk.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\volk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_av1std.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_av1std_decode.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std_decode.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std_encode.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std_decode.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std_encode.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codecs_common.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vk_platform.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan_core.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan_win32.h">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer_pool.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_buffer.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_pool.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\context.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\cookie.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\descriptor_set.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\device.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\event_manager.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence_manager.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\format.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\image.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\indirect_layout.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\limits.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\memory_allocator.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\pipeline_event.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\query_pool.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\quirks.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\render_pass.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\sampler.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore_manager.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\shader.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\texture\texture_format.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan\texture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\type_to_string.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_common.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_headers.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_prerotate.hpp">
+      <Filter>src\ares\n64\vulkan\parallel-rdp\vulkan</Filter>
+    </ClInclude>
+    <ClInclude Include="src\libco\libco.h">
+      <Filter>src\libco</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\adaptive-array.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\algorithm.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\any.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\arithmetic.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\arithmetic\natural.hpp">
+      <Filter>src\nall\nall\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\arithmetic\unsigned.hpp">
+      <Filter>src\nall\nall\arithmetic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\array.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\atoi.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\bcd.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\bit.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\bump-allocator.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\case-range.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\chrono.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\cipher\chacha20.hpp">
+      <Filter>src\nall\nall\cipher</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\decode\bmp.hpp">
+      <Filter>src\nall\nall\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\decode\inflate.hpp">
+      <Filter>src\nall\nall\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\decode\png.hpp">
+      <Filter>src\nall\nall\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\decode\zip.hpp">
+      <Filter>src\nall\nall\decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\directory.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\dl.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\dsp\iir\biquad.hpp">
+      <Filter>src\nall\nall\dsp\iir</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\dsp\iir\one-pole.hpp">
+      <Filter>src\nall\nall\dsp\iir</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\dsp\resampler\cubic.hpp">
+      <Filter>src\nall\nall\dsp\resampler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\endian.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\file-buffer.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\file-map.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\file.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\float-env.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\hash\crc32.hpp">
+      <Filter>src\nall\nall\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\hash\hash.hpp">
+      <Filter>src\nall\nall\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\hash\sha256.hpp">
+      <Filter>src\nall\nall\hash</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\hashset.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\blend.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\core.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\fill.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\interpolation.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\load.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\multifactor.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\scale.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\static.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\image\utility.hpp">
+      <Filter>src\nall\nall\image</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\inode.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\instruction-set.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\interpolation.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\intrinsics.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\iterator.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\literals.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\location.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\maybe.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\memory.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\path.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\platform.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\bit-field.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\bit-range.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\boolean.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\integer.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\literals.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\natural.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\real.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\primitives\types.hpp">
+      <Filter>src\nall\nall\primitives</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\priority-queue.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\queue.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\queue\spsc.hpp">
+      <Filter>src\nall\nall\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\queue\st.hpp">
+      <Filter>src\nall\nall\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\random.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\range.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\recompiler\generic\constants.hpp">
+      <Filter>src\nall\nall\recompiler\generic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\recompiler\generic\encoder-calls.hpp">
+      <Filter>src\nall\nall\recompiler\generic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\recompiler\generic\encoder-instructions.hpp">
+      <Filter>src\nall\nall\recompiler\generic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\recompiler\generic\generic.hpp">
+      <Filter>src\nall\nall\recompiler\generic</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\serializer.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\set.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\span-helpers.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\stdint.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\allocator\adaptive.hpp">
+      <Filter>src\nall\nall\string\allocator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\allocator\copy-on-write.hpp">
+      <Filter>src\nall\nall\string\allocator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\allocator\small-string-optimization.hpp">
+      <Filter>src\nall\nall\string\allocator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\allocator\vector.hpp">
+      <Filter>src\nall\nall\string\allocator</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\atoi.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\cast.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\compare.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\convert.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\core.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\eval\evaluator.hpp">
+      <Filter>src\nall\nall\string\eval</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\eval\literal.hpp">
+      <Filter>src\nall\nall\string\eval</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\eval\node.hpp">
+      <Filter>src\nall\nall\string\eval</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\eval\parser.hpp">
+      <Filter>src\nall\nall\string\eval</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\find.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\format.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\markup\bml.hpp">
+      <Filter>src\nall\nall\string\markup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\markup\find.hpp">
+      <Filter>src\nall\nall\string\markup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\markup\node.hpp">
+      <Filter>src\nall\nall\string\markup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\markup\xml.hpp">
+      <Filter>src\nall\nall\string\markup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\match.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\pascal.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\replace.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\transform\cml.hpp">
+      <Filter>src\nall\nall\string\transform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\transform\dml.hpp">
+      <Filter>src\nall\nall\string\transform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\trim.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\utf8.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\utility.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\string\view.hpp">
+      <Filter>src\nall\nall\string</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\terminal.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\thread.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\traits.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\utility.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\variant.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\varint.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vector-helpers.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vfs\attribute.hpp">
+      <Filter>src\nall\nall\vfs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vfs\directory.hpp">
+      <Filter>src\nall\nall\vfs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vfs\file.hpp">
+      <Filter>src\nall\nall\vfs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vfs\memory.hpp">
+      <Filter>src\nall\nall\vfs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\vfs\node.hpp">
+      <Filter>src\nall\nall\vfs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\view.hpp">
+      <Filter>src\nall\nall</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\windows\utf8.hpp">
+      <Filter>src\nall\nall\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\nall\nall\windows\windows.hpp">
+      <Filter>src\nall\nall\windows</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljit.h">
+      <Filter>src\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfig.h">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfigCPU.h">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfigInternal.h">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitLir.h">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljitConfigPost.h">
+      <Filter>src\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sljitConfigPre.h">
+      <Filter>src\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\sse2neon.h">
+      <Filter>src\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="src\thirdparty\xxhash.h">
+      <Filter>src\thirdparty</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Interface\compat\ares\node\audio\stream.cpp">
+      <Filter>Interface\compat\ares\node\audio</Filter>
+    </None>
+    <None Include="Interface\compat\ares\node\video\screen.cpp">
+      <Filter>Interface\compat\ares\node\video</Filter>
+    </None>
+    <None Include="src\ares\ares\memory\fixed-allocator.cpp">
+      <Filter>src\ares\ares\memory</Filter>
+    </None>
+    <None Include="src\ares\ares\node\node.cpp">
+      <Filter>src\ares\ares\node</Filter>
+    </None>
+    <None Include="src\ares\ares\node\video\sprite.cpp">
+      <Filter>src\ares\ares\node\video</Filter>
+    </None>
+    <None Include="src\ares\component\arcade\dip-switches.cpp">
+      <Filter>src\ares\component\arcade</Filter>
+    </None>
+    <None Include="src\ares\n64\ai\debugger.cpp">
+      <Filter>src\ares\n64\ai</Filter>
+    </None>
+    <None Include="src\ares\n64\ai\io.cpp">
+      <Filter>src\ares\n64\ai</Filter>
+    </None>
+    <None Include="src\ares\n64\ai\serialization.cpp">
+      <Filter>src\ares\n64\ai</Filter>
+    </None>
+    <None Include="src\ares\n64\aleck64\controls.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\aleck64\debugger.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\aleck64\io.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\aleck64\serialization.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\aleck64\vdp.cpp">
+      <Filter>src\ares\n64\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\debugger.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\flash.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\isviewer.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\joybus.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\rtc.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\serialization.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cartridge\slot.cpp">
+      <Filter>src\ares\n64\cartridge</Filter>
+    </None>
+    <None Include="src\ares\n64\cic\commands.cpp">
+      <Filter>src\ares\n64\cic</Filter>
+    </None>
+    <None Include="src\ares\n64\cic\io.cpp">
+      <Filter>src\ares\n64\cic</Filter>
+    </None>
+    <None Include="src\ares\n64\cic\serialization.cpp">
+      <Filter>src\ares\n64\cic</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\aleck64\aleck64.cpp">
+      <Filter>src\ares\n64\controller\aleck64</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\gamepad-gcn\gamepad-gcn.cpp">
+      <Filter>src\ares\n64\controller\gamepad-gcn</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\gamepad\bio-sensor.cpp">
+      <Filter>src\ares\n64\controller\gamepad</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\gamepad\gamepad.cpp">
+      <Filter>src\ares\n64\controller\gamepad</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\gamepad\transfer-pak.cpp">
+      <Filter>src\ares\n64\controller\gamepad</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\mouse\mouse.cpp">
+      <Filter>src\ares\n64\controller\mouse</Filter>
+    </None>
+    <None Include="src\ares\n64\controller\port.cpp">
+      <Filter>src\ares\n64\controller</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\algorithms.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\context.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\dcache.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\debugger.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\decoder.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\disassembler.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\emux.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\exceptions.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\interpreter-cop2.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\interpreter-fpu.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\interpreter-ipu.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\interpreter-scc.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\interpreter.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\memory.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\recompiler-fpu.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\recompiler-ipu.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\recompiler.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\serialization.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\cpu\tlb.cpp">
+      <Filter>src\ares\n64\cpu</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\controller.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\debugger.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\drive.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\io.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\rtc.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\dd\serialization.cpp">
+      <Filter>src\ares\n64\dd</Filter>
+    </None>
+    <None Include="src\ares\n64\mi\debugger.cpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </None>
+    <None Include="src\ares\n64\mi\io.cpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </None>
+    <None Include="src\ares\n64\mi\serialization.cpp">
+      <Filter>src\ares\n64\mi</Filter>
+    </None>
+    <None Include="src\ares\n64\pi\debugger.cpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </None>
+    <None Include="src\ares\n64\pi\dma.cpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </None>
+    <None Include="src\ares\n64\pi\io.cpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </None>
+    <None Include="src\ares\n64\pi\serialization.cpp">
+      <Filter>src\ares\n64\pi</Filter>
+    </None>
+    <None Include="src\ares\n64\pif\debugger.cpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </None>
+    <None Include="src\ares\n64\pif\hle.cpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </None>
+    <None Include="src\ares\n64\pif\io.cpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </None>
+    <None Include="src\ares\n64\pif\serialization.cpp">
+      <Filter>src\ares\n64\pif</Filter>
+    </None>
+    <None Include="src\ares\n64\rdp\debugger.cpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </None>
+    <None Include="src\ares\n64\rdp\io.cpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </None>
+    <None Include="src\ares\n64\rdp\render.cpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </None>
+    <None Include="src\ares\n64\rdp\serialization.cpp">
+      <Filter>src\ares\n64\rdp</Filter>
+    </None>
+    <None Include="src\ares\n64\rdram\debugger.cpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </None>
+    <None Include="src\ares\n64\rdram\io.cpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </None>
+    <None Include="src\ares\n64\rdram\serialization.cpp">
+      <Filter>src\ares\n64\rdram</Filter>
+    </None>
+    <None Include="src\ares\n64\ri\debugger.cpp">
+      <Filter>src\ares\n64\ri</Filter>
+    </None>
+    <None Include="src\ares\n64\ri\io.cpp">
+      <Filter>src\ares\n64\ri</Filter>
+    </None>
+    <None Include="src\ares\n64\ri\serialization.cpp">
+      <Filter>src\ares\n64\ri</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\debugger.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\decoder.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\disassembler.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\dma.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\emux.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\interpreter-ipu.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\interpreter-scc.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\interpreter-vpu.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\interpreter.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\io.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\recompiler.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\rsp\serialization.cpp">
+      <Filter>src\ares\n64\rsp</Filter>
+    </None>
+    <None Include="src\ares\n64\si\debugger.cpp">
+      <Filter>src\ares\n64\si</Filter>
+    </None>
+    <None Include="src\ares\n64\si\dma.cpp">
+      <Filter>src\ares\n64\si</Filter>
+    </None>
+    <None Include="src\ares\n64\si\io.cpp">
+      <Filter>src\ares\n64\si</Filter>
+    </None>
+    <None Include="src\ares\n64\si\serialization.cpp">
+      <Filter>src\ares\n64\si</Filter>
+    </None>
+    <None Include="src\ares\n64\system\serialization.cpp">
+      <Filter>src\ares\n64\system</Filter>
+    </None>
+    <None Include="src\ares\n64\vi\debugger.cpp">
+      <Filter>src\ares\n64\vi</Filter>
+    </None>
+    <None Include="src\ares\n64\vi\io.cpp">
+      <Filter>src\ares\n64\vi</Filter>
+    </None>
+    <None Include="src\ares\n64\vi\serialization.cpp">
+      <Filter>src\ares\n64\vi</Filter>
+    </None>
+    <None Include="src\nall\nall\directory.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\dl.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\file-map.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\inode.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\instruction-set.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\memory.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\path.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\platform.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\random.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\sljitAllocator.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\terminal.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\thread.cpp">
+      <Filter>src\nall\nall</Filter>
+    </None>
+    <None Include="src\nall\nall\windows\utf8.cpp">
+      <Filter>src\nall\nall\windows</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorApple.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorCore.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorFreeBSD.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorPosix.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorWindows.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitProtExecAllocatorNetBSD.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitProtExecAllocatorPosix.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitWXExecAllocatorPosix.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitWXExecAllocatorWindows.c">
+      <Filter>src\thirdparty\sljit\sljit_src\allocator_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeALPHA_64.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeARM_64.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeX86_64.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeX86_common.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitSerialize.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+    <None Include="src\thirdparty\sljit\sljit_src\sljitUtils.c">
+      <Filter>src\thirdparty\sljit\sljit_src</Filter>
+    </None>
+  </ItemGroup>
+</Project>

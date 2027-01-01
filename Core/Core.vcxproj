@@ -242,6 +242,14 @@
     <ClInclude Include="Dreamcast\Input\DreamcastLightGun.h" />
     <ClInclude Include="Dreamcast\Input\DreamcastMouse.h" />
     <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h" />
+    <ClInclude Include="N64\Debugger\N64Debugger.h" />
+    <ClInclude Include="N64\Input\IN64Device.h" />
+    <ClInclude Include="N64\Input\N64Controller.h" />
+    <ClInclude Include="N64\Input\N64Mouse.h" />
+    <ClInclude Include="N64\N64Console.h" />
+    <ClInclude Include="N64\N64ControlManager.h" />
+    <ClInclude Include="N64\N64DefaultVideoFilter.h" />
+    <ClInclude Include="N64\N64Types.h" />
     <ClInclude Include="PSX\Debugger\PsxDebugger.h" />
     <ClInclude Include="PSX\Input\IPsxDevice.h" />
     <ClInclude Include="PSX\Input\PsxController.h" />
@@ -1202,6 +1210,10 @@
     <ClCompile Include="Dreamcast\DreamcastConsole.cpp" />
     <ClCompile Include="Dreamcast\DreamcastControlManager.cpp" />
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp" />
+    <ClCompile Include="N64\Debugger\N64Debugger.cpp" />
+    <ClCompile Include="N64\Input\N64Controller.cpp" />
+    <ClCompile Include="N64\N64Console.cpp" />
+    <ClCompile Include="N64\N64ControlManager.cpp" />
     <ClCompile Include="PSX\Debugger\PsxDebugger.cpp" />
     <ClCompile Include="PSX\Input\PsxController.cpp" />
     <ClCompile Include="PSX\PsxConsole.cpp" />

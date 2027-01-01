@@ -76,3 +76,7 @@ Flycast/patches/** -text
 # Mednafen's files are exact copies, except for the changes of MednafenPsx/patches
 MednafenPsx/src/** -text
 MednafenPsx/patches/** -text
+
+# ares' files are exact copies, except for the changes of AresN64/patches
+AresN64/src/** -text
+AresN64/patches/** -text

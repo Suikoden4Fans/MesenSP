@@ -218,6 +218,9 @@
     <ClCompile Include="TestApiWrapper.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\AresN64\AresN64.vcxproj">
+      <Project>{a64f2d18-7c3e-4b95-8e41-3d9b70c5e2f6}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\BeetleSaturn\BeetleSaturn.vcxproj">
       <Project>{7d1b6c0a-4e5f-4c39-a7f2-5b0e9c3d8a61}</Project>
     </ProjectReference>

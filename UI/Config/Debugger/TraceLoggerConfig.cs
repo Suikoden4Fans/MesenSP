@@ -49,6 +49,8 @@ namespace Mesen.Config
 		[ObservableProperty] public partial TraceLoggerCpuConfig DreamcastSh4Config { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig DreamcastArm7Config { get; set; } = new();
 		[ObservableProperty] public partial TraceLoggerCpuConfig PsxConfig { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig N64Config { get; set; } = new();
+		[ObservableProperty] public partial TraceLoggerCpuConfig N64RspConfig { get; set; } = new();
 
 		public TraceLoggerConfig()
 		{
@@ -85,6 +87,8 @@ namespace Mesen.Config
 				CpuType.DreamcastSh4 => DreamcastSh4Config,
 				CpuType.DreamcastArm7 => DreamcastArm7Config,
 				CpuType.Psx => PsxConfig,
+				CpuType.N64 => N64Config,
+				CpuType.N64Rsp => N64RspConfig,
 				_ => throw new NotImplementedException("Unsupport cpu type")
 			};
 		}

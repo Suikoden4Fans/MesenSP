@@ -110,6 +110,11 @@ extern "C"
 		_emu->GetSettings()->SetPsxConfig(config);
 	}
 
+	DllExport void __stdcall SetN64Config(N64Config config)
+	{
+		_emu->GetSettings()->SetN64Config(config);
+	}
+
 	DllExport void __stdcall SetWsConfig(WsConfig config)
 	{
 		_emu->GetSettings()->SetWsConfig(config);

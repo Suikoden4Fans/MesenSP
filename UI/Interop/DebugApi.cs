@@ -129,6 +129,7 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuState<SaturnPpuState>(cpuType),
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuState<DreamcastPpuState>(cpuType),
 				CpuType.Psx => GetPpuState<PsxPpuState>(cpuType),
+				CpuType.N64 or CpuType.N64Rsp => GetPpuState<N64PpuState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -158,6 +159,7 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				CpuType.Psx => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
+				CpuType.N64 or CpuType.N64Rsp => GetPpuToolsState<EmptyPpuToolsState>(cpuType),
 				_ => throw new Exception("Unsupported cpu type")
 			};
 		}
@@ -594,6 +596,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => state is DreamcastSh4State,
 				CpuType.DreamcastArm7 => state is DreamcastArm7State,
 				CpuType.Psx => state is PsxCpuState,
+				CpuType.N64 => state is N64CpuState,
+				CpuType.N64Rsp => state is N64RspState,
 				_ => false
 			};
 		}
@@ -615,6 +619,7 @@ namespace Mesen.Interop
 				ConsoleType.Saturn => state is SaturnPpuState,
 				ConsoleType.Dreamcast => state is DreamcastPpuState,
 				ConsoleType.Psx => state is PsxPpuState,
+				ConsoleType.N64 => state is N64PpuState,
 				_ => false
 			};
 		}
@@ -659,6 +664,8 @@ namespace Mesen.Interop
 		DreamcastSh4Memory,
 		DreamcastArm7Memory,
 		PsxMemory,
+		N64Memory,
+		N64RspMemory,
 
 		SnesPrgRom,
 		SnesWorkRam,
@@ -813,6 +820,17 @@ namespace Mesen.Interop
 		PsxMemoryCard1,
 		PsxMemoryCard2,
 		PsxBootRom,
+
+		N64WorkRam,
+		N64RspDmem,
+		N64RspImem,
+		N64PrgRom,
+		N64SaveRam,
+		N64ControllerPak1,
+		N64ControllerPak2,
+		N64ControllerPak3,
+		N64ControllerPak4,
+		N64PifRam,
 
 		None,
 	}
@@ -1765,7 +1783,9 @@ namespace Mesen.Interop
 		SaturnM68k,
 		DreamcastSh4,
 		DreamcastArm7,
-		Psx
+		Psx,
+		N64,
+		N64Rsp
 	}
 
 	public enum StepType

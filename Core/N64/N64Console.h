@@ -1,0 +1,110 @@
+#pragma once
+#include "pch.h"
+#include "AresN64/Interface/N64Core.h"
+#include "N64/N64Types.h"
+#include "Shared/Interfaces/IConsole.h"
+#include "Shared/SettingTypes.h"
+
+class Emulator;
+class N64ControlManager;
+class N64Debugger;
+
+//Nintendo 64. The console itself is emulated by ares (AresN64 folder)
+class N64Console final : public IConsole, public IN64CoreHost
+{
+private:
+	Emulator* _emu = nullptr;
+
+	unique_ptr<N64Core> _core;
+	unique_ptr<N64ControlManager> _controlManager;
+
+	uint32_t _frameCount = 0;
+
+	//The picture is shown while the next one is made
+	vector<uint32_t> _frameBuffers[2];
+	uint8_t _currentBuffer = 0;
+	FrameInfo _frameSize = {};
+
+	bool _vibration = false;
+
+	//Contents of the save files
+	vector<uint8_t> _savedData;
+	vector<uint8_t> _savedPaks[N64Input::DeviceCount];
+	vector<uint8_t> _lastData;
+	uint32_t _saveDelay = 0;
+
+	void LogRomInfo(VirtualFile& romFile, const N64RomInfo& info);
+	void LoadBattery();
+	void LoadControllerPak(int port);
+	void CheckSaveData();
+	void RegisterMemory();
+
+	N64VideoSettings GetVideoSettings();
+	void UpdateFrameBuffer(const N64Frame& frame);
+	void UpdateVibration(const N64Frame& frame);
+	void UpdateCheats();
+	void ProcessDebuggerEndOfFrame();
+	N64Debugger* GetDebugger(CpuType type);
+
+public:
+	static vector<string> GetSupportedExtensions() { return { ".z64", ".n64", ".v64" }; }
+	static vector<string> GetSupportedSignatures() { return {}; }
+
+	N64Console(Emulator* emu);
+	virtual ~N64Console();
+
+	Emulator* GetEmulator() { return _emu; }
+	N64Core* GetCore() { return _core.get(); }
+
+	static MemoryType GetMemoryType(N64MemoryId id);
+	static N64MemoryId GetMemoryId(MemoryType type);
+
+	LoadRomResult LoadRom(VirtualFile& romFile) override;
+
+	void Reset() override;
+	void RunFrame() override;
+
+	void SaveBattery() override;
+
+	BaseControlManager* GetControlManager() override;
+	ConsoleRegion GetRegion() override;
+	ConsoleType GetConsoleType() override;
+	vector<CpuType> GetCpuTypes() override;
+	RomFormat GetRomFormat() override;
+	double GetFps() override;
+	PpuFrameInfo GetPpuFrame() override;
+	uint32_t GetFrameCount() override;
+	BaseVideoFilter* GetVideoFilter(bool getDefaultFilter) override;
+	string GetHash(HashType hashType) override;
+
+	uint64_t GetMasterClock() override;
+	uint32_t GetMasterClockRate() override;
+
+	AudioTrackInfo GetAudioTrackInfo() override;
+	void ProcessAudioPlayerAction(AudioPlayerActionParams p) override;
+
+	//The addresses of the processor's memory are those of DebugUtilities::GetN64Position
+	static AddressInfo GetAbsoluteAddress(uint32_t relAddress, CpuType cpuType);
+	AddressInfo GetAbsoluteAddress(AddressInfo& relAddress) override;
+	AddressInfo GetRelativeAddress(AddressInfo& absAddress, CpuType cpuType) override;
+	uint8_t DebugRead(uint32_t addr, CpuType cpuType);
+	void DebugRead(uint32_t addr, uint32_t count, uint8_t* out, CpuType cpuType);
+	void DebugWrite(uint32_t addr, uint8_t value, CpuType cpuType);
+
+	//Offsets in a memory
+	uint8_t ReadMemory(MemoryType type, uint32_t offset);
+	void ReadMemory(MemoryType type, uint32_t offset, uint32_t count, uint8_t* out);
+	void WriteMemory(MemoryType type, uint32_t offset, uint8_t value);
+
+	N64PpuState GetPpuState();
+	N64State GetState();
+	void GetConsoleState(BaseState& state, ConsoleType consoleType) override;
+
+	void ProcessNotification(ConsoleNotificationType type, void* parameter) override;
+
+	void Serialize(Serializer& s) override;
+
+	//Called by the engine
+	void ProcessMemoryMoved() override;
+	void ProcessLogMessage(bool isError, const char* message) override;
+};

@@ -3312,6 +3312,30 @@
     <ClInclude Include="Dreamcast\Input\IDreamcastDevice.h">
       <Filter>Dreamcast\Input</Filter>
     </ClInclude>
+    <ClInclude Include="N64\Debugger\N64Debugger.h">
+      <Filter>N64\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\Input\IN64Device.h">
+      <Filter>N64\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\Input\N64Controller.h">
+      <Filter>N64\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\Input\N64Mouse.h">
+      <Filter>N64\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\N64Console.h">
+      <Filter>N64</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\N64ControlManager.h">
+      <Filter>N64</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\N64DefaultVideoFilter.h">
+      <Filter>N64</Filter>
+    </ClInclude>
+    <ClInclude Include="N64\N64Types.h">
+      <Filter>N64</Filter>
+    </ClInclude>
     <ClInclude Include="PSX\Debugger\PsxDebugger.h">
       <Filter>PSX\Debugger</Filter>
     </ClInclude>
@@ -3914,6 +3938,18 @@
     <ClCompile Include="Dreamcast\Input\DreamcastController.cpp">
       <Filter>Dreamcast\Input</Filter>
     </ClCompile>
+    <ClCompile Include="N64\Debugger\N64Debugger.cpp">
+      <Filter>N64\Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="N64\Input\N64Controller.cpp">
+      <Filter>N64\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="N64\N64Console.cpp">
+      <Filter>N64</Filter>
+    </ClCompile>
+    <ClCompile Include="N64\N64ControlManager.cpp">
+      <Filter>N64</Filter>
+    </ClCompile>
     <ClCompile Include="PSX\Debugger\PsxDebugger.cpp">
       <Filter>PSX\Debugger</Filter>
     </ClCompile>
@@ -4095,6 +4131,15 @@
     </Filter>
     <Filter Include="Shared\Processors\M65C02">
       <UniqueIdentifier>{2403e1a9-ee8a-5301-9b41-331f47bbb865}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="N64">
+      <UniqueIdentifier>{0e10992d-f66b-574b-be32-ff6cb0a287d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="N64\Debugger">
+      <UniqueIdentifier>{60e7b8f1-6db4-5018-8e56-345d570ddc67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="N64\Input">
+      <UniqueIdentifier>{a7568b10-6866-5014-85dc-69793d056800}</UniqueIdentifier>
     </Filter>
     <Filter Include="PSX">
       <UniqueIdentifier>{6de55067-4f10-58e5-9345-15750719cfbb}</UniqueIdentifier>

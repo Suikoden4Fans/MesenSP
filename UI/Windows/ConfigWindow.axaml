@@ -56,6 +56,9 @@
 		<DataTemplate DataType="{x:Type vm:PsxConfigViewModel}">
 			<v:PsxConfigView />
 		</DataTemplate>
+		<DataTemplate DataType="{x:Type vm:N64ConfigViewModel}">
+			<v:N64ConfigView />
+		</DataTemplate>
 		<DataTemplate DataType="{x:Type vm:PceConfigViewModel}">
 			<v:PceConfigView />
 		</DataTemplate>
@@ -196,6 +199,14 @@
 					<StackPanel Orientation="Horizontal">
 						<Image Source="/Assets/PsxIcon.png" Margin="0 0 10 0" />
 						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabPsx}" />
+					</StackPanel>
+				</TabItem.Header>
+			</TabItem>
+			<TabItem Content="{Binding N64}">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal">
+						<Image Source="/Assets/N64Icon.png" Margin="0 0 10 0" />
+						<TextBlock VerticalAlignment="Center" Text="{l:Translate tabN64}" />
 					</StackPanel>
 				</TabItem.Header>
 			</TabItem>

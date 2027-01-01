@@ -44,6 +44,7 @@ void EmuSettings::CopySettings(EmuSettings& src)
 	SetSaturnConfig(src._saturn);
 	SetDreamcastConfig(src._dreamcast);
 	SetPsxConfig(src._psx);
+	SetN64Config(src._n64);
 
 	_shader = src._shader;
 }
@@ -232,6 +233,20 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_psx.SkipIntro);
 			SV(_psx.MemoryCard1);
 			SV(_psx.MemoryCard2);
+			break;
+
+		case ConsoleType::N64:
+			SV(_n64.Port1.Type);
+			SV(_n64.Port2.Type);
+			SV(_n64.Port3.Type);
+			SV(_n64.Port4.Type);
+			SV(_n64.Accessory1);
+			SV(_n64.Accessory2);
+			SV(_n64.Accessory3);
+			SV(_n64.Accessory4);
+			SV(_n64.Region);
+			SV(_n64.SaveType);
+			SV(_n64.ExpansionPak);
 			break;
 
 		default:
@@ -499,6 +514,16 @@ PsxConfig& EmuSettings::GetPsxConfig()
 	return _psx;
 }
 
+void EmuSettings::SetN64Config(N64Config& config)
+{
+	_n64 = config;
+}
+
+N64Config& EmuSettings::GetN64Config()
+{
+	return _n64;
+}
+
 void EmuSettings::SetGameConfig(GameConfig& config)
 {
 	_game = config;
@@ -673,6 +698,7 @@ OverscanDimensions EmuSettings::GetOverscan()
 		case ConsoleType::Saturn:
 		case ConsoleType::Dreamcast:
 		case ConsoleType::Psx:
+		case ConsoleType::N64:
 			break;
 	}
 
@@ -726,6 +752,10 @@ double EmuSettings::GetAspectRatio(ConsoleRegion region, FrameInfo baseFrameSize
 		}
 		ntscPixelRatio = 4.0 / 3.0 * 240 / width;
 		palPixelRatio = 4.0 / 3.0 * 288 / width;
+	} else if(_emu->GetConsoleType() == ConsoleType::N64) {
+		//640x480 or 640x576 (PAL) pixels, whatever the game's own resolution is: they always fill the screen
+		ntscPixelRatio = 4.0 / 3.0 / screenAspectRatio;
+		palPixelRatio = ntscPixelRatio;
 	}
 
 	switch(_video.AspectRatio) {

@@ -110,7 +110,7 @@ namespace Mesen.Windows
 				return;
 			}
 
-			if(EmuApi.GetRomInfo().ConsoleType is ConsoleType.Dreamcast or ConsoleType.Saturn or ConsoleType.Psx && !EmuApi.IsPaused()) {
+			if(EmuApi.GetRomInfo().ConsoleType is ConsoleType.Dreamcast or ConsoleType.Saturn or ConsoleType.Psx or ConsoleType.N64 && !EmuApi.IsPaused()) {
 				//The engines of these consoles only have one console: with 2 games at the same time, both would run at 7 FPS
 				EmuApi.Pause();
 				_resumeGame = true;

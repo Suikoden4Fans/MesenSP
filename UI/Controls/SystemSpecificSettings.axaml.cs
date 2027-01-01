@@ -75,6 +75,11 @@ namespace Mesen.Controls
 			NavigateTo(ConfigWindowTab.Psx);
 		}
 
+		private void OnClickN64(object sender, RoutedEventArgs e)
+		{
+			NavigateTo(ConfigWindowTab.N64);
+		}
+
 		private void OnClickPcEngine(object sender, RoutedEventArgs e)
 		{
 			NavigateTo(ConfigWindowTab.PcEngine);

@@ -1,0 +1,191 @@
+--- a/ares/n64/cpu/cpu.cpp
++++ b/ares/n64/cpu/cpu.cpp
+@@ -83,6 +83,7 @@
+ auto CPU::synchronize() -> void {
+   auto clocks = Thread::clock;
+   auto counted = countClock;
++  totalClocks += clocks;  //MesenSP
+   Thread::clock = 0;
+   countClock = 0;
+   jitClockTarget = 0;
+@@ -95,6 +96,7 @@
+   vi.main();
+   ai.main();
+   rsp.main();
++  N64Debug::RestoreRsp();  //MesenSP
+   rdp.main();
+   pif.main();
+ 
+@@ -205,6 +207,7 @@
+ 
+ auto CPU::power(bool reset) -> void {
+   Thread::reset();
++  if(!reset) totalClocks = 0;  //MesenSP
+ 
+   context.endian = Context::Endian::Big;
+   context.mode = Context::Mode::Kernel;
+--- a/ares/n64/cpu/cpu.hpp
++++ b/ares/n64/cpu/cpu.hpp
+@@ -1070,6 +1070,10 @@
+       auto watchpointsActive() const -> bool { return data.bit(25); }
+       auto setWatchpointsActive(bool value) -> void { data.bit(25) = value; }
+ 
++      //MesenSP
++      auto readWatchpointsActive() const -> bool { return data.bit(27); }
++      auto setReadWatchpointsActive(bool value) -> void { data.bit(27) = value; }
++
+       auto rdramMapIdentity() const -> bool { return data.bit(26); }
+       auto setRdramMapIdentity(bool value) -> void { data.bit(26) = value; }
+ 
+@@ -1252,6 +1256,7 @@
+   } recompiler{*this};
+   s64 jitClockTarget = 0;
+   s64 countClock = 0;
++  u64 totalClocks = 0;  //MesenSP: since the start of the console
+ 
+   struct Disassembler {
+     CPU& self;
+--- a/ares/n64/cpu/memory.cpp
++++ b/ares/n64/cpu/memory.cpp
+@@ -189,6 +189,13 @@
+   GDB::server.reportMemWrite(access.vaddr, Size);
+   u32 paddr = access.paddr;
+   if(context.littleEndian()) paddr = reverseEndianPaddr<Size>(paddr);
++  if(N64Debug::hookWrites) {  //MesenSP
++    data = N64Debug::ProcessWrite(paddr, Size, data);
++    if(!access.cache) {
++      busWrite<Size>(paddr, data);
++      return N64Debug::ProcessUncachedWrite(paddr), true;
++    }
++  }
+   if(access.cache) return dcache.write<Size>(access.vaddr, paddr, data), true;
+   return busWrite<Size>(paddr, data), true;
+ }
+--- a/ares/n64/cpu/recompiler-ipu.cpp
++++ b/ares/n64/cpu/recompiler-ipu.cpp
+@@ -90,7 +90,8 @@
+       floatingWordOff += Ftn & 1 ? FpuR64S32hOff : FpuR64S32Off;
+     }
+   }
+-  if(emitSlowPath || emitStateKey.watchpointsActive() || (require64 && reservedInstruction64())
++  //MesenSP: watchpoints for reads and for writes
++  if(emitSlowPath || (store ? emitStateKey.watchpointsActive() : emitStateKey.readWatchpointsActive()) || (require64 && reservedInstruction64())
+   || (store && size == Dual && (partialLeft || partialRight) && system.homebrewMode)
+   || (floating && !emitStateKey.coprocessor1Enabled())
+   || !emitStateKey.rdramMapIdentity()) {
+--- a/ares/n64/cpu/recompiler.cpp
++++ b/ares/n64/cpu/recompiler.cpp
+@@ -257,7 +257,8 @@
+   stateKey.setGpAligned8((gp & 7) == 0);
+   stateKey.setSpAligned4((sp & 3) == 0);
+   stateKey.setSpAligned8((sp & 7) == 0);
+-  stateKey.setWatchpointsActive(GDB::server.hasWatchpoints());
++  stateKey.setWatchpointsActive(N64Debug::hookWrites);  //MesenSP
++  stateKey.setReadWatchpointsActive(N64Debug::hookReads);  //MesenSP
+   stateKey.setRdramMapIdentity(rdram.mapIdentity);
+   return stateKey;
+ }
+--- a/ares/n64/n64.hpp
++++ b/ares/n64/n64.hpp
+@@ -2,6 +2,7 @@
+ //started: 2020-04-28
+ 
+ #define XXH_INLINE_ALL
++#include <N64Debug.h>  //MesenSP
+ #include <xxhash.h>
+ #include <float.h>
+ #include <ares/ares.hpp>
+--- a/ares/n64/pi/dma.cpp
++++ b/ares/n64/pi/dma.cpp
+@@ -26,6 +26,7 @@
+   auto& bsd = bsdForAddress(io.pbusAddress);
+   u32 pageMask = (1 << (bsd.pageSize + 2)) - 1;
+   bool addressSelected = false;
++  u32 start = io.dramAddress;  //MesenSP
+ 
+   while(length > 0) {
+     i32 misalign = io.dramAddress & 7;
+@@ -61,6 +62,7 @@
+     firstBlock = false;
+     maxBlockSize = distEndOfRow < 8 ? 128-misalign : 128;
+   }
++  N64Debug::RestoreRam(start, io.dramAddress - start);  //MesenSP
+ }
+ 
+ auto PI::dmaFinished() -> void {
+--- a/ares/n64/pif/io.cpp
++++ b/ares/n64/pif/io.cpp
+@@ -33,6 +33,7 @@
+     u32 data = readInt(address + offset);
+     rdram.ram.write<Word>(ramAddress + offset, data, RBusDevice::SI_DMA);
+   }
++  N64Debug::RestoreRam(ramAddress, 64);  //MesenSP
+ }
+ 
+ auto PIF::dmaWrite(u32 address, u32 ramAddress) -> void {
+--- a/ares/n64/rsp/dma.cpp
++++ b/ares/n64/rsp/dma.cpp
+@@ -44,8 +44,11 @@
+       dma.current.dramAddress += 8;
+       dma.current.pbusAddress += 8;
+     }
++    N64Debug::RestoreRsp();  //MesenSP
+   }
+   if(dma.busy.write) {
++    N64Debug::RestoreRsp();  //MesenSP
++    u32 start = dma.current.dramAddress;  //MesenSP
+     for(u32 i = 0; i <= dma.current.length; i += 8) {
+       if(dma.current.pbusRegion) {
+         u64 data = imem.read<Dual>(dma.current.pbusAddress);
+@@ -59,6 +62,7 @@
+       dma.current.dramAddress += 8;
+       dma.current.pbusAddress += 8;
+     }
++    N64Debug::RestoreRam(start, dma.current.length + 8);  //MesenSP
+   }
+ 
+   if(dma.current.count) {
+--- a/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_device.hpp
++++ b/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_device.hpp
+@@ -146,6 +146,14 @@
+ 	size_t get_hidden_rdram_size() const;
+ 	void *get_tmem();
+ 
++	// MesenSP: the last size of a tile, as a command that selects it (only when the processor is idle)
++	void get_tile_size(unsigned tile, uint32_t *words) const
++	{
++		const TileSize &size = renderer.get_tile_size(tile);
++		words[0] = (uint32_t(Op::SetTileSize) << 24) | (size.slo << 12) | size.tlo;
++		words[1] = (tile << 24) | (size.shi << 12) | size.thi;
++	}
++
+ 	// Sets VI register
+ 	void set_vi_register(VIRegister reg, uint32_t value);
+ 
+--- a/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.hpp
++++ b/ares/n64/vulkan/parallel-rdp/parallel-rdp/rdp_renderer.hpp
+@@ -124,6 +124,7 @@
+ 	void set_depth_blend_state(const DepthBlendState &state);
+ 
+ 	void set_tile(uint32_t tile, const TileMeta &info);
++	const TileSize &get_tile_size(uint32_t tile) const { return tiles[tile].size; } // MesenSP
+ 	void set_tile_size(uint32_t tile, uint32_t slo, uint32_t shi, uint32_t tlo, uint32_t thi);
+ 	void load_tile(uint32_t tile, const LoadTileInfo &info);
+ 	void load_tile_iteration(uint32_t tile, const LoadTileInfo &info, uint32_t tmem_offset);
+--- a/nall/nall/serializer.hpp
++++ b/nall/nall/serializer.hpp
+@@ -100,6 +100,14 @@
+   }
+ 
+   template<typename T> auto operator()(std::span<T> array) -> serializer& {
++    //MesenSP: all the bytes at once (the memories are big)
++    if constexpr(std::is_same_v<T, u8>) {
++      reserve(_size + array.size());
++      if(writing()) memcpy(_data + _size, array.data(), array.size());
++      else memcpy(array.data(), _data + _size, array.size());
++      _size += array.size();
++      return *this;
++    }
+     for(auto& value : array) operator()(value);
+     return *this;
+   }

@@ -1,0 +1,644 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Optimize|x64">
+      <Configuration>PGO Optimize</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO Profile|x64">
+      <Configuration>PGO Profile</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Interface\N64Ares.cpp" />
+    <ClCompile Include="Interface\N64Core.cpp" />
+    <ClCompile Include="Interface\N64Debug.cpp" />
+    <ClCompile Include="Interface\N64Engine.cpp" />
+    <ClCompile Include="Interface\N64Rom.cpp" />
+    <ClCompile Include="Interface\N64Vulkan.cpp" />
+    <ClCompile Include="src\ares\n64\ai\ai.cpp" />
+    <ClCompile Include="src\ares\n64\aleck64\aleck64.cpp" />
+    <ClCompile Include="src\ares\n64\cartridge\cartridge.cpp" />
+    <ClCompile Include="src\ares\n64\cic\cic.cpp" />
+    <ClCompile Include="src\ares\n64\controller\controller.cpp" />
+    <ClCompile Include="src\ares\n64\cpu\cpu.cpp" />
+    <ClCompile Include="src\ares\n64\dd\dd.cpp" />
+    <ClCompile Include="src\ares\n64\memory\memory.cpp" />
+    <ClCompile Include="src\ares\n64\mi\mi.cpp" />
+    <ClCompile Include="src\ares\n64\pi\pi.cpp" />
+    <ClCompile Include="src\ares\n64\pif\pif.cpp" />
+    <ClCompile Include="src\ares\n64\rdp\rdp.cpp" />
+    <ClCompile Include="src\ares\n64\rdram\rdram.cpp" />
+    <ClCompile Include="src\ares\n64\ri\ri.cpp" />
+    <ClCompile Include="src\ares\n64\rsp\rsp.cpp" />
+    <ClCompile Include="src\ares\n64\si\si.cpp" />
+    <ClCompile Include="src\ares\n64\system\system.cpp" />
+    <ClCompile Include="src\ares\n64\vi\vi.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\command_ring.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_device.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_dump_write.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_renderer.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\video_interface.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\aligned_alloc.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\arena_allocator.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\environment.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\logging.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\thread_id.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\thread_name.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\timeline_trace_file.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\util\timer.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\volk\volk.c" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer_pool.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_buffer.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_pool.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\context.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\cookie.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\descriptor_set.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\device.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\event_manager.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence_manager.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\image.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\indirect_layout.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\memory_allocator.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\pipeline_event.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\query_pool.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\render_pass.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\sampler.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore_manager.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\shader.cpp" />
+    <ClCompile Include="src\ares\n64\vulkan\parallel-rdp\vulkan\texture\texture_format.cpp" />
+    <ClCompile Include="src\thirdparty\sljit\sljit_src\sljitLir.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Interface\compat\ares\debug\debug.hpp" />
+    <ClInclude Include="Interface\compat\ares\node\audio\stream.hpp" />
+    <ClInclude Include="Interface\compat\ares\node\video\screen.hpp" />
+    <ClInclude Include="Interface\compat\n64\vulkan\vulkan.hpp" />
+    <ClInclude Include="Interface\compat\nall\cd.hpp" />
+    <ClInclude Include="Interface\compat\nall\gdb\server.hpp" />
+    <ClInclude Include="Interface\compat\nall\vfs.hpp" />
+    <ClInclude Include="Interface\N64Core.h" />
+    <ClInclude Include="Interface\N64Debug.h" />
+    <ClInclude Include="Interface\N64Engine.h" />
+    <ClInclude Include="Interface\N64GameList.inc" />
+    <ClInclude Include="src\ares\ares\ares.hpp" />
+    <ClInclude Include="src\ares\ares\memory\fixed-allocator.hpp" />
+    <ClInclude Include="src\ares\ares\memory\memory.hpp" />
+    <ClInclude Include="src\ares\ares\memory\readable.hpp" />
+    <ClInclude Include="src\ares\ares\memory\writable.hpp" />
+    <ClInclude Include="src\ares\ares\node\attribute.hpp" />
+    <ClInclude Include="src\ares\ares\node\audio\audio.hpp" />
+    <ClInclude Include="src\ares\ares\node\class.hpp" />
+    <ClInclude Include="src\ares\ares\node\component\component.hpp" />
+    <ClInclude Include="src\ares\ares\node\component\real-time-clock.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\debugger.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\graphics.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\memory.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\properties.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\instruction.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\notification.hpp" />
+    <ClInclude Include="src\ares\ares\node\debugger\tracer\tracer.hpp" />
+    <ClInclude Include="src\ares\ares\node\input\axis.hpp" />
+    <ClInclude Include="src\ares\ares\node\input\button.hpp" />
+    <ClInclude Include="src\ares\ares\node\input\input.hpp" />
+    <ClInclude Include="src\ares\ares\node\input\rumble.hpp" />
+    <ClInclude Include="src\ares\ares\node\input\trigger.hpp" />
+    <ClInclude Include="src\ares\ares\node\node.hpp" />
+    <ClInclude Include="src\ares\ares\node\object.hpp" />
+    <ClInclude Include="src\ares\ares\node\peripheral.hpp" />
+    <ClInclude Include="src\ares\ares\node\port.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\boolean.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\integer.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\natural.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\real.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\setting.hpp" />
+    <ClInclude Include="src\ares\ares\node\setting\string.hpp" />
+    <ClInclude Include="src\ares\ares\node\system.hpp" />
+    <ClInclude Include="src\ares\ares\node\tape.hpp" />
+    <ClInclude Include="src\ares\ares\node\video\sprite.hpp" />
+    <ClInclude Include="src\ares\ares\node\video\video.hpp" />
+    <ClInclude Include="src\ares\ares\platform.hpp" />
+    <ClInclude Include="src\ares\ares\random.hpp" />
+    <ClInclude Include="src\ares\ares\types.hpp" />
+    <ClInclude Include="src\ares\component\arcade\dip-switches.hpp" />
+    <ClInclude Include="src\ares\component\processor\sm5k\sm5k.hpp" />
+    <ClInclude Include="src\ares\n64\accuracy.hpp" />
+    <ClInclude Include="src\ares\n64\ai\ai.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\aleck64.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\game-config\11beat.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\game-config\hipai.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\game-config\hipai2.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\game-config\mtetrisc.hpp" />
+    <ClInclude Include="src\ares\n64\aleck64\game-config\srmvs.hpp" />
+    <ClInclude Include="src\ares\n64\cartridge\cartridge.hpp" />
+    <ClInclude Include="src\ares\n64\cartridge\slot.hpp" />
+    <ClInclude Include="src\ares\n64\cic\cic.hpp" />
+    <ClInclude Include="src\ares\n64\controller\aleck64\aleck64.hpp" />
+    <ClInclude Include="src\ares\n64\controller\controller.hpp" />
+    <ClInclude Include="src\ares\n64\controller\gamepad-gcn\gamepad-gcn.hpp" />
+    <ClInclude Include="src\ares\n64\controller\gamepad\gamepad.hpp" />
+    <ClInclude Include="src\ares\n64\controller\mouse\mouse.hpp" />
+    <ClInclude Include="src\ares\n64\controller\port.hpp" />
+    <ClInclude Include="src\ares\n64\cpu\cpu.hpp" />
+    <ClInclude Include="src\ares\n64\dd\dd.hpp" />
+    <ClInclude Include="src\ares\n64\memory\bus.hpp" />
+    <ClInclude Include="src\ares\n64\memory\io.hpp" />
+    <ClInclude Include="src\ares\n64\memory\lsb\readable.hpp" />
+    <ClInclude Include="src\ares\n64\memory\lsb\writable.hpp" />
+    <ClInclude Include="src\ares\n64\memory\memory.hpp" />
+    <ClInclude Include="src\ares\n64\mi\bus.hpp" />
+    <ClInclude Include="src\ares\n64\mi\mi.hpp" />
+    <ClInclude Include="src\ares\n64\n64.hpp" />
+    <ClInclude Include="src\ares\n64\pi\bus.hpp" />
+    <ClInclude Include="src\ares\n64\pi\device.hpp" />
+    <ClInclude Include="src\ares\n64\pi\pi.hpp" />
+    <ClInclude Include="src\ares\n64\pif\pif.hpp" />
+    <ClInclude Include="src\ares\n64\rdp\rdp.hpp" />
+    <ClInclude Include="src\ares\n64\rdram\hidden.hpp" />
+    <ClInclude Include="src\ares\n64\rdram\rdram.hpp" />
+    <ClInclude Include="src\ares\n64\ri\ri.hpp" />
+    <ClInclude Include="src\ares\n64\rsp\rsp.hpp" />
+    <ClInclude Include="src\ares\n64\si\si.hpp" />
+    <ClInclude Include="src\ares\n64\system\system.hpp" />
+    <ClInclude Include="src\ares\n64\vi\vi.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\command_ring.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\luts.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_common.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_data_structures.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_device.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_dump_write.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\rdp_renderer.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\shaders\slangmosh.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\video_interface.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\parallel-rdp\worker_thread.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\aligned_alloc.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\arena_allocator.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\bitops.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\dynamic_array.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\enum_cast.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\environment.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\hash.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive_hash_map.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\intrusive_list.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\logging.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\object_pool.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\read_write_lock.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\small_vector.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\stack_allocator.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\temporary_hashmap.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\thread_id.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\thread_name.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\timeline_trace_file.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\util\timer.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\volk\volk.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_av1std.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_av1std_decode.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std_decode.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h264std_encode.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std_decode.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codec_h265std_encode.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vk_video\vulkan_video_codecs_common.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vk_platform.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan_core.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include\vulkan\vulkan_win32.h" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\buffer_pool.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_buffer.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\command_pool.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\context.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\cookie.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\descriptor_set.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\device.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\event_manager.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\fence_manager.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\format.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\image.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\indirect_layout.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\limits.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\memory_allocator.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\pipeline_event.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\query_pool.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\quirks.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\render_pass.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\sampler.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\semaphore_manager.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\shader.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\texture\texture_format.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\type_to_string.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_common.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_headers.hpp" />
+    <ClInclude Include="src\ares\n64\vulkan\parallel-rdp\vulkan\vulkan_prerotate.hpp" />
+    <ClInclude Include="src\libco\libco.h" />
+    <ClInclude Include="src\nall\nall\adaptive-array.hpp" />
+    <ClInclude Include="src\nall\nall\algorithm.hpp" />
+    <ClInclude Include="src\nall\nall\any.hpp" />
+    <ClInclude Include="src\nall\nall\arithmetic.hpp" />
+    <ClInclude Include="src\nall\nall\arithmetic\natural.hpp" />
+    <ClInclude Include="src\nall\nall\arithmetic\unsigned.hpp" />
+    <ClInclude Include="src\nall\nall\array.hpp" />
+    <ClInclude Include="src\nall\nall\atoi.hpp" />
+    <ClInclude Include="src\nall\nall\bcd.hpp" />
+    <ClInclude Include="src\nall\nall\bit.hpp" />
+    <ClInclude Include="src\nall\nall\bump-allocator.hpp" />
+    <ClInclude Include="src\nall\nall\case-range.hpp" />
+    <ClInclude Include="src\nall\nall\chrono.hpp" />
+    <ClInclude Include="src\nall\nall\cipher\chacha20.hpp" />
+    <ClInclude Include="src\nall\nall\decode\bmp.hpp" />
+    <ClInclude Include="src\nall\nall\decode\inflate.hpp" />
+    <ClInclude Include="src\nall\nall\decode\png.hpp" />
+    <ClInclude Include="src\nall\nall\decode\zip.hpp" />
+    <ClInclude Include="src\nall\nall\directory.hpp" />
+    <ClInclude Include="src\nall\nall\dl.hpp" />
+    <ClInclude Include="src\nall\nall\dsp\iir\biquad.hpp" />
+    <ClInclude Include="src\nall\nall\dsp\iir\one-pole.hpp" />
+    <ClInclude Include="src\nall\nall\dsp\resampler\cubic.hpp" />
+    <ClInclude Include="src\nall\nall\endian.hpp" />
+    <ClInclude Include="src\nall\nall\file-buffer.hpp" />
+    <ClInclude Include="src\nall\nall\file-map.hpp" />
+    <ClInclude Include="src\nall\nall\file.hpp" />
+    <ClInclude Include="src\nall\nall\float-env.hpp" />
+    <ClInclude Include="src\nall\nall\hash\crc32.hpp" />
+    <ClInclude Include="src\nall\nall\hash\hash.hpp" />
+    <ClInclude Include="src\nall\nall\hash\sha256.hpp" />
+    <ClInclude Include="src\nall\nall\hashset.hpp" />
+    <ClInclude Include="src\nall\nall\image.hpp" />
+    <ClInclude Include="src\nall\nall\image\blend.hpp" />
+    <ClInclude Include="src\nall\nall\image\core.hpp" />
+    <ClInclude Include="src\nall\nall\image\fill.hpp" />
+    <ClInclude Include="src\nall\nall\image\interpolation.hpp" />
+    <ClInclude Include="src\nall\nall\image\load.hpp" />
+    <ClInclude Include="src\nall\nall\image\multifactor.hpp" />
+    <ClInclude Include="src\nall\nall\image\scale.hpp" />
+    <ClInclude Include="src\nall\nall\image\static.hpp" />
+    <ClInclude Include="src\nall\nall\image\utility.hpp" />
+    <ClInclude Include="src\nall\nall\inode.hpp" />
+    <ClInclude Include="src\nall\nall\instruction-set.hpp" />
+    <ClInclude Include="src\nall\nall\interpolation.hpp" />
+    <ClInclude Include="src\nall\nall\intrinsics.hpp" />
+    <ClInclude Include="src\nall\nall\iterator.hpp" />
+    <ClInclude Include="src\nall\nall\literals.hpp" />
+    <ClInclude Include="src\nall\nall\location.hpp" />
+    <ClInclude Include="src\nall\nall\maybe.hpp" />
+    <ClInclude Include="src\nall\nall\memory.hpp" />
+    <ClInclude Include="src\nall\nall\path.hpp" />
+    <ClInclude Include="src\nall\nall\platform.hpp" />
+    <ClInclude Include="src\nall\nall\primitives.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\bit-field.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\bit-range.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\boolean.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\integer.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\literals.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\natural.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\real.hpp" />
+    <ClInclude Include="src\nall\nall\primitives\types.hpp" />
+    <ClInclude Include="src\nall\nall\priority-queue.hpp" />
+    <ClInclude Include="src\nall\nall\queue.hpp" />
+    <ClInclude Include="src\nall\nall\queue\spsc.hpp" />
+    <ClInclude Include="src\nall\nall\queue\st.hpp" />
+    <ClInclude Include="src\nall\nall\random.hpp" />
+    <ClInclude Include="src\nall\nall\range.hpp" />
+    <ClInclude Include="src\nall\nall\recompiler\generic\constants.hpp" />
+    <ClInclude Include="src\nall\nall\recompiler\generic\encoder-calls.hpp" />
+    <ClInclude Include="src\nall\nall\recompiler\generic\encoder-instructions.hpp" />
+    <ClInclude Include="src\nall\nall\recompiler\generic\generic.hpp" />
+    <ClInclude Include="src\nall\nall\serializer.hpp" />
+    <ClInclude Include="src\nall\nall\set.hpp" />
+    <ClInclude Include="src\nall\nall\span-helpers.hpp" />
+    <ClInclude Include="src\nall\nall\stdint.hpp" />
+    <ClInclude Include="src\nall\nall\string.hpp" />
+    <ClInclude Include="src\nall\nall\string\allocator\adaptive.hpp" />
+    <ClInclude Include="src\nall\nall\string\allocator\copy-on-write.hpp" />
+    <ClInclude Include="src\nall\nall\string\allocator\small-string-optimization.hpp" />
+    <ClInclude Include="src\nall\nall\string\allocator\vector.hpp" />
+    <ClInclude Include="src\nall\nall\string\atoi.hpp" />
+    <ClInclude Include="src\nall\nall\string\cast.hpp" />
+    <ClInclude Include="src\nall\nall\string\compare.hpp" />
+    <ClInclude Include="src\nall\nall\string\convert.hpp" />
+    <ClInclude Include="src\nall\nall\string\core.hpp" />
+    <ClInclude Include="src\nall\nall\string\eval\evaluator.hpp" />
+    <ClInclude Include="src\nall\nall\string\eval\literal.hpp" />
+    <ClInclude Include="src\nall\nall\string\eval\node.hpp" />
+    <ClInclude Include="src\nall\nall\string\eval\parser.hpp" />
+    <ClInclude Include="src\nall\nall\string\find.hpp" />
+    <ClInclude Include="src\nall\nall\string\format.hpp" />
+    <ClInclude Include="src\nall\nall\string\markup\bml.hpp" />
+    <ClInclude Include="src\nall\nall\string\markup\find.hpp" />
+    <ClInclude Include="src\nall\nall\string\markup\node.hpp" />
+    <ClInclude Include="src\nall\nall\string\markup\xml.hpp" />
+    <ClInclude Include="src\nall\nall\string\match.hpp" />
+    <ClInclude Include="src\nall\nall\string\pascal.hpp" />
+    <ClInclude Include="src\nall\nall\string\replace.hpp" />
+    <ClInclude Include="src\nall\nall\string\transform\cml.hpp" />
+    <ClInclude Include="src\nall\nall\string\transform\dml.hpp" />
+    <ClInclude Include="src\nall\nall\string\trim.hpp" />
+    <ClInclude Include="src\nall\nall\string\utf8.hpp" />
+    <ClInclude Include="src\nall\nall\string\utility.hpp" />
+    <ClInclude Include="src\nall\nall\string\view.hpp" />
+    <ClInclude Include="src\nall\nall\terminal.hpp" />
+    <ClInclude Include="src\nall\nall\thread.hpp" />
+    <ClInclude Include="src\nall\nall\traits.hpp" />
+    <ClInclude Include="src\nall\nall\utility.hpp" />
+    <ClInclude Include="src\nall\nall\variant.hpp" />
+    <ClInclude Include="src\nall\nall\varint.hpp" />
+    <ClInclude Include="src\nall\nall\vector-helpers.hpp" />
+    <ClInclude Include="src\nall\nall\vfs\attribute.hpp" />
+    <ClInclude Include="src\nall\nall\vfs\directory.hpp" />
+    <ClInclude Include="src\nall\nall\vfs\file.hpp" />
+    <ClInclude Include="src\nall\nall\vfs\memory.hpp" />
+    <ClInclude Include="src\nall\nall\vfs\node.hpp" />
+    <ClInclude Include="src\nall\nall\view.hpp" />
+    <ClInclude Include="src\nall\nall\windows\utf8.hpp" />
+    <ClInclude Include="src\nall\nall\windows\windows.hpp" />
+    <ClInclude Include="src\thirdparty\sljit.h" />
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfig.h" />
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfigCPU.h" />
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitConfigInternal.h" />
+    <ClInclude Include="src\thirdparty\sljit\sljit_src\sljitLir.h" />
+    <ClInclude Include="src\thirdparty\sljitConfigPost.h" />
+    <ClInclude Include="src\thirdparty\sljitConfigPre.h" />
+    <ClInclude Include="src\thirdparty\sse2neon.h" />
+    <ClInclude Include="src\thirdparty\xxhash.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Parts of the files above -->
+    <None Include="Interface\compat\ares\node\audio\stream.cpp" />
+    <None Include="Interface\compat\ares\node\video\screen.cpp" />
+    <None Include="src\ares\ares\memory\fixed-allocator.cpp" />
+    <None Include="src\ares\ares\node\node.cpp" />
+    <None Include="src\ares\ares\node\video\sprite.cpp" />
+    <None Include="src\ares\component\arcade\dip-switches.cpp" />
+    <None Include="src\ares\n64\ai\debugger.cpp" />
+    <None Include="src\ares\n64\ai\io.cpp" />
+    <None Include="src\ares\n64\ai\serialization.cpp" />
+    <None Include="src\ares\n64\aleck64\controls.cpp" />
+    <None Include="src\ares\n64\aleck64\debugger.cpp" />
+    <None Include="src\ares\n64\aleck64\io.cpp" />
+    <None Include="src\ares\n64\aleck64\serialization.cpp" />
+    <None Include="src\ares\n64\aleck64\vdp.cpp" />
+    <None Include="src\ares\n64\cartridge\debugger.cpp" />
+    <None Include="src\ares\n64\cartridge\flash.cpp" />
+    <None Include="src\ares\n64\cartridge\isviewer.cpp" />
+    <None Include="src\ares\n64\cartridge\joybus.cpp" />
+    <None Include="src\ares\n64\cartridge\rtc.cpp" />
+    <None Include="src\ares\n64\cartridge\serialization.cpp" />
+    <None Include="src\ares\n64\cartridge\slot.cpp" />
+    <None Include="src\ares\n64\cic\commands.cpp" />
+    <None Include="src\ares\n64\cic\io.cpp" />
+    <None Include="src\ares\n64\cic\serialization.cpp" />
+    <None Include="src\ares\n64\controller\aleck64\aleck64.cpp" />
+    <None Include="src\ares\n64\controller\gamepad-gcn\gamepad-gcn.cpp" />
+    <None Include="src\ares\n64\controller\gamepad\bio-sensor.cpp" />
+    <None Include="src\ares\n64\controller\gamepad\gamepad.cpp" />
+    <None Include="src\ares\n64\controller\gamepad\transfer-pak.cpp" />
+    <None Include="src\ares\n64\controller\mouse\mouse.cpp" />
+    <None Include="src\ares\n64\controller\port.cpp" />
+    <None Include="src\ares\n64\cpu\algorithms.cpp" />
+    <None Include="src\ares\n64\cpu\context.cpp" />
+    <None Include="src\ares\n64\cpu\dcache.cpp" />
+    <None Include="src\ares\n64\cpu\debugger.cpp" />
+    <None Include="src\ares\n64\cpu\decoder.cpp" />
+    <None Include="src\ares\n64\cpu\disassembler.cpp" />
+    <None Include="src\ares\n64\cpu\emux.cpp" />
+    <None Include="src\ares\n64\cpu\exceptions.cpp" />
+    <None Include="src\ares\n64\cpu\interpreter-cop2.cpp" />
+    <None Include="src\ares\n64\cpu\interpreter-fpu.cpp" />
+    <None Include="src\ares\n64\cpu\interpreter-ipu.cpp" />
+    <None Include="src\ares\n64\cpu\interpreter-scc.cpp" />
+    <None Include="src\ares\n64\cpu\interpreter.cpp" />
+    <None Include="src\ares\n64\cpu\memory.cpp" />
+    <None Include="src\ares\n64\cpu\recompiler-fpu.cpp" />
+    <None Include="src\ares\n64\cpu\recompiler-ipu.cpp" />
+    <None Include="src\ares\n64\cpu\recompiler.cpp" />
+    <None Include="src\ares\n64\cpu\serialization.cpp" />
+    <None Include="src\ares\n64\cpu\tlb.cpp" />
+    <None Include="src\ares\n64\dd\controller.cpp" />
+    <None Include="src\ares\n64\dd\debugger.cpp" />
+    <None Include="src\ares\n64\dd\drive.cpp" />
+    <None Include="src\ares\n64\dd\io.cpp" />
+    <None Include="src\ares\n64\dd\rtc.cpp" />
+    <None Include="src\ares\n64\dd\serialization.cpp" />
+    <None Include="src\ares\n64\mi\debugger.cpp" />
+    <None Include="src\ares\n64\mi\io.cpp" />
+    <None Include="src\ares\n64\mi\serialization.cpp" />
+    <None Include="src\ares\n64\pi\debugger.cpp" />
+    <None Include="src\ares\n64\pi\dma.cpp" />
+    <None Include="src\ares\n64\pi\io.cpp" />
+    <None Include="src\ares\n64\pi\serialization.cpp" />
+    <None Include="src\ares\n64\pif\debugger.cpp" />
+    <None Include="src\ares\n64\pif\hle.cpp" />
+    <None Include="src\ares\n64\pif\io.cpp" />
+    <None Include="src\ares\n64\pif\serialization.cpp" />
+    <None Include="src\ares\n64\rdp\debugger.cpp" />
+    <None Include="src\ares\n64\rdp\io.cpp" />
+    <None Include="src\ares\n64\rdp\render.cpp" />
+    <None Include="src\ares\n64\rdp\serialization.cpp" />
+    <None Include="src\ares\n64\rdram\debugger.cpp" />
+    <None Include="src\ares\n64\rdram\io.cpp" />
+    <None Include="src\ares\n64\rdram\serialization.cpp" />
+    <None Include="src\ares\n64\ri\debugger.cpp" />
+    <None Include="src\ares\n64\ri\io.cpp" />
+    <None Include="src\ares\n64\ri\serialization.cpp" />
+    <None Include="src\ares\n64\rsp\debugger.cpp" />
+    <None Include="src\ares\n64\rsp\decoder.cpp" />
+    <None Include="src\ares\n64\rsp\disassembler.cpp" />
+    <None Include="src\ares\n64\rsp\dma.cpp" />
+    <None Include="src\ares\n64\rsp\emux.cpp" />
+    <None Include="src\ares\n64\rsp\interpreter-ipu.cpp" />
+    <None Include="src\ares\n64\rsp\interpreter-scc.cpp" />
+    <None Include="src\ares\n64\rsp\interpreter-vpu.cpp" />
+    <None Include="src\ares\n64\rsp\interpreter.cpp" />
+    <None Include="src\ares\n64\rsp\io.cpp" />
+    <None Include="src\ares\n64\rsp\recompiler.cpp" />
+    <None Include="src\ares\n64\rsp\serialization.cpp" />
+    <None Include="src\ares\n64\si\debugger.cpp" />
+    <None Include="src\ares\n64\si\dma.cpp" />
+    <None Include="src\ares\n64\si\io.cpp" />
+    <None Include="src\ares\n64\si\serialization.cpp" />
+    <None Include="src\ares\n64\system\serialization.cpp" />
+    <None Include="src\ares\n64\vi\debugger.cpp" />
+    <None Include="src\ares\n64\vi\io.cpp" />
+    <None Include="src\ares\n64\vi\serialization.cpp" />
+    <None Include="src\nall\nall\directory.cpp" />
+    <None Include="src\nall\nall\dl.cpp" />
+    <None Include="src\nall\nall\file-map.cpp" />
+    <None Include="src\nall\nall\inode.cpp" />
+    <None Include="src\nall\nall\instruction-set.cpp" />
+    <None Include="src\nall\nall\memory.cpp" />
+    <None Include="src\nall\nall\path.cpp" />
+    <None Include="src\nall\nall\platform.cpp" />
+    <None Include="src\nall\nall\random.cpp" />
+    <None Include="src\nall\nall\sljitAllocator.cpp" />
+    <None Include="src\nall\nall\terminal.cpp" />
+    <None Include="src\nall\nall\thread.cpp" />
+    <None Include="src\nall\nall\windows\utf8.cpp" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorApple.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorCore.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorFreeBSD.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorPosix.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitExecAllocatorWindows.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitProtExecAllocatorNetBSD.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitProtExecAllocatorPosix.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitWXExecAllocatorPosix.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\allocator_src\sljitWXExecAllocatorWindows.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeALPHA_64.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeARM_64.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeX86_64.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitNativeX86_common.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitSerialize.c" />
+    <None Include="src\thirdparty\sljit\sljit_src\sljitUtils.c" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{A64F2D18-7C3E-4B95-8E41-3D9B70C5E2F6}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>AresN64</RootNamespace>
+    <!-- Compiles several files at the same time -->
+    <UseMultiToolTask>true</UseMultiToolTask>
+    <EnforceProcessCountAcrossBuilds>true</EnforceProcessCountAcrossBuilds>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <!-- ares needs Clang, like melonDS: Microsoft's compiler can't be used for it. The component is called "C++ Clang tools for Windows" in Visual Studio's installer. -->
+  <!-- Use the same version of Microsoft's C++ library as the other projects (v143): the newest one can need functions that they aren't linked with -->
+  <Import Project="$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props" Condition="Exists('$([MSBuild]::GetVsInstallRoot())\VC\Auxiliary\Build\Microsoft.VCToolsVersion.v143.default.props')" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\PGO Profile\</OutDir>
+    <IntDir>obj\$(Platform)\PGO Profile\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)\bin\win-$(PlatformTarget)\$(Configuration)\</OutDir>
+    <IntDir>obj\$(Platform)\$(Configuration)\</IntDir>
+    <EnableMicrosoftCodeAnalysis>false</EnableMicrosoftCodeAnalysis>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;_WIN32_WINNT=0x0A00;VULKAN;VK_USE_PLATFORM_WIN32_KHR;BUILD_RELEASE;PROFILE_PERFORMANCE;SLJIT_HAVE_CONFIG_PRE=1;SLJIT_HAVE_CONFIG_POST=1;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src\ares;src\nall;src\thirdparty;src;src\ares\n64\vulkan\parallel-rdp\parallel-rdp;src\ares\n64\vulkan\parallel-rdp\volk;src\ares\n64\vulkan\parallel-rdp\vulkan;src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include;src\ares\n64\vulkan\parallel-rdp\util;Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/utf-8 /Zc:char8_t- /Zc:__cplusplus /clang:-march=x86-64-v2 /clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Optimize|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;_WIN32_WINNT=0x0A00;VULKAN;VK_USE_PLATFORM_WIN32_KHR;BUILD_RELEASE;PROFILE_PERFORMANCE;SLJIT_HAVE_CONFIG_PRE=1;SLJIT_HAVE_CONFIG_POST=1;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src\ares;src\nall;src\thirdparty;src;src\ares\n64\vulkan\parallel-rdp\parallel-rdp;src\ares\n64\vulkan\parallel-rdp\volk;src\ares\n64\vulkan\parallel-rdp\vulkan;src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include;src\ares\n64\vulkan\parallel-rdp\util;Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/utf-8 /Zc:char8_t- /Zc:__cplusplus /clang:-march=x86-64-v2 /clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO Profile|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;_WIN32_WINNT=0x0A00;VULKAN;VK_USE_PLATFORM_WIN32_KHR;BUILD_RELEASE;PROFILE_PERFORMANCE;SLJIT_HAVE_CONFIG_PRE=1;SLJIT_HAVE_CONFIG_POST=1;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src\ares;src\nall;src\thirdparty;src;src\ares\n64\vulkan\parallel-rdp\parallel-rdp;src\ares\n64\vulkan\parallel-rdp\volk;src\ares\n64\vulkan\parallel-rdp\vulkan;src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include;src\ares\n64\vulkan\parallel-rdp\util;Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/utf-8 /Zc:char8_t- /Zc:__cplusplus /clang:-march=x86-64-v2 /clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;NOMINMAX;WIN32;_WIN32_WINNT=0x0A00;VULKAN;VK_USE_PLATFORM_WIN32_KHR;BUILD_RELEASE;PROFILE_PERFORMANCE;SLJIT_HAVE_CONFIG_PRE=1;SLJIT_HAVE_CONFIG_POST=1;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>Interface\compat;src\ares;src\nall;src\thirdparty;src;src\ares\n64\vulkan\parallel-rdp\parallel-rdp;src\ares\n64\vulkan\parallel-rdp\volk;src\ares\n64\vulkan\parallel-rdp\vulkan;src\ares\n64\vulkan\parallel-rdp\vulkan-headers\include;src\ares\n64\vulkan\parallel-rdp\util;Interface;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ObjectFileName>$(IntDir)%(RelativeDir)</ObjectFileName>
+      <AdditionalOptions>/utf-8 /Zc:char8_t- /Zc:__cplusplus /clang:-march=x86-64-v2 /clang:-fno-strict-aliasing /clang:-fwrapv %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

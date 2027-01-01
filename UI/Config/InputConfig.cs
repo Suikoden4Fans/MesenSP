@@ -461,6 +461,10 @@ namespace Mesen.Config
 		PsxNeGcon,
 		PsxGunCon,
 		PsxJustifier,
+
+		//Nintendo 64
+		N64Controller,
+		N64Mouse,
 	}
 
 	public static class ControllerTypeExtensions
@@ -504,6 +508,7 @@ namespace Mesen.Config
 				case ControllerType.PsxController:
 				case ControllerType.PsxDualShock:
 				case ControllerType.PsxNeGcon:
+				case ControllerType.N64Controller:
 					return true;
 			}
 
@@ -544,6 +549,7 @@ namespace Mesen.Config
 				case ControllerType.PsxController:
 				case ControllerType.PsxDualShock:
 				case ControllerType.PsxNeGcon:
+				case ControllerType.N64Controller:
 					return true;
 			}
 
@@ -622,6 +628,8 @@ namespace Mesen.Config
 				case ControllerType.PsxNeGcon:
 				case ControllerType.PsxGunCon:
 				case ControllerType.PsxJustifier:
+				case ControllerType.N64Controller:
+				case ControllerType.N64Mouse:
 					return true;
 			}
 

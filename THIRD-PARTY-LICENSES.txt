@@ -40,6 +40,10 @@ MIT License
 - libretro-common (used by Beetle Saturn, and for Dreamcast and PlayStation discs): Copyright (C) 2010-2026 The RetroArch team
 - OpenBIOS (built-in BIOS of the PlayStation): Copyright (c) 2019-2026 PCSX-Redux authors. https://github.com/grumpycoders/pcsx-redux
 - OpenGL Mathematics (used by Flycast): Copyright (c) 2005 - G-Truc Creation
+- paraLLEl-RDP (used by ares): Copyright (c) 2020 Themaister. https://github.com/Themaister/parallel-rdp
+- Granite (used by paraLLEl-RDP): Copyright (c) 2017-2024 Hans-Kristian Arntzen. https://github.com/Themaister/Granite
+- volk (used by paraLLEl-RDP): Copyright (c) 2018-2023 Arseny Kapoulkine
+- SSE2NEON (used by ares): Copyright (c) 2015-2024 SSE2NEON Contributors
 - k7800 (Atari 7800): Copyright (c) 2019-2026 Jamie Blanks
 - Felix (Atari Lynx: values at the end of the boot ROM): Copyright (c) 2020-2021 Waldemar Pawlaszek
 
@@ -65,7 +69,7 @@ SOFTWARE.
 ISC License
 ====================================================================================================
 
-- ares (Mega Drive and 32X processors): Copyright (c) 2004-2025 ares team, Near et al
+- ares (Nintendo 64; Mega Drive and 32X processors): Copyright (c) 2004-2025 ares team, Near et al. https://github.com/ares-emulator/ares
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted, provided that the above
@@ -84,7 +88,8 @@ BSD 2-clause License
 ====================================================================================================
 
 - FreeBIOS (replacement BIOS of the Nintendo DS): Copyright (c) 2013, Gilead Kutnick. All rights reserved.
-- xxHash (used by Flycast): Copyright (c) 2012-2021 Yann Collet. All rights reserved.
+- xxHash (used by Flycast and ares): Copyright (c) 2012-2021 Yann Collet. All rights reserved.
+- sljit (used by ares): Copyright Zoltan Herczeg (hzmester@freemail.hu). All rights reserved.
 - libelf (used by Flycast): Copyright (c) 1999-2004 University of New South Wales
 
 Redistribution and use in source and binary forms, with or without
@@ -199,6 +204,7 @@ Others (used by melonDS, Beetle Saturn and Flycast)
 ====================================================================================================
 
 - FatFs: Copyright (C) ChaN, all right reserved. BSD-style license: MelonDS/src/fatfs/LICENSE.txt in the source code.
+- Vulkan-Headers (only in the source code): Copyright 2015-2024 The Khronos Group Inc. Apache License 2.0.
 - tiny-AES-c and SHA-1 in C (Steve Reid): public domain
 - FLAC and MP3 decoders of libretro-common (from dr_flac, by David Reid, and minimp3): public domain
 - Characters of the Dreamcast's built-in BIOS: 12x24rk, Copyright 1989 by Sony Corp. (from X11, can be used, copied and changed

@@ -43,7 +43,7 @@ namespace Mesen.Debugger.ViewModels
 			ControllerIndex = index + 1;
 			IsSnes = consoleType is ConsoleType.Snes or ConsoleType.Nds or ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx;
 			IsWs = consoleType == ConsoleType.Ws;
-			HasShoulderButtons = consoleType is ConsoleType.Snes or ConsoleType.Nds or ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.Gba or ConsoleType.Lynx;
+			HasShoulderButtons = consoleType is ConsoleType.Snes or ConsoleType.Nds or ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.N64 or ConsoleType.Gba or ConsoleType.Lynx;
 			HasSelectButton = consoleType is not (ConsoleType.Sms or ConsoleType.Atari or ConsoleType.Lynx or ConsoleType.Saturn or ConsoleType.Dreamcast);
 			HasStartButton = (consoleType != ConsoleType.Sms || index == 0) && consoleType != ConsoleType.Atari;
 			HasButtonB = consoleType != ConsoleType.Atari || EmuApi.GetRomInfo().Format != RomFormat.Atari2600;

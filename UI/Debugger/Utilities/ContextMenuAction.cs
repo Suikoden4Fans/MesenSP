@@ -696,6 +696,8 @@ namespace Mesen.Debugger.Utilities
 
 		[IconFile("PsxIcon")]
 		Psx,
+		[IconFile("N64Icon")]
+		N64,
 		[IconFile("PceIcon")]
 		PcEngine,
 		[IconFile("SmsIcon")]

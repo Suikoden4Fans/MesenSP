@@ -21,6 +21,7 @@ namespace Mesen.Interop
 				ConsoleType.Saturn => CpuType.SaturnMaster,
 				ConsoleType.Dreamcast => CpuType.DreamcastSh4,
 				ConsoleType.Psx => CpuType.Psx,
+				ConsoleType.N64 => CpuType.N64,
 				_ => throw new Exception("Invalid type")
 			};
 		}
@@ -49,7 +50,13 @@ namespace Mesen.Interop
 		public static bool HasPictureViewers(this ConsoleType type)
 		{
 			//The windows that show the tiles, the colors, the registers and the events don't know these consoles yet
-			return type is not (ConsoleType.Nds or ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx);
+			return type is not (ConsoleType.Nds or ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.N64);
+		}
+
+		public static bool HasDebugger(this ConsoleType type)
+		{
+			//Only the memory viewer and the memory search work with these consoles
+			return type != ConsoleType.N64;
 		}
 	}
 }

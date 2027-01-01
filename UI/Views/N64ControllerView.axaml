@@ -1,0 +1,97 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:l="using:Mesen.Localization"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:cfg="using:Mesen.Config"
+	mc:Ignorable="d" d:DesignWidth="610" d:DesignHeight="415"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:Name="root"
+	x:DataType="vm:KeyMappingViewModel"
+	x:Class="Mesen.Views.N64ControllerView"
+>
+	<Design.DataContext>
+		<vm:KeyMappingViewModel />
+	</Design.DataContext>
+
+	<!-- The stick, the C buttons and Z are in N64KeyMapping -->
+	<Border BorderBrush="{StaticResource MesenGrayBorderColor}" BorderThickness="1" Padding="3" Width="610" Height="415" HorizontalAlignment="Left" VerticalAlignment="Top">
+		<Canvas>
+			<StackPanel Canvas.Left="67" Canvas.Top="0">
+				<StackPanel Orientation="Horizontal">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.L}" Width="62" Height="26" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboL}" Width="44" MinWidth="0" Height="26" ToolTip.Tip="{l:Translate lblN64Turbo}" />
+				</StackPanel>
+				<TextBlock Text="L" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="67" Canvas.Top="0">
+				<StackPanel Orientation="Horizontal">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.R}" Width="62" Height="26" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboR}" Width="44" MinWidth="0" Height="26" ToolTip.Tip="{l:Translate lblN64Turbo}" />
+				</StackPanel>
+				<TextBlock Text="R" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Left="254" Canvas.Top="0">
+				<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).Z}" Width="94" Height="26" />
+				<TextBlock Text="Z" TextAlignment="Center" />
+			</StackPanel>
+
+			<Panel Canvas.Top="55" Canvas.Left="20">
+				<Rectangle Width="200" Height="130" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="130">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Up}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Left}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Right}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.Down}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="90" Canvas.Top="187" Text="{l:Translate lblN64DPad}" />
+
+			<Panel Canvas.Top="55" Canvas.Right="20">
+				<Ellipse Width="200" Height="130" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="130">
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).CUp}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).CLeft}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).CRight}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).CDown}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Right="82" Canvas.Top="187" Text="{l:Translate lblN64CButtons}" />
+
+			<StackPanel Canvas.Left="254" Canvas.Top="95">
+				<c:KeyBindingButton KeyBinding="{Binding Mapping.Start}" Width="94" Height="26" />
+				<TextBlock Text="Start" TextAlignment="Center" />
+			</StackPanel>
+
+			<Panel Canvas.Top="215" Canvas.Left="200">
+				<Ellipse Width="200" Height="150" Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="2" />
+				<Grid ColumnDefinitions="*,*" RowDefinitions="*,*,*" Width="200" Height="150">
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickUp}" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickLeft}" Grid.Row="1" Grid.Column="0" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickRight}" Grid.Row="1" Grid.Column="1" Width="94" Height="32" HorizontalAlignment="Center" />
+					<c:KeyBindingButton KeyBinding="{Binding ((cfg:N64KeyMapping)Mapping).StickDown}" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Width="94" Height="32" HorizontalAlignment="Center" />
+				</Grid>
+			</Panel>
+			<TextBlock Canvas.Left="284" Canvas.Top="367" Text="{l:Translate lblN64Stick}" />
+
+			<StackPanel Canvas.Right="130" Canvas.Top="222">
+				<StackPanel Orientation="Horizontal">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.B}" Width="62" Height="26" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboB}" Width="44" MinWidth="0" Height="26" ToolTip.Tip="{l:Translate lblN64Turbo}" />
+				</StackPanel>
+				<TextBlock Text="B" TextAlignment="Center" />
+			</StackPanel>
+			<StackPanel Canvas.Right="20" Canvas.Top="270">
+				<StackPanel Orientation="Horizontal">
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.A}" Width="62" Height="26" />
+					<c:KeyBindingButton KeyBinding="{Binding Mapping.TurboA}" Width="44" MinWidth="0" Height="26" ToolTip.Tip="{l:Translate lblN64Turbo}" />
+				</StackPanel>
+				<TextBlock Text="A" TextAlignment="Center" />
+			</StackPanel>
+		</Canvas>
+	</Border>
+</UserControl>

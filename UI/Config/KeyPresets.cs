@@ -31,6 +31,30 @@ namespace Mesen.Config
 			m.Analog = InputApi.GetKeyCode(analog);
 		}
 
+		//The keys for the directions move the stick: most games don't use the D-pad
+		private static void ApplyN64Keys(N64KeyMapping m, string a, string b, string z, string l, string r, string start, string cUp, string cDown, string cLeft, string cRight)
+		{
+			m.StickUp = m.Up;
+			m.StickDown = m.Down;
+			m.StickLeft = m.Left;
+			m.StickRight = m.Right;
+			m.Up = 0;
+			m.Down = 0;
+			m.Left = 0;
+			m.Right = 0;
+
+			m.A = InputApi.GetKeyCode(a);
+			m.B = InputApi.GetKeyCode(b);
+			m.Z = InputApi.GetKeyCode(z);
+			m.L = InputApi.GetKeyCode(l);
+			m.R = InputApi.GetKeyCode(r);
+			m.Start = InputApi.GetKeyCode(start);
+			m.CUp = InputApi.GetKeyCode(cUp);
+			m.CDown = InputApi.GetKeyCode(cDown);
+			m.CLeft = InputApi.GetKeyCode(cLeft);
+			m.CRight = InputApi.GetKeyCode(cRight);
+		}
+
 		public static void ApplyWasdLayout(KeyMapping m, ControllerType type)
 		{
 			m.ClearKeys(type);
@@ -117,6 +141,8 @@ namespace Mesen.Config
 				m.Start = InputApi.GetKeyCode("M");
 			} else if(m is PsxKeyMapping psx) {
 				ApplyPsxKeys(psx, "I", "J", "L", "K", "U", "O", "Y", "P", "H", ";", "N", "M", "B");
+			} else if(m is N64KeyMapping n64) {
+				ApplyN64Keys(n64, "K", "J", "Space", "Q", "E", "Enter", "Up Arrow", "Down Arrow", "Left Arrow", "Right Arrow");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The keys of the D-pad also move the stick (KeyMapping U, D, Select and GenericKey1)
 				m.A = InputApi.GetKeyCode("J");
@@ -239,6 +265,8 @@ namespace Mesen.Config
 				m.Start = InputApi.GetKeyCode("F");
 			} else if(m is PsxKeyMapping psx) {
 				ApplyPsxKeys(psx, "W", "A", "D", "S", "Q", "E", "1", "3", "Z", "C", "R", "F", "T");
+			} else if(m is N64KeyMapping n64) {
+				ApplyN64Keys(n64, "S", "A", "Z", "Q", "W", "Enter", "T", "G", "F", "H");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode("A");
 				m.B = InputApi.GetKeyCode("S");
@@ -352,6 +380,20 @@ namespace Mesen.Config
 				psx.RightStickDown = InputApi.GetKeyCode(prefix + "RT Down");
 				psx.RightStickLeft = InputApi.GetKeyCode(prefix + "RT Left");
 				psx.RightStickRight = InputApi.GetKeyCode(prefix + "RT Right");
+			} else if(m is N64KeyMapping n64) {
+				m.A = InputApi.GetKeyCode(prefix + "A");
+				m.B = InputApi.GetKeyCode(prefix + "X");
+				n64.Z = InputApi.GetKeyCode(prefix + "L2");
+				m.L = InputApi.GetKeyCode(prefix + "L1");
+				m.R = InputApi.GetKeyCode(prefix + "R1");
+				n64.StickUp = InputApi.GetKeyCode(prefix + "LT Up");
+				n64.StickDown = InputApi.GetKeyCode(prefix + "LT Down");
+				n64.StickLeft = InputApi.GetKeyCode(prefix + "LT Left");
+				n64.StickRight = InputApi.GetKeyCode(prefix + "LT Right");
+				n64.CUp = InputApi.GetKeyCode(prefix + "RT Up");
+				n64.CDown = InputApi.GetKeyCode(prefix + "RT Down");
+				n64.CLeft = InputApi.GetKeyCode(prefix + "RT Left");
+				n64.CRight = InputApi.GetKeyCode(prefix + "RT Right");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				//The left stick is KeyMapping U, D, Select and GenericKey1
 				m.A = InputApi.GetKeyCode(prefix + "A");
@@ -468,6 +510,20 @@ namespace Mesen.Config
 				psx.RightStickDown = InputApi.GetKeyCode(prefix + "Y2-");
 				psx.RightStickLeft = InputApi.GetKeyCode(prefix + "X2-");
 				psx.RightStickRight = InputApi.GetKeyCode(prefix + "X2+");
+			} else if(m is N64KeyMapping n64) {
+				m.A = InputApi.GetKeyCode(prefix + "But2");
+				m.B = InputApi.GetKeyCode(prefix + "But1");
+				n64.Z = InputApi.GetKeyCode(prefix + "But7");
+				m.L = InputApi.GetKeyCode(prefix + "But5");
+				m.R = InputApi.GetKeyCode(prefix + "But6");
+				n64.StickUp = InputApi.GetKeyCode(prefix + "Y+");
+				n64.StickDown = InputApi.GetKeyCode(prefix + "Y-");
+				n64.StickLeft = InputApi.GetKeyCode(prefix + "X-");
+				n64.StickRight = InputApi.GetKeyCode(prefix + "X+");
+				n64.CUp = InputApi.GetKeyCode(prefix + "Y2+");
+				n64.CDown = InputApi.GetKeyCode(prefix + "Y2-");
+				n64.CLeft = InputApi.GetKeyCode(prefix + "X2-");
+				n64.CRight = InputApi.GetKeyCode(prefix + "X2+");
 			} else if(type == ControllerType.DreamcastController || type == ControllerType.DreamcastArcadeStick) {
 				m.A = InputApi.GetKeyCode(prefix + "But2");
 				m.B = InputApi.GetKeyCode(prefix + "But3");

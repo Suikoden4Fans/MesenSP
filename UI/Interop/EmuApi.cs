@@ -202,7 +202,9 @@ namespace Mesen.Interop
 		Dreamcast,
 
 		PsxCdRom,
-		PsxExe
+		PsxExe,
+
+		N64
 	}
 
 	public enum ConsoleType
@@ -221,6 +223,7 @@ namespace Mesen.Interop
 		Saturn = 11,
 		Dreamcast = 12,
 		Psx = 13,
+		N64 = 14,
 	}
 
 	public enum ByteCodeFormat
@@ -389,7 +392,8 @@ namespace Mesen.Interop
 		NdsActionReplay,
 		SaturnActionReplay,
 		DreamcastCode,
-		PsxGameShark
+		PsxGameShark,
+		N64GameShark
 	}
 
 	public static class CheatTypeExtensions
@@ -409,6 +413,7 @@ namespace Mesen.Interop
 				CheatType.SaturnActionReplay => CpuType.SaturnMaster,
 				CheatType.DreamcastCode => CpuType.DreamcastSh4,
 				CheatType.PsxGameShark => CpuType.Psx,
+				CheatType.N64GameShark => CpuType.N64,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -425,7 +430,7 @@ namespace Mesen.Interop
 		{
 			Type = type;
 
-			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay || type == CheatType.DreamcastCode || type == CheatType.PsxGameShark) {
+			if(type == CheatType.NdsActionReplay || type == CheatType.SaturnActionReplay || type == CheatType.DreamcastCode || type == CheatType.PsxGameShark || type == CheatType.N64GameShark) {
 				//Usually written as two groups of digits
 				code = code.Replace(" ", "");
 			}

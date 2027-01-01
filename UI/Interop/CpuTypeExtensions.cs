@@ -35,6 +35,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => MemoryType.DreamcastSh4Memory,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastArm7Memory,
 				CpuType.Psx => MemoryType.PsxMemory,
+				CpuType.N64 => MemoryType.N64Memory,
+				CpuType.N64Rsp => MemoryType.N64RspMemory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -56,6 +58,7 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.SaturnVdp2Ram,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.DreamcastVideoRam,
 				CpuType.Psx => MemoryType.PsxVideoRam,
+				CpuType.N64 or CpuType.N64Rsp => MemoryType.N64WorkRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -77,6 +80,7 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => MemoryType.None,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => MemoryType.None,
 				CpuType.Psx => MemoryType.None,
+				CpuType.N64 or CpuType.N64Rsp => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -108,6 +112,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
 				CpuType.Psx => MemoryType.PsxWorkRam,
+				CpuType.N64 => MemoryType.N64WorkRam,
+				CpuType.N64Rsp => MemoryType.N64RspImem,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -140,18 +146,22 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => MemoryType.DreamcastWorkRam,
 				CpuType.DreamcastArm7 => MemoryType.DreamcastSoundRam,
 				CpuType.Psx => MemoryType.PsxWorkRam,
+				CpuType.N64 => MemoryType.N64WorkRam,
+				CpuType.N64Rsp => MemoryType.N64RspImem,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
 
 		/// <summary>
 		/// Returns the address shown to the user for an address of the debugger. Dreamcast: $8C010000 instead of $0C010000, like in games.
-		/// PlayStation: see PsxMemoryMap. (Same as GetDisplayAddress in Core/Debugger/DebugUtilities.h.)
+		/// PlayStation and Nintendo 64: see PsxMemoryMap and N64MemoryMap. (Same as GetDisplayAddress in Core/Debugger/DebugUtilities.h.)
 		/// </summary>
 		public static UInt32 GetDisplayAddress(this CpuType cpuType, Int64 address)
 		{
 			if(cpuType == CpuType.Psx) {
 				return PsxMemoryMap.GetAddress((UInt32)address);
+			} else if(cpuType == CpuType.N64) {
+				return N64MemoryMap.GetAddress((UInt32)address);
 			}
 			return cpuType == CpuType.DreamcastSh4 && address is >= 0 and < 0x20000000 ? (UInt32)address | 0x80000000 : (UInt32)address;
 		}
@@ -189,6 +199,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => 8,
 				CpuType.DreamcastArm7 => 6,
 				CpuType.Psx => 8,
+				CpuType.N64 => 8,
+				CpuType.N64Rsp => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -221,6 +233,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => 2,
 				CpuType.DreamcastArm7 => 4,
 				CpuType.Psx => 4,
+				CpuType.N64 => 4,
+				CpuType.N64Rsp => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -242,7 +256,7 @@ namespace Mesen.Interop
 		public static ByteCodeFormat GetByteCodeFormat(this CpuType type)
 		{
 			return type switch {
-				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastSh4 or CpuType.DreamcastArm7 or CpuType.Psx => ByteCodeFormat.HexValue,
+				CpuType.St018 or CpuType.Gba or CpuType.NdsArm9 or CpuType.NdsArm7 or CpuType.DreamcastSh4 or CpuType.DreamcastArm7 or CpuType.Psx or CpuType.N64 or CpuType.N64Rsp => ByteCodeFormat.HexValue,
 				_ => ByteCodeFormat.Bytes
 			};
 		}
@@ -278,6 +292,8 @@ namespace Mesen.Interop
 				CpuType.DreamcastSh4 => DebuggerFlags.DreamcastSh4DebuggerEnabled,
 				CpuType.DreamcastArm7 => DebuggerFlags.DreamcastArm7DebuggerEnabled,
 				CpuType.Psx => DebuggerFlags.PsxDebuggerEnabled,
+				CpuType.N64 => DebuggerFlags.N64DebuggerEnabled,
+				CpuType.N64Rsp => DebuggerFlags.N64RspDebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -305,6 +321,7 @@ namespace Mesen.Interop
 				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k => ConsoleType.Saturn,
 				CpuType.DreamcastSh4 or CpuType.DreamcastArm7 => ConsoleType.Dreamcast,
 				CpuType.Psx => ConsoleType.Psx,
+				CpuType.N64 or CpuType.N64Rsp => ConsoleType.N64,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}

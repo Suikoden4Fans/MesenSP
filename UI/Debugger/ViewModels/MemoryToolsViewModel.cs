@@ -128,6 +128,8 @@ namespace Mesen.Debugger.ViewModels
 					Config.MemoryType = MemoryType.DreamcastWorkRam;
 				} else if(AvailableMemoryTypes.Contains(MemoryType.PsxWorkRam)) {
 					Config.MemoryType = MemoryType.PsxWorkRam;
+				} else if(AvailableMemoryTypes.Contains(MemoryType.N64WorkRam)) {
+					Config.MemoryType = MemoryType.N64WorkRam;
 				} else {
 					Config.MemoryType = (MemoryType)(AvailableMemoryTypes.FirstOrDefault() ?? MemoryType.SnesMemory);
 				}

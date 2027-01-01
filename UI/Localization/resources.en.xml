@@ -875,6 +875,35 @@
 			<Control ID="chkPsxBlendFrames">Enable frame blending</Control>
 		</Form>
 
+		<Form ID="N64ConfigView">
+			<Control ID="tpgGeneral">General</Control>
+			<Control ID="lblN64Region">Region:</Control>
+			<Control ID="lblN64SaveType">Type of save:</Control>
+			<Control ID="chkN64ExpansionPak">Expansion Pak (8 MB of memory instead of 4)</Control>
+			<Control ID="lblN64SaveNote">The type of save is known for nearly all the games that were sold. Only select it for games that can't save (homebrew, translations, modified games...). The saved games are in the Saves folder: .eep, .sra and .fla files, with the same format as those of most other emulators.</Control>
+			<Control ID="lblN64PowerCycleNote">These changes take effect at the next power cycle (Game → Power Cycle).</Control>
+
+			<Control ID="tpgInput">Input</Control>
+			<Control ID="grpControllers">Controllers</Control>
+			<Control ID="lblController1">Port 1:</Control>
+			<Control ID="lblController2">Port 2:</Control>
+			<Control ID="lblController3">Port 3:</Control>
+			<Control ID="lblController4">Port 4:</Control>
+			<Control ID="chkN64Vibration">Vibration (Rumble Pak, vibrates your gamepad)</Control>
+			<Control ID="lblN64InputNote">Only one accessory can be in a controller. "Auto" selects the one that the game uses. Controller 1 gets the Controller Pak (memory card) when the game can use both.</Control>
+			<Control ID="lblN64PakNote">Each game has its own Controller Paks: the files "Name of the game_1.mpk" to "_4.mpk" in the Saves folder (32 KB, the same format as those of most other emulators).</Control>
+
+			<Control ID="tpgVideo">Video</Control>
+			<Control ID="lblN64Overrides">Nintendo 64 - Global Config Overrides</Control>
+			<Control ID="lblMiscSettings">Miscellaneous Settings</Control>
+			<Control ID="lblN64Resolution">Resolution of the 3D graphics:</Control>
+			<Control ID="lblN64DeinterlaceMode">High resolution pictures:</Control>
+			<Control ID="chkN64Supersampling">Supersampling (smoother picture with the console's resolution, needs 2x or more)</Control>
+			<Control ID="chkN64VideoFilters">Picture filters of the console (smooths the edges)</Control>
+			<Control ID="chkN64BlendFrames">Enable frame blending</Control>
+			<Control ID="lblN64VideoNote">The graphics card draws the picture with Vulkan. Each step of the resolution needs about 4 times as much of its power.</Control>
+		</Form>
+
 		<Form ID="NdsConfigView">
 			<Control ID="tpgInput">Input</Control>
 			<Control ID="lblController">Keys of the console:</Control>
@@ -911,6 +940,13 @@
 			<Control ID="lblPsxLeftStick">Left stick</Control>
 			<Control ID="lblPsxRightStick">Right stick</Control>
 			<Control ID="lblPsxControllerNote">neGcon: Cross = I, Square = II, Circle = A, Triangle = B. The left stick turns it, and L2 and R2 can also press II and I.</Control>
+		</Form>
+
+		<Form ID="N64ControllerView">
+			<Control ID="lblN64DPad">D-pad</Control>
+			<Control ID="lblN64CButtons">C buttons</Control>
+			<Control ID="lblN64Stick">Stick</Control>
+			<Control ID="lblN64Turbo">Turbo</Control>
 		</Form>
 
 		<Form ID="NdsControllerView">
@@ -993,6 +1029,7 @@
 			<Control ID="tabSaturn">Saturn</Control>
 			<Control ID="tabDreamcast">Dreamcast</Control>
 			<Control ID="tabPsx">PlayStation</Control>
+			<Control ID="tabN64">Nintendo 64</Control>
 			<Control ID="tabPcEngine">PC Engine</Control>
 			<Control ID="tabSms">SMS</Control>
 			<Control ID="tabWs">WonderSwan</Control>
@@ -1378,6 +1415,7 @@
 			<Control ID="lblSaturn">Saturn</Control>
 			<Control ID="lblDreamcast">Dreamcast</Control>
 			<Control ID="lblPsx">PlayStation</Control>
+			<Control ID="lblN64">Nintendo 64</Control>
 			<Control ID="lblPcEngine">PC Engine</Control>
 			<Control ID="lblSms">SMS</Control>
 			<Control ID="lblWs">WonderSwan</Control>
@@ -2402,6 +2440,8 @@ E
 			<Value ID="PsxNeGcon">neGcon</Value>
 			<Value ID="PsxGunCon">GunCon</Value>
 			<Value ID="PsxJustifier">Justifier (PlayStation)</Value>
+			<Value ID="N64Controller">Controller (Nintendo 64)</Value>
+			<Value ID="N64Mouse">Mouse (Nintendo 64)</Value>
 			<Value ID="ColecoVisionController">ColecoVision Controller</Value>
 		</Enum>
 		<Enum ID="NesJissenMahjongButtons">
@@ -2482,6 +2522,10 @@ E
 			<Value ID="Middle">Middle button</Value>
 		</Enum>
 		<Enum ID="PsxMouseButtons">
+			<Value ID="Left">Left Button</Value>
+			<Value ID="Right">Right Button</Value>
+		</Enum>
+		<Enum ID="N64MouseButtons">
 			<Value ID="Left">Left Button</Value>
 			<Value ID="Right">Right Button</Value>
 		</Enum>
@@ -3063,6 +3107,7 @@ E
 			<Value ID="SaturnActionReplay">Saturn - Action Replay (XXXXXXXX YYYY)</Value>
 			<Value ID="DreamcastCode">Dreamcast - CodeBreaker, decoded (XXXXXXXX YYYYYYYY)</Value>
 			<Value ID="PsxGameShark">PlayStation - GameShark / Action Replay (XXXXXXXX YYYY)</Value>
+			<Value ID="N64GameShark">Nintendo 64 - GameShark / Action Replay (XXXXXXXX YYYY)</Value>
 		</Enum>
 		<Enum ID="VideoLayer">
 			<Value ID="Bg1">BG layer 1</Value>
@@ -3138,6 +3183,37 @@ E
 			<Value ID="Weave">Complete picture (lines in fast scenes)</Value>
 			<Value ID="Bob">Half of the lines at a time (flickers)</Value>
 			<Value ID="Blend">Complete picture, softer where it moves</Value>
+		</Enum>
+		<Enum ID="N64Region">
+			<Value ID="Auto">Auto (the one of the game)</Value>
+			<Value ID="Ntsc">NTSC (America, Japan)</Value>
+			<Value ID="Pal">PAL (Europe)</Value>
+		</Enum>
+		<Enum ID="N64SaveType">
+			<Value ID="Auto">Auto (list of games)</Value>
+			<Value ID="None">None</Value>
+			<Value ID="Eeprom4K">EEPROM (512 bytes)</Value>
+			<Value ID="Eeprom16K">EEPROM (2 KB)</Value>
+			<Value ID="Sram">SRAM (32 KB)</Value>
+			<Value ID="Sram96K">SRAM (96 KB)</Value>
+			<Value ID="Sram128K">SRAM (128 KB)</Value>
+			<Value ID="FlashRam">FlashRAM (128 KB)</Value>
+		</Enum>
+		<Enum ID="N64Accessory">
+			<Value ID="Auto">Accessory: auto</Value>
+			<Value ID="None">No accessory</Value>
+			<Value ID="ControllerPak">Controller Pak</Value>
+			<Value ID="RumblePak">Rumble Pak</Value>
+		</Enum>
+		<Enum ID="N64Resolution">
+			<Value ID="Native">1x (like the console)</Value>
+			<Value ID="X2">2x</Value>
+			<Value ID="X4">4x</Value>
+			<Value ID="X8">8x</Value>
+		</Enum>
+		<Enum ID="N64DeinterlaceMode">
+			<Value ID="Bob">Half of the lines at a time (can flicker)</Value>
+			<Value ID="Weave">Complete picture (lines in fast scenes)</Value>
 		</Enum>
 		<Enum ID="DreamcastRegion">
 			<Value ID="Auto">Auto</Value>
@@ -3502,6 +3578,8 @@ E
 			<Value ID="DreamcastSh4">Dreamcast SH-4</Value>
 			<Value ID="DreamcastArm7">Dreamcast ARM7 (sound)</Value>
 			<Value ID="Psx">PlayStation (R3000A)</Value>
+			<Value ID="N64">Nintendo 64 (VR4300)</Value>
+			<Value ID="N64Rsp">Nintendo 64 RSP</Value>
 		</Enum>
 		
 		<Enum ID="MemoryType">
@@ -3677,6 +3755,18 @@ E
 			<Value ID="PsxMemoryCard1">Memory Card 1</Value>
 			<Value ID="PsxMemoryCard2">Memory Card 2</Value>
 			<Value ID="PsxBootRom">BIOS</Value>
+			<Value ID="N64Memory">CPU Memory</Value>
+			<Value ID="N64RspMemory">RSP Memory</Value>
+			<Value ID="N64WorkRam">Work RAM (RDRAM)</Value>
+			<Value ID="N64RspDmem">RSP Data Memory (DMEM)</Value>
+			<Value ID="N64RspImem">RSP Code Memory (IMEM)</Value>
+			<Value ID="N64PrgRom">Cartridge ROM</Value>
+			<Value ID="N64SaveRam">Save RAM</Value>
+			<Value ID="N64ControllerPak1">Controller Pak 1</Value>
+			<Value ID="N64ControllerPak2">Controller Pak 2</Value>
+			<Value ID="N64ControllerPak3">Controller Pak 3</Value>
+			<Value ID="N64ControllerPak4">Controller Pak 4</Value>
+			<Value ID="N64PifRam">PIF RAM (controllers)</Value>
 			<Value ID="M32xSdram">32X SDRAM</Value>
 			<Value ID="M32xFrameBuffer">32X Frame Buffer</Value>
 			<Value ID="M32xPalette">32X Palette</Value>
@@ -4427,6 +4517,7 @@ E
 			<Value ID="Saturn">Saturn</Value>
 			<Value ID="Dreamcast">Dreamcast</Value>
 			<Value ID="Psx">PlayStation</Value>
+			<Value ID="N64">Nintendo 64</Value>
 			<Value ID="PcEngine">PC Engine</Value>
 			<Value ID="Sms">SMS</Value>
 			<Value ID="Ws">WonderSwan</Value>

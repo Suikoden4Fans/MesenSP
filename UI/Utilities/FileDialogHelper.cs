@@ -64,6 +64,7 @@ namespace Mesen.Utilities
 								"*.md", "*.gen", "*.smd", "*.32x",
 								"*.a26", "*.a78", "*.lnx",
 								"*.nds",
+								"*.z64", "*.n64", "*.v64",
 								"*.chd", "*.ccd", "*.m3u", "*.gdi", "*.cdi", "*.psx", "*.psexe",
 								"*.zip", "*.7z",
 								"*.ips", "*.bps"
@@ -84,6 +85,7 @@ namespace Mesen.Utilities
 						filter.Add(new FilePickerFileType("Atari 7800 ROM files") { Patterns = new List<string>() { "*.a78", "*.bin" } });
 						filter.Add(new FilePickerFileType("Atari Lynx ROM files") { Patterns = new List<string>() { "*.lnx", "*.lyx", "*.o" } });
 						filter.Add(new FilePickerFileType("Nintendo DS ROM files") { Patterns = new List<string>() { "*.nds", "*.srl", "*.dsi", "*.ids" } });
+						filter.Add(new FilePickerFileType("Nintendo 64 ROM files") { Patterns = new List<string>() { "*.z64", "*.n64", "*.v64" } });
 						filter.Add(new FilePickerFileType("Sega Saturn disc images") { Patterns = new List<string>() { "*.cue", "*.chd", "*.ccd", "*.m3u", "*.toc" } });
 						filter.Add(new FilePickerFileType("Sega Dreamcast disc images") { Patterns = new List<string>() { "*.gdi", "*.cdi", "*.chd", "*.cue", "*.m3u", "*.elf" } });
 						filter.Add(new FilePickerFileType("PlayStation disc images") { Patterns = new List<string>() { "*.cue", "*.chd", "*.ccd", "*.m3u", "*.toc", "*.exe", "*.psx", "*.psexe" } });

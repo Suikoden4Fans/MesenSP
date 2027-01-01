@@ -230,6 +230,22 @@ namespace Mesen.Interop
 				case MemoryType.PsxBootRom:
 					return CpuType.Psx;
 
+				case MemoryType.N64Memory:
+				case MemoryType.N64WorkRam:
+				case MemoryType.N64PrgRom:
+				case MemoryType.N64SaveRam:
+				case MemoryType.N64ControllerPak1:
+				case MemoryType.N64ControllerPak2:
+				case MemoryType.N64ControllerPak3:
+				case MemoryType.N64ControllerPak4:
+				case MemoryType.N64PifRam:
+					return CpuType.N64;
+
+				case MemoryType.N64RspMemory:
+				case MemoryType.N64RspDmem:
+				case MemoryType.N64RspImem:
+					return CpuType.N64Rsp;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -377,6 +393,8 @@ namespace Mesen.Interop
 				case MemoryType.DreamcastSh4Memory:
 				case MemoryType.DreamcastArm7Memory:
 				case MemoryType.PsxMemory:
+				case MemoryType.N64Memory:
+				case MemoryType.N64RspMemory:
 					return true;
 			}
 			return false;
@@ -416,6 +434,7 @@ namespace Mesen.Interop
 				case MemoryType.SaturnBootRom:
 				case MemoryType.DreamcastBootRom:
 				case MemoryType.PsxBootRom:
+				case MemoryType.N64PrgRom:
 					return true;
 			}
 			return false;
@@ -555,6 +574,15 @@ namespace Mesen.Interop
 				case MemoryType.PsxBootRom:
 					return true;
 
+				//Nintendo 64
+				case MemoryType.N64Memory:
+				case MemoryType.N64RspMemory:
+				case MemoryType.N64WorkRam:
+				case MemoryType.N64RspDmem:
+				case MemoryType.N64RspImem:
+				case MemoryType.N64PrgRom:
+					return true;
+
 				//Saturn
 				case MemoryType.SaturnMasterMemory:
 				case MemoryType.SaturnSlaveMemory:
@@ -605,6 +633,8 @@ namespace Mesen.Interop
 				case MemoryType.DreamcastSh4Memory:
 				case MemoryType.DreamcastArm7Memory:
 				case MemoryType.PsxMemory:
+				case MemoryType.N64Memory:
+				case MemoryType.N64RspMemory:
 					return true;
 			}
 
@@ -656,7 +686,7 @@ namespace Mesen.Interop
 		/// <summary>False when the core doesn't count the reads and writes of this memory (same as DebugUtilities::SupportsAccessInfo)</summary>
 		public static bool SupportsAccessCounters(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() != ConsoleType.Dreamcast && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam or MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2);
+			return memType.ToCpuType().GetConsoleType() is not (ConsoleType.Dreamcast or ConsoleType.N64) && memType is not (MemoryType.NdsPrgRom or MemoryType.NdsSaveRam or MemoryType.SaturnVdp1FrameBuffer or MemoryType.SaturnBackupRam or MemoryType.PsxMemoryCard1 or MemoryType.PsxMemoryCard2);
 		}
 
 		/// <summary>Order of the bytes of the 16 and 32-bit values (same as DebugUtilities::IsBigEndian in the core)</summary>
@@ -672,17 +702,17 @@ namespace Mesen.Interop
 
 			return memType.ToCpuType() is (
 				CpuType.MdM68k or CpuType.McdM68k or CpuType.M32xMaster or CpuType.M32xSlave or
-				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k
+				CpuType.SaturnMaster or CpuType.SaturnSlave or CpuType.SaturnM68k or CpuType.N64 or CpuType.N64Rsp
 			);
 		}
 
 		/// <summary>
-		/// The memories of the Saturn, the Dreamcast and the PlayStation are shown with their addresses in the console's memory map, like the other
-		/// emulators of these consoles do
+		/// The memories of the Saturn, the Dreamcast, the PlayStation and the Nintendo 64 are shown with their addresses in the console's
+		/// memory map, like the other emulators of these consoles do
 		/// </summary>
 		public static bool HasMemoryMapAddresses(this MemoryType memType)
 		{
-			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx;
+			return memType.ToCpuType().GetConsoleType() is ConsoleType.Saturn or ConsoleType.Dreamcast or ConsoleType.Psx or ConsoleType.N64;
 		}
 
 		/// <summary>
@@ -712,6 +742,13 @@ namespace Mesen.Interop
 				MemoryType.PsxWorkRam => 0x80000000,
 				MemoryType.PsxScratchpad => 0x1F800000,
 				MemoryType.PsxBootRom => 0xBFC00000,
+
+				//Not for the saved games: games can't always read them with an address
+				MemoryType.N64WorkRam => 0x80000000,
+				MemoryType.N64RspDmem => 0xA4000000,
+				MemoryType.N64RspImem => 0xA4001000,
+				MemoryType.N64PrgRom => 0xB0000000,
+				MemoryType.N64PifRam => 0xBFC007C0,
 				_ => 0
 			};
 		}
@@ -728,13 +765,15 @@ namespace Mesen.Interop
 		{
 			if(memType == MemoryType.PsxMemory) {
 				return PsxMemoryMap.GetAddress(position);
+			} else if(memType == MemoryType.N64Memory) {
+				return N64MemoryMap.GetAddress(position);
 			}
 			return IsProcessorRegister(memType, position) ? position : memType.GetBaseAddress() + position;
 		}
 
 		public static string GetAddressText(this MemoryType memType, int position, string format = "X2")
 		{
-			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory or MemoryType.PsxMemory;
+			bool isFullAddress = memType.GetBaseAddress() > 0 || memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory or MemoryType.PsxMemory or MemoryType.N64Memory;
 			return memType.GetAddress((UInt32)position).ToString(isFullAddress ? "X8" : format);
 		}
 
@@ -749,6 +788,10 @@ namespace Mesen.Interop
 		{
 			if(memType == MemoryType.PsxMemory) {
 				return PsxMemoryMap.GetPosition(address);
+			} else if(memType == MemoryType.N64Memory) {
+				return N64MemoryMap.GetPosition(address);
+			} else if(memType == MemoryType.N64RspMemory && address >= 0x04000000) {
+				return address & 0x1FFF;
 			} else if(IsProcessorRegister(memType, address)) {
 				return address;
 			} else if(memType is MemoryType.SaturnMasterMemory or MemoryType.SaturnSlaveMemory && address < 0x40000000) {
@@ -758,7 +801,7 @@ namespace Mesen.Interop
 
 			UInt32 baseAddress = memType.GetBaseAddress();
 			if(baseAddress >= 0x80000000) {
-				//Dreamcast, PlayStation: the 3 upper bits only select how the memory is used (with the cache, etc.)
+				//Dreamcast, PlayStation, Nintendo 64: the 3 upper bits only select how the memory is used (with the cache, etc.)
 				baseAddress &= 0x1FFFFFFF;
 				address &= 0x1FFFFFFF;
 			}
@@ -836,7 +879,7 @@ namespace Mesen.Interop
 		}
 
 		//The processors of these consoles can use the same memory at other addresses: these values, which aren't addresses, say
-		//which memory is frozen (see GetFrozenRange in NdsDebugger, SaturnDebugger, DreamcastDebugger and PsxDebugger, in the core)
+		//which memory is frozen (see GetFrozenRange in NdsDebugger, SaturnDebugger, DreamcastDebugger, PsxDebugger and N64Debugger, in the core)
 		private static uint GetFreezeId(this MemoryType memType)
 		{
 			return memType switch {
@@ -863,6 +906,9 @@ namespace Mesen.Interop
 				MemoryType.PsxSoundRam => 0xD3000000,
 				MemoryType.PsxMemoryCard1 => 0xD4000000,
 				MemoryType.PsxMemoryCard2 => 0xD5000000,
+				MemoryType.N64WorkRam => 0xD0000000,
+				MemoryType.N64RspDmem => 0xD1000000,
+				MemoryType.N64RspImem => 0xD2000000,
 				_ => 0
 			};
 		}
@@ -1061,6 +1107,19 @@ namespace Mesen.Interop
 				MemoryType.PsxMemoryCard2 => "CARD2",
 				MemoryType.PsxBootRom => "BIOS",
 
+				MemoryType.N64Memory => "CPU",
+				MemoryType.N64RspMemory => "RSP",
+				MemoryType.N64WorkRam => "RDRAM",
+				MemoryType.N64RspDmem => "DMEM",
+				MemoryType.N64RspImem => "IMEM",
+				MemoryType.N64PrgRom => "ROM",
+				MemoryType.N64SaveRam => "SAVE",
+				MemoryType.N64ControllerPak1 => "PAK1",
+				MemoryType.N64ControllerPak2 => "PAK2",
+				MemoryType.N64ControllerPak3 => "PAK3",
+				MemoryType.N64ControllerPak4 => "PAK4",
+				MemoryType.N64PifRam => "PIF",
+
 				MemoryType.None => "n/a",
 
 				_ => throw new Exception("invalid type"),
@@ -1082,6 +1141,13 @@ namespace Mesen.Interop
 				case MemoryType.PsxSoundRam:
 				case MemoryType.PsxMemoryCard1:
 				case MemoryType.PsxMemoryCard2:
+				case MemoryType.N64PrgRom:
+				case MemoryType.N64SaveRam:
+				case MemoryType.N64ControllerPak1:
+				case MemoryType.N64ControllerPak2:
+				case MemoryType.N64ControllerPak3:
+				case MemoryType.N64ControllerPak4:
+				case MemoryType.N64PifRam:
 					return true;
 			}
 

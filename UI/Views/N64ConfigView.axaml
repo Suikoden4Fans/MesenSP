@@ -1,0 +1,110 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="using:Mesen.ViewModels"
+	xmlns:c="using:Mesen.Controls"
+	xmlns:v="using:Mesen.Views"
+	xmlns:l="using:Mesen.Localization"
+	mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="350"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:N64ConfigViewModel"
+	x:Class="Mesen.Views.N64ConfigView"
+>
+	<Design.DataContext>
+		<vm:N64ConfigViewModel />
+	</Design.DataContext>
+
+	<TabControl TabStripPlacement="Top" SelectedIndex="{Binding SelectedTab}">
+		<TabItem Header="{l:Translate tpgGeneral}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto">
+						<TextBlock Text="{l:Translate lblN64Region}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.Region}" Grid.Column="1" MinWidth="260" />
+						<TextBlock Grid.Row="1" Text="{l:Translate lblN64SaveType}" />
+						<c:EnumComboBox SelectedItem="{Binding Config.SaveType}" Grid.Row="1" Grid.Column="1" MinWidth="260" />
+					</Grid>
+					<CheckBox IsChecked="{Binding Config.ExpansionPak}" Content="{l:Translate chkN64ExpansionPak}" />
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblN64SaveNote}" />
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblN64PowerCycleNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgInput}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Disabled" Padding="0 0 2 0">
+				<StackPanel>
+					<c:OptionSection Header="{l:Translate grpControllers}" Margin="0">
+						<Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" HorizontalAlignment="Left">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Translate lblController1}" />
+							<c:InputComboBox
+								Grid.Row="0" Grid.Column="1"
+								Port="0"
+								Config="{Binding Config.Port1}"
+								ControllerType="{Binding Config.Port1.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+							<c:EnumComboBox SelectedItem="{Binding Config.Accessory1}" Grid.Row="0" Grid.Column="2" MinWidth="170" Margin="5 0 0 0" />
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="{l:Translate lblController2}" />
+							<c:InputComboBox
+								Grid.Row="1" Grid.Column="1"
+								Port="1"
+								Config="{Binding Config.Port2}"
+								ControllerType="{Binding Config.Port2.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+							<c:EnumComboBox SelectedItem="{Binding Config.Accessory2}" Grid.Row="1" Grid.Column="2" MinWidth="170" Margin="5 0 0 0" />
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="{l:Translate lblController3}" />
+							<c:InputComboBox
+								Grid.Row="2" Grid.Column="1"
+								Port="2"
+								Config="{Binding Config.Port3}"
+								ControllerType="{Binding Config.Port3.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+							<c:EnumComboBox SelectedItem="{Binding Config.Accessory3}" Grid.Row="2" Grid.Column="2" MinWidth="170" Margin="5 0 0 0" />
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="{l:Translate lblController4}" />
+							<c:InputComboBox
+								Grid.Row="3" Grid.Column="1"
+								Port="3"
+								Config="{Binding Config.Port4}"
+								ControllerType="{Binding Config.Port4.Type}"
+								AvailableValues="{Binding AvailableControllerTypes}"
+							/>
+							<c:EnumComboBox SelectedItem="{Binding Config.Accessory4}" Grid.Row="3" Grid.Column="2" MinWidth="170" Margin="5 0 0 0" />
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.Vibration}" Content="{l:Translate chkN64Vibration}" />
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblN64InputNote}" />
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblN64PakNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<TabItem Header="{l:Translate tpgVideo}">
+			<ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" Padding="0 0 2 0">
+				<StackPanel>
+					<v:VideoConfigOverrideView DataContext="{Binding Config.ConfigOverrides}" Header="{l:Translate lblN64Overrides}" />
+					<c:OptionSection Header="{l:Translate lblMiscSettings}">
+						<Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto">
+							<TextBlock Text="{l:Translate lblN64Resolution}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.Resolution}" Grid.Column="1" MinWidth="260" />
+							<TextBlock Grid.Row="1" Text="{l:Translate lblN64DeinterlaceMode}" />
+							<c:EnumComboBox SelectedItem="{Binding Config.DeinterlaceMode}" Grid.Row="1" Grid.Column="1" MinWidth="260" />
+						</Grid>
+						<CheckBox IsChecked="{Binding Config.Supersampling}" Content="{l:Translate chkN64Supersampling}" />
+						<CheckBox IsChecked="{Binding Config.VideoFilters}" Content="{l:Translate chkN64VideoFilters}" />
+						<CheckBox IsChecked="{Binding Config.BlendFrames}" Content="{l:Translate chkN64BlendFrames}" />
+					</c:OptionSection>
+					<TextBlock Margin="0 10 0 0" TextWrapping="Wrap" Text="{l:Translate lblN64VideoNote}" />
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+	</TabControl>
+</UserControl>

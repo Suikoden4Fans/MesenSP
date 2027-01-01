@@ -43,6 +43,7 @@
 #include "Saturn/SaturnConsole.h"
 #include "Dreamcast/DreamcastConsole.h"
 #include "PSX/PsxConsole.h"
+#include "N64/N64Console.h"
 #include "Debugger/Debugger.h"
 #include "Debugger/BaseEventManager.h"
 #include "Debugger/DebugTypes.h"
@@ -623,6 +624,7 @@ void Emulator::TryLoadRom(VirtualFile& romFile, LoadRomResult& result, unique_pt
 	TryLoadRom<DreamcastConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<SaturnConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<PsxConsole>(romFile, result, console, useFileSignature);
+	TryLoadRom<N64Console>(romFile, result, console, useFileSignature);
 	TryLoadRom<PceConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<SmsConsole>(romFile, result, console, useFileSignature);
 	TryLoadRom<GbaConsole>(romFile, result, console, useFileSignature);

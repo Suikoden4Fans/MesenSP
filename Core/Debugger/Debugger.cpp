@@ -60,6 +60,8 @@
 #include "Dreamcast/DreamcastTypes.h"
 #include "PSX/Debugger/PsxDebugger.h"
 #include "PSX/PsxTypes.h"
+#include "N64/Debugger/N64Debugger.h"
+#include "N64/N64Types.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/NotificationManager.h"
@@ -127,6 +129,8 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 			case CpuType::DreamcastSh4: debugger.reset(new DreamcastDebugger(this, CpuType::DreamcastSh4)); break;
 			case CpuType::DreamcastArm7: debugger.reset(new DreamcastDebugger(this, CpuType::DreamcastArm7)); break;
 			case CpuType::Psx: debugger.reset(new PsxDebugger(this)); break;
+			case CpuType::N64: debugger.reset(new N64Debugger(this, CpuType::N64)); break;
+			case CpuType::N64Rsp: debugger.reset(new N64Debugger(this, CpuType::N64Rsp)); break;
 			default: throw std::runtime_error("Unsupported CPU type");
 		}
 
@@ -235,6 +239,8 @@ uint64_t Debugger::GetCpuCycleCount()
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: return GetDebugger<type, DreamcastDebugger>()->GetCpuCycleCount(false);
 		case CpuType::Psx: return GetDebugger<type, PsxDebugger>()->GetCpuCycleCount(false);
+		case CpuType::N64:
+		case CpuType::N64Rsp: return GetDebugger<type, N64Debugger>()->GetCpuCycleCount(false);
 		default: return 0; break;
 	}
 }
@@ -851,6 +857,8 @@ void Debugger::PauseOnNextFrame()
 		case CpuType::DreamcastSh4:
 		case CpuType::DreamcastArm7: Step(CpuType::DreamcastSh4, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 		case CpuType::Psx: Step(CpuType::Psx, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
+		case CpuType::N64:
+		case CpuType::N64Rsp: Step(CpuType::N64, 1, StepType::PpuFrame, BreakSource::PpuStep); break;
 	}
 }
 
@@ -955,6 +963,8 @@ bool Debugger::IsDebugWindowOpened(CpuType cpuType)
 		case CpuType::DreamcastSh4: return _settings->CheckDebuggerFlag(DebuggerFlags::DreamcastSh4DebuggerEnabled);
 		case CpuType::DreamcastArm7: return _settings->CheckDebuggerFlag(DebuggerFlags::DreamcastArm7DebuggerEnabled);
 		case CpuType::Psx: return _settings->CheckDebuggerFlag(DebuggerFlags::PsxDebuggerEnabled);
+		case CpuType::N64: return _settings->CheckDebuggerFlag(DebuggerFlags::N64DebuggerEnabled);
+		case CpuType::N64Rsp: return _settings->CheckDebuggerFlag(DebuggerFlags::N64RspDebuggerEnabled);
 	}
 
 	return false;
@@ -1027,6 +1037,8 @@ void Debugger::GetCpuState(BaseState& dstState, CpuType cpuType)
 		case CpuType::DreamcastSh4: memcpy(&dstState, &srcState, sizeof(DreamcastSh4State)); break;
 		case CpuType::DreamcastArm7: memcpy(&dstState, &srcState, sizeof(DreamcastArm7State)); break;
 		case CpuType::Psx: memcpy(&dstState, &srcState, sizeof(PsxCpuState)); break;
+		case CpuType::N64: memcpy(&dstState, &srcState, sizeof(N64CpuState)); break;
+		case CpuType::N64Rsp: memcpy(&dstState, &srcState, sizeof(N64RspState)); break;
 	}
 }
 
@@ -1154,6 +1166,12 @@ void Debugger::GetPpuState(BaseState& state, CpuType cpuType)
 
 		case CpuType::Psx: {
 			GetDebugger<CpuType::Psx, PsxDebugger>()->GetPpuState(state);
+			break;
+		}
+
+		case CpuType::N64:
+		case CpuType::N64Rsp: {
+			GetDebugger<CpuType::N64, N64Debugger>()->GetPpuState(state);
 			break;
 		}
 

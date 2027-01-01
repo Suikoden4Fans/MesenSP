@@ -40,6 +40,7 @@ namespace Mesen.Views
 					ControllerType.SaturnController => new SaturnControllerView(),
 					ControllerType.DreamcastController or ControllerType.DreamcastArcadeStick => new DreamcastControllerView(),
 					ControllerType.PsxController or ControllerType.PsxDualShock or ControllerType.PsxNeGcon => new PsxControllerView(),
+					ControllerType.N64Controller => new N64ControllerView(),
 					ControllerType.WsController => new WsControllerView(),
 					ControllerType.WsControllerVertical => new WsControllerVerticalView(),
 					ControllerType.Pcv2Controller => new WsPcv2ControllerView(),

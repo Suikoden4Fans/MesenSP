@@ -31,6 +31,8 @@ enum class MemoryType
 	DreamcastSh4Memory,
 	DreamcastArm7Memory,
 	PsxMemory,
+	N64Memory,
+	N64RspMemory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -185,6 +187,17 @@ enum class MemoryType
 	PsxMemoryCard1,
 	PsxMemoryCard2,
 	PsxBootRom,
+
+	N64WorkRam,
+	N64RspDmem,
+	N64RspImem,
+	N64PrgRom,
+	N64SaveRam,
+	N64ControllerPak1,
+	N64ControllerPak2,
+	N64ControllerPak3,
+	N64ControllerPak4,
+	N64PifRam,
 
 	None
 };

@@ -43,6 +43,7 @@ enum class RomFormat
 	Dreamcast,
 	PsxCdRom,
 	PsxExe,
+	N64,
 };
 
 struct DipSwitchInfo
