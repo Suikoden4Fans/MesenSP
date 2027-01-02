@@ -1,0 +1,26 @@
+name: UI test
+
+on:
+  push:
+    branches:
+      - 'nds-engine-test'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  uitest:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: Super Mesen Plus (Windows)
+          run-id: 53264994112
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: app
+      - name: Test
+        shell: powershell
+        run: ./uitest.ps1
